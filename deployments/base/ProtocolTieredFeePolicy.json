@@ -1,0 +1,381 @@
+{
+  "address": "0xdc404F7758281C8894970D9eE2DC39526E52a959",
+  "abi": [
+    {
+      "inputs": [],
+      "name": "AddressIsNull",
+      "type": "error"
+    },
+    {
+      "inputs": [],
+      "name": "InvalidFee",
+      "type": "error"
+    },
+    {
+      "inputs": [],
+      "name": "InvalidInitialization",
+      "type": "error"
+    },
+    {
+      "inputs": [],
+      "name": "NotInitializing",
+      "type": "error"
+    },
+    {
+      "anonymous": false,
+      "inputs": [
+        {
+          "indexed": false,
+          "internalType": "uint64",
+          "name": "version",
+          "type": "uint64"
+        }
+      ],
+      "name": "Initialized",
+      "type": "event"
+    },
+    {
+      "inputs": [],
+      "name": "depositFee",
+      "outputs": [
+        {
+          "internalType": "uint256",
+          "name": "",
+          "type": "uint256"
+        }
+      ],
+      "stateMutability": "view",
+      "type": "function"
+    },
+    {
+      "inputs": [
+        {
+          "internalType": "address",
+          "name": "metronomePool_",
+          "type": "address"
+        },
+        {
+          "internalType": "address[]",
+          "name": "vesperPools_",
+          "type": "address[]"
+        },
+        {
+          "internalType": "uint256[4]",
+          "name": "performanceFeeTiers_",
+          "type": "uint256[4]"
+        },
+        {
+          "internalType": "uint256",
+          "name": "depositFee_",
+          "type": "uint256"
+        },
+        {
+          "internalType": "uint256",
+          "name": "withdrawFee_",
+          "type": "uint256"
+        }
+      ],
+      "name": "initialize",
+      "outputs": [],
+      "stateMutability": "nonpayable",
+      "type": "function"
+    },
+    {
+      "inputs": [],
+      "name": "metronomePool",
+      "outputs": [
+        {
+          "internalType": "contract IMetronomePool",
+          "name": "",
+          "type": "address"
+        }
+      ],
+      "stateMutability": "view",
+      "type": "function"
+    },
+    {
+      "inputs": [
+        {
+          "internalType": "uint256",
+          "name": "",
+          "type": "uint256"
+        }
+      ],
+      "name": "performanceFeeTiers",
+      "outputs": [
+        {
+          "internalType": "uint256",
+          "name": "",
+          "type": "uint256"
+        }
+      ],
+      "stateMutability": "view",
+      "type": "function"
+    },
+    {
+      "inputs": [
+        {
+          "internalType": "uint256",
+          "name": "amount_",
+          "type": "uint256"
+        }
+      ],
+      "name": "quoteAllocatedInFee",
+      "outputs": [
+        {
+          "internalType": "uint256",
+          "name": "_fee",
+          "type": "uint256"
+        }
+      ],
+      "stateMutability": "view",
+      "type": "function"
+    },
+    {
+      "inputs": [
+        {
+          "internalType": "uint256",
+          "name": "amount_",
+          "type": "uint256"
+        }
+      ],
+      "name": "quoteAllocatedOutFee",
+      "outputs": [
+        {
+          "internalType": "uint256",
+          "name": "_fee",
+          "type": "uint256"
+        }
+      ],
+      "stateMutability": "view",
+      "type": "function"
+    },
+    {
+      "inputs": [],
+      "name": "quoteTimeBasedFee",
+      "outputs": [
+        {
+          "internalType": "uint256",
+          "name": "_fee",
+          "type": "uint256"
+        }
+      ],
+      "stateMutability": "view",
+      "type": "function"
+    },
+    {
+      "inputs": [
+        {
+          "internalType": "address",
+          "name": "token",
+          "type": "address"
+        }
+      ],
+      "name": "vPools",
+      "outputs": [
+        {
+          "internalType": "bool",
+          "name": "isVesperPool",
+          "type": "bool"
+        }
+      ],
+      "stateMutability": "view",
+      "type": "function"
+    },
+    {
+      "inputs": [],
+      "name": "withdrawFee",
+      "outputs": [
+        {
+          "internalType": "uint256",
+          "name": "",
+          "type": "uint256"
+        }
+      ],
+      "stateMutability": "view",
+      "type": "function"
+    }
+  ],
+  "transactionHash": "0x8fdb30ce261bcc57486271b98911a09ec132a69fa79f1de522e4aaa37857b5e2",
+  "receipt": {
+    "to": null,
+    "from": "0xF5F5195cF6998c57C651f9f0bBFA7cFC72a6FaC1",
+    "contractAddress": "0xdc404F7758281C8894970D9eE2DC39526E52a959",
+    "transactionIndex": 68,
+    "gasUsed": "677891",
+    "logsBloom": "0x00000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000002000000000000000000000000000000000000000000000000000000000000000000000000000200000000000000000000000000000000000000804000000000000000000000080000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000004000000000000000000000000000000000000000000000000000000000000000000000000000000000000",
+    "blockHash": "0x2d584d86f4273df3f73906a2599022ffdeea89cf2303d202142f4623110e94c6",
+    "transactionHash": "0x8fdb30ce261bcc57486271b98911a09ec132a69fa79f1de522e4aaa37857b5e2",
+    "logs": [
+      {
+        "transactionIndex": 68,
+        "blockNumber": 35455896,
+        "transactionHash": "0x8fdb30ce261bcc57486271b98911a09ec132a69fa79f1de522e4aaa37857b5e2",
+        "address": "0xdc404F7758281C8894970D9eE2DC39526E52a959",
+        "topics": [
+          "0xc7f505b2f371ae2175ee4913f4499e1f2633a7b5936321eed1cdaeb6115181d2"
+        ],
+        "data": "0x000000000000000000000000000000000000000000000000ffffffffffffffff",
+        "logIndex": 288,
+        "blockHash": "0x2d584d86f4273df3f73906a2599022ffdeea89cf2303d202142f4623110e94c6"
+      }
+    ],
+    "blockNumber": 35455896,
+    "cumulativeGasUsed": "13101558",
+    "status": 1,
+    "byzantium": true
+  },
+  "args": [],
+  "numDeployments": 3,
+  "solcInputHash": "6cd299a17d6d02f133568529f17ae928",
+  "metadata": "{\"compiler\":{\"version\":\"0.8.29+commit.ab55807c\"},\"language\":\"Solidity\",\"output\":{\"abi\":[{\"inputs\":[],\"name\":\"AddressIsNull\",\"type\":\"error\"},{\"inputs\":[],\"name\":\"InvalidFee\",\"type\":\"error\"},{\"inputs\":[],\"name\":\"InvalidInitialization\",\"type\":\"error\"},{\"inputs\":[],\"name\":\"NotInitializing\",\"type\":\"error\"},{\"anonymous\":false,\"inputs\":[{\"indexed\":false,\"internalType\":\"uint64\",\"name\":\"version\",\"type\":\"uint64\"}],\"name\":\"Initialized\",\"type\":\"event\"},{\"inputs\":[],\"name\":\"depositFee\",\"outputs\":[{\"internalType\":\"uint256\",\"name\":\"\",\"type\":\"uint256\"}],\"stateMutability\":\"view\",\"type\":\"function\"},{\"inputs\":[{\"internalType\":\"address\",\"name\":\"metronomePool_\",\"type\":\"address\"},{\"internalType\":\"address[]\",\"name\":\"vesperPools_\",\"type\":\"address[]\"},{\"internalType\":\"uint256[4]\",\"name\":\"performanceFeeTiers_\",\"type\":\"uint256[4]\"},{\"internalType\":\"uint256\",\"name\":\"depositFee_\",\"type\":\"uint256\"},{\"internalType\":\"uint256\",\"name\":\"withdrawFee_\",\"type\":\"uint256\"}],\"name\":\"initialize\",\"outputs\":[],\"stateMutability\":\"nonpayable\",\"type\":\"function\"},{\"inputs\":[],\"name\":\"metronomePool\",\"outputs\":[{\"internalType\":\"contract IMetronomePool\",\"name\":\"\",\"type\":\"address\"}],\"stateMutability\":\"view\",\"type\":\"function\"},{\"inputs\":[{\"internalType\":\"uint256\",\"name\":\"\",\"type\":\"uint256\"}],\"name\":\"performanceFeeTiers\",\"outputs\":[{\"internalType\":\"uint256\",\"name\":\"\",\"type\":\"uint256\"}],\"stateMutability\":\"view\",\"type\":\"function\"},{\"inputs\":[{\"internalType\":\"uint256\",\"name\":\"amount_\",\"type\":\"uint256\"}],\"name\":\"quoteAllocatedInFee\",\"outputs\":[{\"internalType\":\"uint256\",\"name\":\"_fee\",\"type\":\"uint256\"}],\"stateMutability\":\"view\",\"type\":\"function\"},{\"inputs\":[{\"internalType\":\"uint256\",\"name\":\"amount_\",\"type\":\"uint256\"}],\"name\":\"quoteAllocatedOutFee\",\"outputs\":[{\"internalType\":\"uint256\",\"name\":\"_fee\",\"type\":\"uint256\"}],\"stateMutability\":\"view\",\"type\":\"function\"},{\"inputs\":[],\"name\":\"quoteTimeBasedFee\",\"outputs\":[{\"internalType\":\"uint256\",\"name\":\"_fee\",\"type\":\"uint256\"}],\"stateMutability\":\"view\",\"type\":\"function\"},{\"inputs\":[{\"internalType\":\"address\",\"name\":\"token\",\"type\":\"address\"}],\"name\":\"vPools\",\"outputs\":[{\"internalType\":\"bool\",\"name\":\"isVesperPool\",\"type\":\"bool\"}],\"stateMutability\":\"view\",\"type\":\"function\"},{\"inputs\":[],\"name\":\"withdrawFee\",\"outputs\":[{\"internalType\":\"uint256\",\"name\":\"\",\"type\":\"uint256\"}],\"stateMutability\":\"view\",\"type\":\"function\"}],\"devdoc\":{\"errors\":{\"InvalidInitialization()\":[{\"details\":\"The contract is already initialized.\"}],\"NotInitializing()\":[{\"details\":\"The contract is not initializing.\"}]},\"events\":{\"Initialized(uint64)\":{\"details\":\"Triggered when the contract has been initialized or reinitialized.\"}},\"kind\":\"dev\",\"methods\":{\"quoteAllocatedInFee(uint256)\":{\"params\":{\"amount_\":\"The total allocated delta amount\"},\"returns\":{\"_fee\":\"The fee amount\"}},\"quoteAllocatedOutFee(uint256)\":{\"params\":{\"amount_\":\"The total allocated delta amount\"},\"returns\":{\"_fee\":\"The fee amount\"}},\"quoteTimeBasedFee()\":{\"returns\":{\"_fee\":\"The fee amount\"}}},\"title\":\"Protocol tiered fee policy\",\"version\":1},\"userdoc\":{\"kind\":\"user\",\"methods\":{\"performanceFeeTiers(uint256)\":{\"notice\":\"Fees regarding which protocol(s) the position uses [0] applies to position which uses both Vesper and Metronome [1] applies to position which uses Vesper only [2] applies to position which uses Metronome only [3] applies to position which don't use none of both\"},\"quoteAllocatedInFee(uint256)\":{\"notice\":\"Quote fee to pay when increasing position's allocated amount Note: - This function is called *AFTER* the allocated amount change\"},\"quoteAllocatedOutFee(uint256)\":{\"notice\":\"Quote fee to pay when decreasing position's allocated amount Note: - This function is called *AFTER* the allocated amount change\"}},\"version\":1}},\"settings\":{\"compilationTarget\":{\"src/fees/ProtocolTieredFeePolicy.sol\":\"ProtocolTieredFeePolicy\"},\"evmVersion\":\"paris\",\"libraries\":{},\"metadata\":{\"bytecodeHash\":\"ipfs\",\"useLiteralContent\":true},\"optimizer\":{\"enabled\":true,\"runs\":200},\"remappings\":[]},\"sources\":{\"@openzeppelin/contracts-upgradeable/proxy/utils/Initializable.sol\":{\"content\":\"// SPDX-License-Identifier: MIT\\n// OpenZeppelin Contracts (last updated v5.0.0) (proxy/utils/Initializable.sol)\\n\\npragma solidity ^0.8.20;\\n\\n/**\\n * @dev This is a base contract to aid in writing upgradeable contracts, or any kind of contract that will be deployed\\n * behind a proxy. Since proxied contracts do not make use of a constructor, it's common to move constructor logic to an\\n * external initializer function, usually called `initialize`. It then becomes necessary to protect this initializer\\n * function so it can only be called once. The {initializer} modifier provided by this contract will have this effect.\\n *\\n * The initialization functions use a version number. Once a version number is used, it is consumed and cannot be\\n * reused. This mechanism prevents re-execution of each \\\"step\\\" but allows the creation of new initialization steps in\\n * case an upgrade adds a module that needs to be initialized.\\n *\\n * For example:\\n *\\n * [.hljs-theme-light.nopadding]\\n * ```solidity\\n * contract MyToken is ERC20Upgradeable {\\n *     function initialize() initializer public {\\n *         __ERC20_init(\\\"MyToken\\\", \\\"MTK\\\");\\n *     }\\n * }\\n *\\n * contract MyTokenV2 is MyToken, ERC20PermitUpgradeable {\\n *     function initializeV2() reinitializer(2) public {\\n *         __ERC20Permit_init(\\\"MyToken\\\");\\n *     }\\n * }\\n * ```\\n *\\n * TIP: To avoid leaving the proxy in an uninitialized state, the initializer function should be called as early as\\n * possible by providing the encoded function call as the `_data` argument to {ERC1967Proxy-constructor}.\\n *\\n * CAUTION: When used with inheritance, manual care must be taken to not invoke a parent initializer twice, or to ensure\\n * that all initializers are idempotent. This is not verified automatically as constructors are by Solidity.\\n *\\n * [CAUTION]\\n * ====\\n * Avoid leaving a contract uninitialized.\\n *\\n * An uninitialized contract can be taken over by an attacker. This applies to both a proxy and its implementation\\n * contract, which may impact the proxy. To prevent the implementation contract from being used, you should invoke\\n * the {_disableInitializers} function in the constructor to automatically lock it when it is deployed:\\n *\\n * [.hljs-theme-light.nopadding]\\n * ```\\n * /// @custom:oz-upgrades-unsafe-allow constructor\\n * constructor() {\\n *     _disableInitializers();\\n * }\\n * ```\\n * ====\\n */\\nabstract contract Initializable {\\n    /**\\n     * @dev Storage of the initializable contract.\\n     *\\n     * It's implemented on a custom ERC-7201 namespace to reduce the risk of storage collisions\\n     * when using with upgradeable contracts.\\n     *\\n     * @custom:storage-location erc7201:openzeppelin.storage.Initializable\\n     */\\n    struct InitializableStorage {\\n        /**\\n         * @dev Indicates that the contract has been initialized.\\n         */\\n        uint64 _initialized;\\n        /**\\n         * @dev Indicates that the contract is in the process of being initialized.\\n         */\\n        bool _initializing;\\n    }\\n\\n    // keccak256(abi.encode(uint256(keccak256(\\\"openzeppelin.storage.Initializable\\\")) - 1)) & ~bytes32(uint256(0xff))\\n    bytes32 private constant INITIALIZABLE_STORAGE = 0xf0c57e16840df040f15088dc2f81fe391c3923bec73e23a9662efc9c229c6a00;\\n\\n    /**\\n     * @dev The contract is already initialized.\\n     */\\n    error InvalidInitialization();\\n\\n    /**\\n     * @dev The contract is not initializing.\\n     */\\n    error NotInitializing();\\n\\n    /**\\n     * @dev Triggered when the contract has been initialized or reinitialized.\\n     */\\n    event Initialized(uint64 version);\\n\\n    /**\\n     * @dev A modifier that defines a protected initializer function that can be invoked at most once. In its scope,\\n     * `onlyInitializing` functions can be used to initialize parent contracts.\\n     *\\n     * Similar to `reinitializer(1)`, except that in the context of a constructor an `initializer` may be invoked any\\n     * number of times. This behavior in the constructor can be useful during testing and is not expected to be used in\\n     * production.\\n     *\\n     * Emits an {Initialized} event.\\n     */\\n    modifier initializer() {\\n        // solhint-disable-next-line var-name-mixedcase\\n        InitializableStorage storage $ = _getInitializableStorage();\\n\\n        // Cache values to avoid duplicated sloads\\n        bool isTopLevelCall = !$._initializing;\\n        uint64 initialized = $._initialized;\\n\\n        // Allowed calls:\\n        // - initialSetup: the contract is not in the initializing state and no previous version was\\n        //                 initialized\\n        // - construction: the contract is initialized at version 1 (no reininitialization) and the\\n        //                 current contract is just being deployed\\n        bool initialSetup = initialized == 0 && isTopLevelCall;\\n        bool construction = initialized == 1 && address(this).code.length == 0;\\n\\n        if (!initialSetup && !construction) {\\n            revert InvalidInitialization();\\n        }\\n        $._initialized = 1;\\n        if (isTopLevelCall) {\\n            $._initializing = true;\\n        }\\n        _;\\n        if (isTopLevelCall) {\\n            $._initializing = false;\\n            emit Initialized(1);\\n        }\\n    }\\n\\n    /**\\n     * @dev A modifier that defines a protected reinitializer function that can be invoked at most once, and only if the\\n     * contract hasn't been initialized to a greater version before. In its scope, `onlyInitializing` functions can be\\n     * used to initialize parent contracts.\\n     *\\n     * A reinitializer may be used after the original initialization step. This is essential to configure modules that\\n     * are added through upgrades and that require initialization.\\n     *\\n     * When `version` is 1, this modifier is similar to `initializer`, except that functions marked with `reinitializer`\\n     * cannot be nested. If one is invoked in the context of another, execution will revert.\\n     *\\n     * Note that versions can jump in increments greater than 1; this implies that if multiple reinitializers coexist in\\n     * a contract, executing them in the right order is up to the developer or operator.\\n     *\\n     * WARNING: Setting the version to 2**64 - 1 will prevent any future reinitialization.\\n     *\\n     * Emits an {Initialized} event.\\n     */\\n    modifier reinitializer(uint64 version) {\\n        // solhint-disable-next-line var-name-mixedcase\\n        InitializableStorage storage $ = _getInitializableStorage();\\n\\n        if ($._initializing || $._initialized >= version) {\\n            revert InvalidInitialization();\\n        }\\n        $._initialized = version;\\n        $._initializing = true;\\n        _;\\n        $._initializing = false;\\n        emit Initialized(version);\\n    }\\n\\n    /**\\n     * @dev Modifier to protect an initialization function so that it can only be invoked by functions with the\\n     * {initializer} and {reinitializer} modifiers, directly or indirectly.\\n     */\\n    modifier onlyInitializing() {\\n        _checkInitializing();\\n        _;\\n    }\\n\\n    /**\\n     * @dev Reverts if the contract is not in an initializing state. See {onlyInitializing}.\\n     */\\n    function _checkInitializing() internal view virtual {\\n        if (!_isInitializing()) {\\n            revert NotInitializing();\\n        }\\n    }\\n\\n    /**\\n     * @dev Locks the contract, preventing any future reinitialization. This cannot be part of an initializer call.\\n     * Calling this in the constructor of a contract will prevent that contract from being initialized or reinitialized\\n     * to any version. It is recommended to use this to lock implementation contracts that are designed to be called\\n     * through proxies.\\n     *\\n     * Emits an {Initialized} event the first time it is successfully executed.\\n     */\\n    function _disableInitializers() internal virtual {\\n        // solhint-disable-next-line var-name-mixedcase\\n        InitializableStorage storage $ = _getInitializableStorage();\\n\\n        if ($._initializing) {\\n            revert InvalidInitialization();\\n        }\\n        if ($._initialized != type(uint64).max) {\\n            $._initialized = type(uint64).max;\\n            emit Initialized(type(uint64).max);\\n        }\\n    }\\n\\n    /**\\n     * @dev Returns the highest version that has been initialized. See {reinitializer}.\\n     */\\n    function _getInitializedVersion() internal view returns (uint64) {\\n        return _getInitializableStorage()._initialized;\\n    }\\n\\n    /**\\n     * @dev Returns `true` if the contract is currently initializing. See {onlyInitializing}.\\n     */\\n    function _isInitializing() internal view returns (bool) {\\n        return _getInitializableStorage()._initializing;\\n    }\\n\\n    /**\\n     * @dev Returns a pointer to the storage namespace.\\n     */\\n    // solhint-disable-next-line var-name-mixedcase\\n    function _getInitializableStorage() private pure returns (InitializableStorage storage $) {\\n        assembly {\\n            $.slot := INITIALIZABLE_STORAGE\\n        }\\n    }\\n}\\n\",\"keccak256\":\"0x631188737069917d2f909d29ce62c4d48611d326686ba6683e26b72a23bfac0b\",\"license\":\"MIT\"},\"src/fees/FeePolicy.sol\":{\"content\":\"// SPDX-License-Identifier: MIT\\npragma solidity 0.8.29;\\n\\nimport {Initializable} from \\\"@openzeppelin/contracts-upgradeable/proxy/utils/Initializable.sol\\\";\\nimport {IFeePolicy} from \\\"../interfaces/IFeePolicy.sol\\\";\\n\\n/// @title Default Fee Policy\\nabstract contract FeePolicy is IFeePolicy, Initializable {\\n    error AddressIsNull();\\n    error InvalidFee();\\n\\n    uint256 constant MAX_FEE = 0.2e18;\\n\\n    address private positionRegistry__DEPRECATED;\\n    uint256 public depositFee; // 18 decimals percent (e.g. 0.05 == 5%)\\n    uint256 public withdrawFee; // 18 decimals percent (e.g. 0.05 == 5%)\\n\\n    constructor() {\\n        _disableInitializers();\\n    }\\n\\n    function __FeePolicy_init(uint256 depositFee_, uint256 withdrawFee_) internal onlyInitializing {\\n        if (depositFee_ > MAX_FEE || withdrawFee_ > MAX_FEE) revert InvalidFee();\\n        depositFee = depositFee_;\\n        withdrawFee = withdrawFee_;\\n    }\\n\\n    /// @notice Quote fee to pay when increasing position's allocated amount\\n    /// Note:\\n    /// - This function is called *AFTER* the allocated amount change\\n    ///\\n    /// @param amount_ The total allocated delta amount\\n    /// @return _fee The fee amount\\n    function quoteAllocatedInFee(uint256 amount_) external view virtual returns (uint256 _fee) {\\n        return _calculateDepositFee(amount_);\\n    }\\n\\n    /// @notice Quote fee to pay when decreasing position's allocated amount\\n    /// Note:\\n    /// - This function is called *AFTER* the allocated amount change\\n    ///\\n    /// @param amount_ The total allocated delta amount\\n    /// @return _fee The fee amount\\n    function quoteAllocatedOutFee(uint256 amount_) external view virtual returns (uint256 _fee) {\\n        return _calculateWithdrawFee(amount_);\\n    }\\n\\n    /// @notice Quote fee to pay based on time\\n    /// This function is mostly useful for APY-based policies (e.g., calculating fee to pay based on the profit APY rate since the latest snapshot)\\n    //\\n    /// @return The fee amount\\n    function quoteTimeBasedFee() external view virtual returns (uint256 /*_fee*/) {}\\n\\n    /// @notice Internal function to calculate deposit fee\\n    /// @param amount_ The total allocated delta amount\\n    /// @return _fee The fee amount\\n    function _calculateDepositFee(uint256 amount_) internal view returns (uint256 _fee) {\\n        uint256 _depositFee = depositFee;\\n        if (_depositFee > 0) {\\n            _fee = (amount_ * _depositFee) / 1e18;\\n        }\\n    }\\n\\n    /// @notice Internal function to calculate withdraw fee\\n    /// @param amount_ The total allocated delta amount\\n    /// @return _fee The fee amount\\n    function _calculateWithdrawFee(uint256 amount_) internal view returns (uint256 _fee) {\\n        uint256 _withdrawFee = withdrawFee;\\n        if (_withdrawFee > 0) {\\n            _fee = (amount_ * _withdrawFee) / 1e18;\\n        }\\n    }\\n}\\n\",\"keccak256\":\"0x5472876c98e8b02e88e6966eab9b8638d5aecdefd73ea325dde5916fd0744691\",\"license\":\"MIT\"},\"src/fees/ProtocolTieredFeePolicy.sol\":{\"content\":\"// SPDX-License-Identifier: MIT\\npragma solidity 0.8.29;\\n\\nimport {FeePolicy} from \\\"./FeePolicy.sol\\\";\\n\\ninterface IStrategy {\\n    function latest() external view returns (uint256 _tvl, uint256 _timestamp);\\n\\n    function totalAllocated() external view returns (uint256);\\n\\n    function asset() external view returns (address);\\n\\n    function borrowToken() external view returns (address);\\n}\\n\\ninterface IMetronomePool {\\n    function doesSyntheticTokenExist(address) external view returns (bool);\\n}\\n\\n/// @title Protocol tiered fee policy\\ncontract ProtocolTieredFeePolicy is FeePolicy {\\n    /// @notice Fees regarding which protocol(s) the position uses\\n    /// [0] applies to position which uses both Vesper and Metronome\\n    /// [1] applies to position which uses Vesper only\\n    /// [2] applies to position which uses Metronome only\\n    /// [3] applies to position which don't use none of both\\n    uint256[4] public performanceFeeTiers;\\n    mapping(address token => bool isVesperPool) public vPools;\\n    IMetronomePool public metronomePool;\\n\\n    function initialize(\\n        address metronomePool_,\\n        address[] calldata vesperPools_,\\n        uint256[4] calldata performanceFeeTiers_,\\n        uint256 depositFee_,\\n        uint256 withdrawFee_\\n    ) external initializer {\\n        __FeePolicy_init(depositFee_, withdrawFee_);\\n\\n        if (metronomePool_ == address(0)) revert AddressIsNull();\\n\\n        metronomePool = IMetronomePool(metronomePool_);\\n\\n        uint256 _len = vesperPools_.length;\\n        for (uint i; i < _len; ++i) {\\n            vPools[vesperPools_[i]] = true;\\n        }\\n\\n        performanceFeeTiers = performanceFeeTiers_;\\n        depositFee = depositFee_;\\n        withdrawFee = withdrawFee_;\\n    }\\n\\n    /// @inheritdoc FeePolicy\\n    function quoteAllocatedInFee(uint256 amount_) external view override returns (uint256 _fee) {\\n        _fee = _calculateDepositFee(amount_) + _quote({amountIn_: amount_, amountOut_: 0});\\n    }\\n\\n    /// @inheritdoc FeePolicy\\n    function quoteAllocatedOutFee(uint256 amount_) external view override returns (uint256 _fee) {\\n        _fee = _calculateWithdrawFee(amount_) + _quote({amountIn_: 0, amountOut_: amount_});\\n    }\\n\\n    /// @inheritdoc FeePolicy\\n    function quoteTimeBasedFee() external view override returns (uint256 _fee) {\\n        return _quote({amountIn_: 0, amountOut_: 0});\\n    }\\n\\n    /// @notice Generic quote function\\n    /// @dev Assumes that total allocated amount was changed already\\n    /// @param amountIn_ the delta amount if the total allocated increased\\n    /// @param amountOut_ the delta amount if the total allocated decreased\\n    /// @return Fee amount\\n    function _quote(uint256 amountIn_, uint256 amountOut_) private view returns (uint256) {\\n        IStrategy _position = IStrategy(msg.sender);\\n\\n        (uint256 _latestTotalAllocated, ) = _position.latest();\\n\\n        if (_latestTotalAllocated == 0) {\\n            return 0;\\n        }\\n\\n        uint256 _currentTotalAllocated = _position.totalAllocated() - amountIn_ + amountOut_;\\n\\n        if (_currentTotalAllocated <= _latestTotalAllocated) {\\n            return 0;\\n        }\\n\\n        uint256 _profit = _currentTotalAllocated - _latestTotalAllocated;\\n        uint256 _performanceFee = _getPerformanceFee();\\n\\n        return (_profit * _performanceFee) / 1e18;\\n    }\\n\\n    /// @dev Get performance fee based on protocol the caller position is using\\n    function _getPerformanceFee() private view returns (uint256) {\\n        IStrategy _position = IStrategy(msg.sender);\\n        address _asset = _position.asset();\\n        address _borrowToken = _position.borrowToken();\\n\\n        IMetronomePool _metronomePool = metronomePool;\\n\\n        bool usesVesper = vPools[_asset] || vPools[_borrowToken];\\n        bool usesMetronome = _metronomePool.doesSyntheticTokenExist(_asset) ||\\n            _metronomePool.doesSyntheticTokenExist(_borrowToken);\\n\\n        if (usesVesper && usesMetronome) return performanceFeeTiers[0];\\n        if (usesVesper) return performanceFeeTiers[1];\\n        if (usesMetronome) return performanceFeeTiers[2];\\n        return performanceFeeTiers[3];\\n    }\\n}\\n\",\"keccak256\":\"0xae5e2d92a82cb3cae09369c4b131ff0e7bbcac6aa73e70c28952418e61f70d85\",\"license\":\"MIT\"},\"src/interfaces/IFeePolicy.sol\":{\"content\":\"// SPDX-License-Identifier: MIT\\npragma solidity 0.8.29;\\n\\ninterface IFeePolicy {\\n    function quoteAllocatedInFee(uint256 amount_) external view returns (uint256 _fee);\\n\\n    function quoteAllocatedOutFee(uint256 amount_) external view returns (uint256 _fee);\\n\\n    function quoteTimeBasedFee() external view returns (uint256 _fee);\\n}\\n\",\"keccak256\":\"0x6db2e6c7de749949e37f31687e476990495908548c4d370052d8f7674c8097c9\",\"license\":\"MIT\"}},\"version\":1}",
+  "bytecode": "0x6080604052348015600f57600080fd5b506016601a565b60ca565b7ff0c57e16840df040f15088dc2f81fe391c3923bec73e23a9662efc9c229c6a00805468010000000000000000900460ff161560695760405163f92ee8a960e01b815260040160405180910390fd5b80546001600160401b039081161460c75780546001600160401b0319166001600160401b0390811782556040519081527fc7f505b2f371ae2175ee4913f4499e1f2633a7b5936321eed1cdaeb6115181d29060200160405180910390a15b50565b610ad3806100d96000396000f3fe608060405234801561001057600080fd5b50600436106100935760003560e01c8063be41329211610066578063be41329214610127578063cb35b59f1461013a578063e48532571461014d578063e941fa7814610155578063ebe26d141461015e57600080fd5b806319c55c6a14610098578063381a6295146100d05780635c5c7eca146100fb57806367a5279314610110575b600080fd5b6100bb6100a6366004610899565b60076020526000908152604090205460ff1681565b60405190151581526020015b60405180910390f35b6008546100e3906001600160a01b031681565b6040516001600160a01b0390911681526020016100c7565b61010e6101093660046108ce565b610171565b005b61011960015481565b6040519081526020016100c7565b61011961013536600461097d565b61034c565b61011961014836600461097d565b610372565b610119610389565b61011960025481565b61011961016c36600461097d565b61039b565b7ff0c57e16840df040f15088dc2f81fe391c3923bec73e23a9662efc9c229c6a008054600160401b810460ff16159067ffffffffffffffff166000811580156101b75750825b905060008267ffffffffffffffff1660011480156101d45750303b155b9050811580156101e2575080155b156102005760405163f92ee8a960e01b815260040160405180910390fd5b845467ffffffffffffffff19166001178555831561022a57845460ff60401b1916600160401b1785555b61023487876103b1565b6001600160a01b038b1661025b5760405163fb7566d760e01b815260040160405180910390fd5b600880546001600160a01b0319166001600160a01b038d161790558860005b818110156102df576001600760008e8e8581811061029a5761029a610996565b90506020020160208101906102af9190610899565b6001600160a01b031681526020810191909152604001600020805460ff191691151591909117905560010161027a565b506102ed60038a600461082e565b505060018790556002869055831561033f57845460ff60401b19168555604051600181527fc7f505b2f371ae2175ee4913f4499e1f2633a7b5936321eed1cdaeb6115181d29060200160405180910390a15b5050505050505050505050565b60006103596000836103ff565b61036283610550565b61036c91906109c2565b92915050565b6003816004811061038257600080fd5b0154905081565b60006103966000806103ff565b905090565b60006103a88260006103ff565b61036283610582565b6103b96105a1565b6702c68af0bb1400008211806103d657506702c68af0bb14000081115b156103f4576040516358d620b360e01b815260040160405180910390fd5b600191909155600255565b6000803390506000816001600160a01b03166352bfe7896040518163ffffffff1660e01b81526004016040805180830381865afa158015610444573d6000803e3d6000fd5b505050506040513d601f19601f8201168201806040525081019061046891906109d5565b5090508060000361047e5760009250505061036c565b60008486846001600160a01b03166345f7f2496040518163ffffffff1660e01b8152600401602060405180830381865afa1580156104c0573d6000803e3d6000fd5b505050506040513d601f19601f820116820180604052508101906104e491906109f9565b6104ee9190610a12565b6104f891906109c2565b905081811161050d576000935050505061036c565b60006105198383610a12565b905060006105256105ec565b9050670de0b6b3a764000061053a8284610a25565b6105449190610a3c565b98975050505050505050565b600254600090801561057c57670de0b6b3a764000061056f8285610a25565b6105799190610a3c565b91505b50919050565b600154600090801561057c57670de0b6b3a764000061056f8285610a25565b7ff0c57e16840df040f15088dc2f81fe391c3923bec73e23a9662efc9c229c6a0054600160401b900460ff166105ea57604051631afcd79f60e31b815260040160405180910390fd5b565b6000803390506000816001600160a01b03166338d52e0f6040518163ffffffff1660e01b8152600401602060405180830381865afa158015610632573d6000803e3d6000fd5b505050506040513d601f19601f820116820180604052508101906106569190610a5e565b90506000826001600160a01b031663456dc17a6040518163ffffffff1660e01b8152600401602060405180830381865afa158015610698573d6000803e3d6000fd5b505050506040513d601f19601f820116820180604052508101906106bc9190610a5e565b6008546001600160a01b0384811660009081526007602052604081205493945091169160ff168061070557506001600160a01b03831660009081526007602052604090205460ff165b604051631a0dd00b60e01b81526001600160a01b038681166004830152919250600091841690631a0dd00b90602401602060405180830381865afa158015610751573d6000803e3d6000fd5b505050506040513d601f19601f820116820180604052508101906107759190610a7b565b806107e55750604051631a0dd00b60e01b81526001600160a01b038581166004830152841690631a0dd00b90602401602060405180830381865afa1580156107c1573d6000803e3d6000fd5b505050506040513d601f19601f820116820180604052508101906107e59190610a7b565b90508180156107f15750805b1561080857600360005b0154965050505050505090565b811561081757600360016107fb565b801561082657600360026107fb565b6003806107fb565b826004810192821561085c579160200282015b8281111561085c578235825591602001919060010190610841565b5061086892915061086c565b5090565b5b80821115610868576000815560010161086d565b6001600160a01b038116811461089657600080fd5b50565b6000602082840312156108ab57600080fd5b81356108b681610881565b9392505050565b806080810183101561036c57600080fd5b60008060008060008061010087890312156108e857600080fd5b86356108f381610881565b9550602087013567ffffffffffffffff81111561090f57600080fd5b8701601f8101891361092057600080fd5b803567ffffffffffffffff81111561093757600080fd5b8960208260051b840101111561094c57600080fd5b6020919091019550935061096388604089016108bd565b9598949750929560c08101359460e0909101359350915050565b60006020828403121561098f57600080fd5b5035919050565b634e487b7160e01b600052603260045260246000fd5b634e487b7160e01b600052601160045260246000fd5b8082018082111561036c5761036c6109ac565b600080604083850312156109e857600080fd5b505080516020909101519092909150565b600060208284031215610a0b57600080fd5b5051919050565b8181038181111561036c5761036c6109ac565b808202811582820484141761036c5761036c6109ac565b600082610a5957634e487b7160e01b600052601260045260246000fd5b500490565b600060208284031215610a7057600080fd5b81516108b681610881565b600060208284031215610a8d57600080fd5b815180151581146108b657600080fdfea2646970667358221220c3b0c564f6a99741daf34ea689e9414e3ebb16012d9aed13a1940ad269c242c864736f6c634300081d0033",
+  "deployedBytecode": "0x608060405234801561001057600080fd5b50600436106100935760003560e01c8063be41329211610066578063be41329214610127578063cb35b59f1461013a578063e48532571461014d578063e941fa7814610155578063ebe26d141461015e57600080fd5b806319c55c6a14610098578063381a6295146100d05780635c5c7eca146100fb57806367a5279314610110575b600080fd5b6100bb6100a6366004610899565b60076020526000908152604090205460ff1681565b60405190151581526020015b60405180910390f35b6008546100e3906001600160a01b031681565b6040516001600160a01b0390911681526020016100c7565b61010e6101093660046108ce565b610171565b005b61011960015481565b6040519081526020016100c7565b61011961013536600461097d565b61034c565b61011961014836600461097d565b610372565b610119610389565b61011960025481565b61011961016c36600461097d565b61039b565b7ff0c57e16840df040f15088dc2f81fe391c3923bec73e23a9662efc9c229c6a008054600160401b810460ff16159067ffffffffffffffff166000811580156101b75750825b905060008267ffffffffffffffff1660011480156101d45750303b155b9050811580156101e2575080155b156102005760405163f92ee8a960e01b815260040160405180910390fd5b845467ffffffffffffffff19166001178555831561022a57845460ff60401b1916600160401b1785555b61023487876103b1565b6001600160a01b038b1661025b5760405163fb7566d760e01b815260040160405180910390fd5b600880546001600160a01b0319166001600160a01b038d161790558860005b818110156102df576001600760008e8e8581811061029a5761029a610996565b90506020020160208101906102af9190610899565b6001600160a01b031681526020810191909152604001600020805460ff191691151591909117905560010161027a565b506102ed60038a600461082e565b505060018790556002869055831561033f57845460ff60401b19168555604051600181527fc7f505b2f371ae2175ee4913f4499e1f2633a7b5936321eed1cdaeb6115181d29060200160405180910390a15b5050505050505050505050565b60006103596000836103ff565b61036283610550565b61036c91906109c2565b92915050565b6003816004811061038257600080fd5b0154905081565b60006103966000806103ff565b905090565b60006103a88260006103ff565b61036283610582565b6103b96105a1565b6702c68af0bb1400008211806103d657506702c68af0bb14000081115b156103f4576040516358d620b360e01b815260040160405180910390fd5b600191909155600255565b6000803390506000816001600160a01b03166352bfe7896040518163ffffffff1660e01b81526004016040805180830381865afa158015610444573d6000803e3d6000fd5b505050506040513d601f19601f8201168201806040525081019061046891906109d5565b5090508060000361047e5760009250505061036c565b60008486846001600160a01b03166345f7f2496040518163ffffffff1660e01b8152600401602060405180830381865afa1580156104c0573d6000803e3d6000fd5b505050506040513d601f19601f820116820180604052508101906104e491906109f9565b6104ee9190610a12565b6104f891906109c2565b905081811161050d576000935050505061036c565b60006105198383610a12565b905060006105256105ec565b9050670de0b6b3a764000061053a8284610a25565b6105449190610a3c565b98975050505050505050565b600254600090801561057c57670de0b6b3a764000061056f8285610a25565b6105799190610a3c565b91505b50919050565b600154600090801561057c57670de0b6b3a764000061056f8285610a25565b7ff0c57e16840df040f15088dc2f81fe391c3923bec73e23a9662efc9c229c6a0054600160401b900460ff166105ea57604051631afcd79f60e31b815260040160405180910390fd5b565b6000803390506000816001600160a01b03166338d52e0f6040518163ffffffff1660e01b8152600401602060405180830381865afa158015610632573d6000803e3d6000fd5b505050506040513d601f19601f820116820180604052508101906106569190610a5e565b90506000826001600160a01b031663456dc17a6040518163ffffffff1660e01b8152600401602060405180830381865afa158015610698573d6000803e3d6000fd5b505050506040513d601f19601f820116820180604052508101906106bc9190610a5e565b6008546001600160a01b0384811660009081526007602052604081205493945091169160ff168061070557506001600160a01b03831660009081526007602052604090205460ff165b604051631a0dd00b60e01b81526001600160a01b038681166004830152919250600091841690631a0dd00b90602401602060405180830381865afa158015610751573d6000803e3d6000fd5b505050506040513d601f19601f820116820180604052508101906107759190610a7b565b806107e55750604051631a0dd00b60e01b81526001600160a01b038581166004830152841690631a0dd00b90602401602060405180830381865afa1580156107c1573d6000803e3d6000fd5b505050506040513d601f19601f820116820180604052508101906107e59190610a7b565b90508180156107f15750805b1561080857600360005b0154965050505050505090565b811561081757600360016107fb565b801561082657600360026107fb565b6003806107fb565b826004810192821561085c579160200282015b8281111561085c578235825591602001919060010190610841565b5061086892915061086c565b5090565b5b80821115610868576000815560010161086d565b6001600160a01b038116811461089657600080fd5b50565b6000602082840312156108ab57600080fd5b81356108b681610881565b9392505050565b806080810183101561036c57600080fd5b60008060008060008061010087890312156108e857600080fd5b86356108f381610881565b9550602087013567ffffffffffffffff81111561090f57600080fd5b8701601f8101891361092057600080fd5b803567ffffffffffffffff81111561093757600080fd5b8960208260051b840101111561094c57600080fd5b6020919091019550935061096388604089016108bd565b9598949750929560c08101359460e0909101359350915050565b60006020828403121561098f57600080fd5b5035919050565b634e487b7160e01b600052603260045260246000fd5b634e487b7160e01b600052601160045260246000fd5b8082018082111561036c5761036c6109ac565b600080604083850312156109e857600080fd5b505080516020909101519092909150565b600060208284031215610a0b57600080fd5b5051919050565b8181038181111561036c5761036c6109ac565b808202811582820484141761036c5761036c6109ac565b600082610a5957634e487b7160e01b600052601260045260246000fd5b500490565b600060208284031215610a7057600080fd5b81516108b681610881565b600060208284031215610a8d57600080fd5b815180151581146108b657600080fdfea2646970667358221220c3b0c564f6a99741daf34ea689e9414e3ebb16012d9aed13a1940ad269c242c864736f6c634300081d0033",
+  "devdoc": {
+    "errors": {
+      "InvalidInitialization()": [
+        {
+          "details": "The contract is already initialized."
+        }
+      ],
+      "NotInitializing()": [
+        {
+          "details": "The contract is not initializing."
+        }
+      ]
+    },
+    "events": {
+      "Initialized(uint64)": {
+        "details": "Triggered when the contract has been initialized or reinitialized."
+      }
+    },
+    "kind": "dev",
+    "methods": {
+      "quoteAllocatedInFee(uint256)": {
+        "params": {
+          "amount_": "The total allocated delta amount"
+        },
+        "returns": {
+          "_fee": "The fee amount"
+        }
+      },
+      "quoteAllocatedOutFee(uint256)": {
+        "params": {
+          "amount_": "The total allocated delta amount"
+        },
+        "returns": {
+          "_fee": "The fee amount"
+        }
+      },
+      "quoteTimeBasedFee()": {
+        "returns": {
+          "_fee": "The fee amount"
+        }
+      }
+    },
+    "title": "Protocol tiered fee policy",
+    "version": 1
+  },
+  "userdoc": {
+    "kind": "user",
+    "methods": {
+      "performanceFeeTiers(uint256)": {
+        "notice": "Fees regarding which protocol(s) the position uses [0] applies to position which uses both Vesper and Metronome [1] applies to position which uses Vesper only [2] applies to position which uses Metronome only [3] applies to position which don't use none of both"
+      },
+      "quoteAllocatedInFee(uint256)": {
+        "notice": "Quote fee to pay when increasing position's allocated amount Note: - This function is called *AFTER* the allocated amount change"
+      },
+      "quoteAllocatedOutFee(uint256)": {
+        "notice": "Quote fee to pay when decreasing position's allocated amount Note: - This function is called *AFTER* the allocated amount change"
+      }
+    },
+    "version": 1
+  },
+  "storageLayout": {
+    "storage": [
+      {
+        "astId": 70627,
+        "contract": "src/fees/ProtocolTieredFeePolicy.sol:ProtocolTieredFeePolicy",
+        "label": "positionRegistry__DEPRECATED",
+        "offset": 0,
+        "slot": "0",
+        "type": "t_address"
+      },
+      {
+        "astId": 70629,
+        "contract": "src/fees/ProtocolTieredFeePolicy.sol:ProtocolTieredFeePolicy",
+        "label": "depositFee",
+        "offset": 0,
+        "slot": "1",
+        "type": "t_uint256"
+      },
+      {
+        "astId": 70631,
+        "contract": "src/fees/ProtocolTieredFeePolicy.sol:ProtocolTieredFeePolicy",
+        "label": "withdrawFee",
+        "offset": 0,
+        "slot": "2",
+        "type": "t_uint256"
+      },
+      {
+        "astId": 70993,
+        "contract": "src/fees/ProtocolTieredFeePolicy.sol:ProtocolTieredFeePolicy",
+        "label": "performanceFeeTiers",
+        "offset": 0,
+        "slot": "3",
+        "type": "t_array(t_uint256)4_storage"
+      },
+      {
+        "astId": 70997,
+        "contract": "src/fees/ProtocolTieredFeePolicy.sol:ProtocolTieredFeePolicy",
+        "label": "vPools",
+        "offset": 0,
+        "slot": "7",
+        "type": "t_mapping(t_address,t_bool)"
+      },
+      {
+        "astId": 71000,
+        "contract": "src/fees/ProtocolTieredFeePolicy.sol:ProtocolTieredFeePolicy",
+        "label": "metronomePool",
+        "offset": 0,
+        "slot": "8",
+        "type": "t_contract(IMetronomePool)70985"
+      }
+    ],
+    "types": {
+      "t_address": {
+        "encoding": "inplace",
+        "label": "address",
+        "numberOfBytes": "20"
+      },
+      "t_array(t_uint256)4_storage": {
+        "base": "t_uint256",
+        "encoding": "inplace",
+        "label": "uint256[4]",
+        "numberOfBytes": "128"
+      },
+      "t_bool": {
+        "encoding": "inplace",
+        "label": "bool",
+        "numberOfBytes": "1"
+      },
+      "t_contract(IMetronomePool)70985": {
+        "encoding": "inplace",
+        "label": "contract IMetronomePool",
+        "numberOfBytes": "20"
+      },
+      "t_mapping(t_address,t_bool)": {
+        "encoding": "mapping",
+        "key": "t_address",
+        "label": "mapping(address => bool)",
+        "numberOfBytes": "32",
+        "value": "t_bool"
+      },
+      "t_uint256": {
+        "encoding": "inplace",
+        "label": "uint256",
+        "numberOfBytes": "32"
+      }
+    }
+  }
+}

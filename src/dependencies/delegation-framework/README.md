@@ -1,0 +1,1 @@
+The `MetaMask/delegation-framework` contracts have solc versions fixed at `0.8.23` and because we're using higher version we can't import them directly. This folder has some of their contracts, the code is exactly the same bug with updated pragma. See more: https://github.com/MetaMask/delegation-framework/issues/88

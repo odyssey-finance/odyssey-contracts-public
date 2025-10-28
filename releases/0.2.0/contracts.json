@@ -1,0 +1,24 @@
+{
+  "version": "0.2.0",
+  "networks": {
+    "sepolia": {
+      "AaveV3": "0x3a82a401a5834A32aa5f6268982805Bbb69cd2f4",
+      "AaveV3BorrowStrategy": "0x02aAFc2E3d647643622640A1dA4FDf4FCf951e1B",
+      "AaveV3FlashLoan": "0xf8505cfdA8238C014f316D10e36Ad09fb9Ed7F90",
+      "CallOrderExecutor": "0x9191634B1F5b648a7BA125D65b7a634d17Ab0eFB",
+      "FlashLoanExecutor": "0x515E8bf34B7c300Bf1d173E434a47d564C4C9931",
+      "LimitOrderExecutor": "0x9924a65521523ce8498dA5D10beb82cD36cc4F23",
+      "MasterOracleMock": "0x656F1F3A4df83a10Afb2BD2eCaD8EF4A96C9e4D0",
+      "PositionRegistry": "0xdB2D0baae78f1dc2A8504B471F3cea257b2C3766",
+      "PositionRegistryUpgrader": "0x4Ff907F877E92Ef39cdFBA6D0dB73e9E2AC0F538",
+      "PositionRegistry_Implementation": "0x8e4F0E00904D03b2FA805c2B07C436E7A76110Bf",
+      "PositionRegistry_Proxy": "0xdB2D0baae78f1dc2A8504B471F3cea257b2C3766",
+      "RecurringSwapExecutor": "0x3c8AC415b53aB5cB50a0F111014e56C37f10d04F",
+      "SwapperMock": "0xE002C5C9AD8F533C17C25Df21C453F31849E0eD9",
+      "ZeroedFeePolicy": "0xE2A466DF120FB847520763461D99C22EA5Ba8cC8",
+      "ZeroedFeePolicyUpgrader": "0xA3CEec1740090b303A9682cD43f1F14d7BAC4da2",
+      "ZeroedFeePolicy_Implementation": "0xfFD74eCF5B4eec6EAC2624764933fb5f2E2DfD09",
+      "ZeroedFeePolicy_Proxy": "0xE2A466DF120FB847520763461D99C22EA5Ba8cC8"
+    }
+  }
+}

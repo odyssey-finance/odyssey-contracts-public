@@ -1,0 +1,170 @@
+// SPDX-License-Identifier: UNLICENSED
+pragma solidity 0.8.29;
+
+import {SwapParams} from "src/strategies/Strategy.sol";
+import {StrategyTestBase} from "./StrategyTestBase.t.sol";
+
+abstract contract MorphoBorrowStrategyTestBase is StrategyTestBase {
+    bytes32 MARKET_ID;
+
+    function _open(uint256 amountIn_, uint256 borrowAmount_) internal override {
+        bytes memory _positionParams = abi.encode(abi.encode(address(DEPOSIT_TOKEN)), abi.encode(MARKET_ID));
+        bytes memory _pushParams = abi.encode(amountIn_, borrowAmount_);
+        (uint256 _previewedCf, uint256 _previewedIr) = strategy.previewBorrowParams(_positionParams);
+
+        vm.prank(smartAccount);
+        position.open(_positionParams, _pushParams);
+        uint256 _cf = position.collateralFactor();
+        uint256 _ir = position.interestRate();
+
+        assertApproxEqRel(_cf, _previewedCf, 0.05e18);
+        assertApproxEqRel(_ir, _previewedIr, 0.05e18);
+        assertEq(_cf, 0.915e18);
+        assertApproxEqAbs(_ir, 0.008e18, 0.001e18);
+        assertApproxEqAbs(position.healthFactor(), 4.6e18, 0.1e18);
+    }
+
+    function _close() internal override {
+        uint256 _repayAmount = type(uint256).max;
+        uint256 _withdrawAmount = type(uint256).max;
+
+        vm.prank(smartAccount);
+        position.close(abi.encode(new SwapParams[](0), ""), abi.encode(_repayAmount, _withdrawAmount));
+    }
+
+    function _push(uint256 amountIn_, uint256 borrowAmount_) internal override {
+        vm.prank(smartAccount);
+        position.push(abi.encode(amountIn_, borrowAmount_));
+    }
+
+    function _pull(uint256 repayAmount_, uint256 withdrawAmount_) internal override {
+        vm.prank(smartAccount);
+        position.pull(abi.encode(repayAmount_, withdrawAmount_));
+    }
+
+    function _open_leveraged(uint256 amountIn_, uint256 leverageX_) internal override {
+        (
+            uint256 _flashLoanAmount,
+            uint256 _depositAmount,
+            uint256 _borrowAmount,
+            uint256 _transferOutAmount
+        ) = _calculatePushFeatureWithFlashLoan(DEPOSIT_TOKEN, DEPOSIT_TOKEN, BORROW_TOKEN, amountIn_, leverageX_);
+
+        bytes memory _positionParams = abi.encode(abi.encode(address(DEPOSIT_TOKEN)), abi.encode(MARKET_ID));
+        bytes memory _pushParams = abi.encode(_depositAmount, _borrowAmount);
+        bytes memory _featureCalldata = abi.encodeWithSignature("open(bytes,bytes)", _positionParams, _pushParams);
+
+        _callPushFeatureWithFlashLoan({
+            flashLoanToken_: DEPOSIT_TOKEN,
+            flashLoanAmount_: _flashLoanAmount,
+            depositToken_: DEPOSIT_TOKEN,
+            featureCalldata_: _featureCalldata,
+            transferOutToken_: BORROW_TOKEN,
+            transferOutAmount_: _transferOutAmount
+        });
+    }
+
+    function _close_leveraged() internal override {
+        uint256 _repayAmount = position.borrowedAmount();
+        uint256 _withdrawAmount = type(uint256).max;
+
+        (uint256 _flashLoanAmount, uint256 _transferOutAmount) = _calculatePullFeatureWithFlashLoan(
+            BORROW_TOKEN,
+            DEPOSIT_TOKEN,
+            BORROW_TOKEN,
+            _repayAmount
+        );
+
+        bytes memory _pullParams = abi.encode(_repayAmount, _withdrawAmount);
+        bytes memory _featureCalldata = abi.encodeWithSignature(
+            "close(bytes,bytes)",
+            abi.encode(new SwapParams[](0), ""),
+            _pullParams
+        );
+
+        _callPullFeatureWithFlashLoan({
+            flashLoanToken_: BORROW_TOKEN,
+            flashLoanAmount_: _flashLoanAmount,
+            positionBorrowToken_: BORROW_TOKEN,
+            featureCalldata_: _featureCalldata,
+            transferOutToken_: DEPOSIT_TOKEN,
+            transferOutAmount_: _transferOutAmount
+        });
+    }
+
+    function _push_leveraged(uint256 amountIn_, uint256 leverageX_) internal override {
+        (
+            uint256 _flashLoanAmount,
+            uint256 _depositAmount,
+            uint256 _borrowAmount,
+            uint256 _transferOutAmount
+        ) = _calculatePushFeatureWithFlashLoan(DEPOSIT_TOKEN, DEPOSIT_TOKEN, BORROW_TOKEN, amountIn_, leverageX_);
+
+        bytes memory _pushParams = abi.encode(_depositAmount, _borrowAmount);
+        bytes memory _featureCalldata = abi.encodeWithSignature("push(bytes)", _pushParams);
+
+        _callPushFeatureWithFlashLoan({
+            flashLoanToken_: DEPOSIT_TOKEN,
+            flashLoanAmount_: _flashLoanAmount,
+            depositToken_: DEPOSIT_TOKEN,
+            featureCalldata_: _featureCalldata,
+            transferOutToken_: BORROW_TOKEN,
+            transferOutAmount_: _transferOutAmount
+        });
+    }
+
+    function _pull_leveraged(uint256 repayAmount_, uint256 withdrawAmount_) internal override {
+        if (repayAmount_ == type(uint256).max) {
+            repayAmount_ = position.borrowedAmount();
+        }
+
+        (uint256 _flashLoanAmount, uint256 _transferOutAmount) = _calculatePullFeatureWithFlashLoan(
+            BORROW_TOKEN,
+            DEPOSIT_TOKEN,
+            BORROW_TOKEN,
+            repayAmount_
+        );
+
+        bytes memory _pullParams = abi.encode(repayAmount_, _transferOutAmount + withdrawAmount_);
+        bytes memory _featureCalldata = abi.encodeWithSignature("pull(bytes)", _pullParams);
+
+        _callPullFeatureWithFlashLoan({
+            flashLoanToken_: BORROW_TOKEN,
+            flashLoanAmount_: _flashLoanAmount,
+            positionBorrowToken_: BORROW_TOKEN,
+            featureCalldata_: _featureCalldata,
+            transferOutToken_: DEPOSIT_TOKEN,
+            transferOutAmount_: _transferOutAmount
+        });
+    }
+
+    function _deposit(uint256 depositAmount_) internal override {
+        vm.prank(smartAccount);
+        position.deposit(abi.encode(depositAmount_));
+    }
+
+    function _withdraw(uint256 withdrawAmount_) internal override {
+        vm.prank(smartAccount);
+        position.withdraw(abi.encode(withdrawAmount_));
+    }
+
+    function _borrow(uint256 borrowAmount_) internal override {
+        vm.prank(smartAccount);
+        position.borrow(abi.encode(borrowAmount_));
+    }
+
+    function _repay(uint256 repayAmount_) internal override {
+        vm.prank(smartAccount);
+        position.repay(abi.encode(repayAmount_));
+    }
+
+    function _repayAndWithdraw(uint256 repayAmount_, uint256 withdrawAmount_) internal override {
+        vm.prank(smartAccount);
+        position.repayAndWithdraw(abi.encode(repayAmount_, withdrawAmount_));
+    }
+
+    function _depositAndBorrow(uint256 depositAmount_, uint256 borrowAmount_) internal override {
+        vm.prank(smartAccount);
+        position.depositAndBorrow(abi.encode(depositAmount_, borrowAmount_));
+    }
+}

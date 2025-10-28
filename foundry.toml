@@ -1,0 +1,26 @@
+[profile.default]
+src = "src"
+out = "out"
+libs = ["lib", "node_modules"]
+auto_detect_solc = false
+optimizer = true
+solc = "0.8.29"
+evm_version = "prague"
+gas_reports_ignore = [
+    'KernelHelper',
+    'SimplestStrategyMock',
+    'ProtocolMockStrategy',
+    'ProtocolMock',
+    'MasterOracleMock',
+    'FeePolicyMock',
+    'ERC4626StrategyMock',
+    'ERC4626ProtocolMock',
+    'ERC20Mock',
+    'ERC1967Proxy',
+]
+# Try/catch code (i.e. `CompoundV2` is spending huge gas making tests to fail due to OOG
+# See: https://github.com/foundry-rs/foundry/issues/7451
+gas_limit = "18446744073709551615" # u64::MAX
+
+
+# See more config options https://github.com/foundry-rs/foundry/blob/master/crates/config/README.md#all-options

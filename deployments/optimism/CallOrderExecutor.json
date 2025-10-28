@@ -1,0 +1,1241 @@
+{
+  "address": "0xA688D1515bf522655DDF6F72154cbDD956a15D55",
+  "abi": [
+    {
+      "inputs": [
+        {
+          "internalType": "address",
+          "name": "owner_",
+          "type": "address"
+        }
+      ],
+      "stateMutability": "nonpayable",
+      "type": "constructor"
+    },
+    {
+      "inputs": [
+        {
+          "internalType": "address",
+          "name": "smartAccount",
+          "type": "address"
+        }
+      ],
+      "name": "AlreadyInitialized",
+      "type": "error"
+    },
+    {
+      "inputs": [
+        {
+          "internalType": "uint256",
+          "name": "deadline",
+          "type": "uint256"
+        }
+      ],
+      "name": "DeadlineHasAlreadyPassed",
+      "type": "error"
+    },
+    {
+      "inputs": [],
+      "name": "FeeBpsTooHigh",
+      "type": "error"
+    },
+    {
+      "inputs": [],
+      "name": "FeeCollectorIsNull",
+      "type": "error"
+    },
+    {
+      "inputs": [],
+      "name": "IncentiveTransferFailed",
+      "type": "error"
+    },
+    {
+      "inputs": [],
+      "name": "InvalidArrays",
+      "type": "error"
+    },
+    {
+      "inputs": [],
+      "name": "InvalidSignature",
+      "type": "error"
+    },
+    {
+      "inputs": [
+        {
+          "internalType": "address",
+          "name": "smartAccount",
+          "type": "address"
+        }
+      ],
+      "name": "NotInitialized",
+      "type": "error"
+    },
+    {
+      "inputs": [],
+      "name": "OrderAlreadyFilled",
+      "type": "error"
+    },
+    {
+      "inputs": [],
+      "name": "OrderCancelled",
+      "type": "error"
+    },
+    {
+      "inputs": [
+        {
+          "internalType": "address",
+          "name": "owner",
+          "type": "address"
+        }
+      ],
+      "name": "OwnableInvalidOwner",
+      "type": "error"
+    },
+    {
+      "inputs": [
+        {
+          "internalType": "address",
+          "name": "account",
+          "type": "address"
+        }
+      ],
+      "name": "OwnableUnauthorizedAccount",
+      "type": "error"
+    },
+    {
+      "inputs": [
+        {
+          "internalType": "uint256",
+          "name": "actual",
+          "type": "uint256"
+        },
+        {
+          "internalType": "enum AdvancedTransactionExecutor.Operator",
+          "name": "operator",
+          "type": "uint8"
+        },
+        {
+          "internalType": "uint256",
+          "name": "expected",
+          "type": "uint256"
+        }
+      ],
+      "name": "ReturnConditionFailed",
+      "type": "error"
+    },
+    {
+      "inputs": [],
+      "name": "TooEarlyToFill",
+      "type": "error"
+    },
+    {
+      "inputs": [],
+      "name": "WrongExecutor",
+      "type": "error"
+    },
+    {
+      "anonymous": false,
+      "inputs": [],
+      "name": "CallOrderFilled",
+      "type": "event"
+    },
+    {
+      "anonymous": false,
+      "inputs": [
+        {
+          "indexed": false,
+          "internalType": "uint256",
+          "name": "feeBps",
+          "type": "uint256"
+        },
+        {
+          "indexed": false,
+          "internalType": "address",
+          "name": "collector",
+          "type": "address"
+        }
+      ],
+      "name": "FeeConfigUpdated",
+      "type": "event"
+    },
+    {
+      "anonymous": false,
+      "inputs": [
+        {
+          "indexed": true,
+          "internalType": "address",
+          "name": "smartAccount",
+          "type": "address"
+        },
+        {
+          "indexed": true,
+          "internalType": "address",
+          "name": "caller",
+          "type": "address"
+        },
+        {
+          "indexed": false,
+          "internalType": "bytes32",
+          "name": "orderHash",
+          "type": "bytes32"
+        }
+      ],
+      "name": "OrderFilled",
+      "type": "event"
+    },
+    {
+      "anonymous": false,
+      "inputs": [
+        {
+          "indexed": true,
+          "internalType": "address",
+          "name": "previousOwner",
+          "type": "address"
+        },
+        {
+          "indexed": true,
+          "internalType": "address",
+          "name": "newOwner",
+          "type": "address"
+        }
+      ],
+      "name": "OwnershipTransferred",
+      "type": "event"
+    },
+    {
+      "inputs": [],
+      "name": "MAX_FEE_BPS",
+      "outputs": [
+        {
+          "internalType": "uint256",
+          "name": "",
+          "type": "uint256"
+        }
+      ],
+      "stateMutability": "view",
+      "type": "function"
+    },
+    {
+      "inputs": [
+        {
+          "internalType": "bytes32",
+          "name": "orderHash_",
+          "type": "bytes32"
+        }
+      ],
+      "name": "cancel",
+      "outputs": [],
+      "stateMutability": "nonpayable",
+      "type": "function"
+    },
+    {
+      "inputs": [
+        {
+          "internalType": "address",
+          "name": "owner",
+          "type": "address"
+        },
+        {
+          "internalType": "bytes32",
+          "name": "orderHash",
+          "type": "bytes32"
+        }
+      ],
+      "name": "cancelled",
+      "outputs": [
+        {
+          "internalType": "bool",
+          "name": "",
+          "type": "bool"
+        }
+      ],
+      "stateMutability": "view",
+      "type": "function"
+    },
+    {
+      "inputs": [],
+      "name": "fee",
+      "outputs": [
+        {
+          "internalType": "uint16",
+          "name": "feeBps",
+          "type": "uint16"
+        },
+        {
+          "internalType": "address",
+          "name": "collector",
+          "type": "address"
+        }
+      ],
+      "stateMutability": "view",
+      "type": "function"
+    },
+    {
+      "inputs": [
+        {
+          "components": [
+            {
+              "internalType": "uint48",
+              "name": "validFrom",
+              "type": "uint48"
+            },
+            {
+              "internalType": "uint48",
+              "name": "validTo",
+              "type": "uint48"
+            },
+            {
+              "internalType": "address",
+              "name": "smartAccount",
+              "type": "address"
+            },
+            {
+              "internalType": "uint96",
+              "name": "nonce",
+              "type": "uint96"
+            },
+            {
+              "internalType": "address",
+              "name": "executor",
+              "type": "address"
+            },
+            {
+              "components": [
+                {
+                  "internalType": "contract IERC20",
+                  "name": "token",
+                  "type": "address"
+                },
+                {
+                  "internalType": "uint256",
+                  "name": "amount",
+                  "type": "uint256"
+                }
+              ],
+              "internalType": "struct AdvancedTransactionExecutor.Incentive",
+              "name": "incentive",
+              "type": "tuple"
+            },
+            {
+              "internalType": "bytes",
+              "name": "signature",
+              "type": "bytes"
+            },
+            {
+              "components": [
+                {
+                  "components": [
+                    {
+                      "internalType": "address",
+                      "name": "target",
+                      "type": "address"
+                    },
+                    {
+                      "internalType": "uint256",
+                      "name": "value",
+                      "type": "uint256"
+                    },
+                    {
+                      "internalType": "bytes",
+                      "name": "callData",
+                      "type": "bytes"
+                    }
+                  ],
+                  "internalType": "struct Execution[]",
+                  "name": "executions",
+                  "type": "tuple[]"
+                },
+                {
+                  "components": [
+                    {
+                      "internalType": "enum AdvancedTransactionExecutor.Operator",
+                      "name": "operator",
+                      "type": "uint8"
+                    },
+                    {
+                      "internalType": "uint256",
+                      "name": "expected",
+                      "type": "uint256"
+                    }
+                  ],
+                  "internalType": "struct AdvancedTransactionExecutor.ReturnCondition[]",
+                  "name": "conditions",
+                  "type": "tuple[]"
+                }
+              ],
+              "internalType": "struct AdvancedTransactionExecutor.Hook",
+              "name": "beforeFill",
+              "type": "tuple"
+            },
+            {
+              "internalType": "bytes",
+              "name": "additionalData",
+              "type": "bytes"
+            },
+            {
+              "components": [
+                {
+                  "components": [
+                    {
+                      "internalType": "address",
+                      "name": "target",
+                      "type": "address"
+                    },
+                    {
+                      "internalType": "uint256",
+                      "name": "value",
+                      "type": "uint256"
+                    },
+                    {
+                      "internalType": "bytes",
+                      "name": "callData",
+                      "type": "bytes"
+                    }
+                  ],
+                  "internalType": "struct Execution[]",
+                  "name": "executions",
+                  "type": "tuple[]"
+                },
+                {
+                  "components": [
+                    {
+                      "internalType": "enum AdvancedTransactionExecutor.Operator",
+                      "name": "operator",
+                      "type": "uint8"
+                    },
+                    {
+                      "internalType": "uint256",
+                      "name": "expected",
+                      "type": "uint256"
+                    }
+                  ],
+                  "internalType": "struct AdvancedTransactionExecutor.ReturnCondition[]",
+                  "name": "conditions",
+                  "type": "tuple[]"
+                }
+              ],
+              "internalType": "struct AdvancedTransactionExecutor.Hook",
+              "name": "afterFill",
+              "type": "tuple"
+            },
+            {
+              "components": [
+                {
+                  "internalType": "uint256",
+                  "name": "rounds",
+                  "type": "uint256"
+                },
+                {
+                  "internalType": "uint256",
+                  "name": "roundInterval",
+                  "type": "uint256"
+                }
+              ],
+              "internalType": "struct AdvancedTransactionExecutor.RecurringSchedule",
+              "name": "recurringSchedule",
+              "type": "tuple"
+            }
+          ],
+          "internalType": "struct AdvancedTransactionExecutor.Order",
+          "name": "order_",
+          "type": "tuple"
+        },
+        {
+          "internalType": "bytes",
+          "name": "callbackData_",
+          "type": "bytes"
+        }
+      ],
+      "name": "fill",
+      "outputs": [],
+      "stateMutability": "nonpayable",
+      "type": "function"
+    },
+    {
+      "inputs": [
+        {
+          "components": [
+            {
+              "internalType": "uint48",
+              "name": "validFrom",
+              "type": "uint48"
+            },
+            {
+              "internalType": "uint48",
+              "name": "validTo",
+              "type": "uint48"
+            },
+            {
+              "internalType": "address",
+              "name": "smartAccount",
+              "type": "address"
+            },
+            {
+              "internalType": "uint96",
+              "name": "nonce",
+              "type": "uint96"
+            },
+            {
+              "internalType": "address",
+              "name": "executor",
+              "type": "address"
+            },
+            {
+              "components": [
+                {
+                  "internalType": "contract IERC20",
+                  "name": "token",
+                  "type": "address"
+                },
+                {
+                  "internalType": "uint256",
+                  "name": "amount",
+                  "type": "uint256"
+                }
+              ],
+              "internalType": "struct AdvancedTransactionExecutor.Incentive",
+              "name": "incentive",
+              "type": "tuple"
+            },
+            {
+              "internalType": "bytes",
+              "name": "signature",
+              "type": "bytes"
+            },
+            {
+              "components": [
+                {
+                  "components": [
+                    {
+                      "internalType": "address",
+                      "name": "target",
+                      "type": "address"
+                    },
+                    {
+                      "internalType": "uint256",
+                      "name": "value",
+                      "type": "uint256"
+                    },
+                    {
+                      "internalType": "bytes",
+                      "name": "callData",
+                      "type": "bytes"
+                    }
+                  ],
+                  "internalType": "struct Execution[]",
+                  "name": "executions",
+                  "type": "tuple[]"
+                },
+                {
+                  "components": [
+                    {
+                      "internalType": "enum AdvancedTransactionExecutor.Operator",
+                      "name": "operator",
+                      "type": "uint8"
+                    },
+                    {
+                      "internalType": "uint256",
+                      "name": "expected",
+                      "type": "uint256"
+                    }
+                  ],
+                  "internalType": "struct AdvancedTransactionExecutor.ReturnCondition[]",
+                  "name": "conditions",
+                  "type": "tuple[]"
+                }
+              ],
+              "internalType": "struct AdvancedTransactionExecutor.Hook",
+              "name": "beforeFill",
+              "type": "tuple"
+            },
+            {
+              "internalType": "bytes",
+              "name": "additionalData",
+              "type": "bytes"
+            },
+            {
+              "components": [
+                {
+                  "components": [
+                    {
+                      "internalType": "address",
+                      "name": "target",
+                      "type": "address"
+                    },
+                    {
+                      "internalType": "uint256",
+                      "name": "value",
+                      "type": "uint256"
+                    },
+                    {
+                      "internalType": "bytes",
+                      "name": "callData",
+                      "type": "bytes"
+                    }
+                  ],
+                  "internalType": "struct Execution[]",
+                  "name": "executions",
+                  "type": "tuple[]"
+                },
+                {
+                  "components": [
+                    {
+                      "internalType": "enum AdvancedTransactionExecutor.Operator",
+                      "name": "operator",
+                      "type": "uint8"
+                    },
+                    {
+                      "internalType": "uint256",
+                      "name": "expected",
+                      "type": "uint256"
+                    }
+                  ],
+                  "internalType": "struct AdvancedTransactionExecutor.ReturnCondition[]",
+                  "name": "conditions",
+                  "type": "tuple[]"
+                }
+              ],
+              "internalType": "struct AdvancedTransactionExecutor.Hook",
+              "name": "afterFill",
+              "type": "tuple"
+            },
+            {
+              "components": [
+                {
+                  "internalType": "uint256",
+                  "name": "rounds",
+                  "type": "uint256"
+                },
+                {
+                  "internalType": "uint256",
+                  "name": "roundInterval",
+                  "type": "uint256"
+                }
+              ],
+              "internalType": "struct AdvancedTransactionExecutor.RecurringSchedule",
+              "name": "recurringSchedule",
+              "type": "tuple"
+            }
+          ],
+          "internalType": "struct AdvancedTransactionExecutor.Order",
+          "name": "order_",
+          "type": "tuple"
+        }
+      ],
+      "name": "getOrderHash",
+      "outputs": [
+        {
+          "internalType": "bytes32",
+          "name": "",
+          "type": "bytes32"
+        }
+      ],
+      "stateMutability": "view",
+      "type": "function"
+    },
+    {
+      "inputs": [
+        {
+          "internalType": "address",
+          "name": "smartAccount",
+          "type": "address"
+        }
+      ],
+      "name": "isInitialized",
+      "outputs": [
+        {
+          "internalType": "bool",
+          "name": "",
+          "type": "bool"
+        }
+      ],
+      "stateMutability": "view",
+      "type": "function"
+    },
+    {
+      "inputs": [
+        {
+          "internalType": "uint256",
+          "name": "typeID",
+          "type": "uint256"
+        }
+      ],
+      "name": "isModuleType",
+      "outputs": [
+        {
+          "internalType": "bool",
+          "name": "",
+          "type": "bool"
+        }
+      ],
+      "stateMutability": "pure",
+      "type": "function"
+    },
+    {
+      "inputs": [],
+      "name": "name",
+      "outputs": [
+        {
+          "internalType": "string",
+          "name": "",
+          "type": "string"
+        }
+      ],
+      "stateMutability": "pure",
+      "type": "function"
+    },
+    {
+      "inputs": [
+        {
+          "internalType": "bytes",
+          "name": "",
+          "type": "bytes"
+        }
+      ],
+      "name": "onInstall",
+      "outputs": [],
+      "stateMutability": "payable",
+      "type": "function"
+    },
+    {
+      "inputs": [
+        {
+          "internalType": "bytes",
+          "name": "",
+          "type": "bytes"
+        }
+      ],
+      "name": "onUninstall",
+      "outputs": [],
+      "stateMutability": "payable",
+      "type": "function"
+    },
+    {
+      "inputs": [],
+      "name": "owner",
+      "outputs": [
+        {
+          "internalType": "address",
+          "name": "",
+          "type": "address"
+        }
+      ],
+      "stateMutability": "view",
+      "type": "function"
+    },
+    {
+      "inputs": [],
+      "name": "renounceOwnership",
+      "outputs": [],
+      "stateMutability": "nonpayable",
+      "type": "function"
+    },
+    {
+      "inputs": [
+        {
+          "internalType": "bytes32",
+          "name": "orderHash",
+          "type": "bytes32"
+        },
+        {
+          "internalType": "uint256",
+          "name": "round",
+          "type": "uint256"
+        }
+      ],
+      "name": "roundFilled",
+      "outputs": [
+        {
+          "internalType": "bool",
+          "name": "",
+          "type": "bool"
+        }
+      ],
+      "stateMutability": "view",
+      "type": "function"
+    },
+    {
+      "inputs": [
+        {
+          "internalType": "address",
+          "name": "newOwner",
+          "type": "address"
+        }
+      ],
+      "name": "transferOwnership",
+      "outputs": [],
+      "stateMutability": "nonpayable",
+      "type": "function"
+    },
+    {
+      "inputs": [
+        {
+          "components": [
+            {
+              "internalType": "uint16",
+              "name": "feeBps",
+              "type": "uint16"
+            },
+            {
+              "internalType": "address",
+              "name": "collector",
+              "type": "address"
+            }
+          ],
+          "internalType": "struct AdvancedTransactionExecutor.FeeConfig",
+          "name": "fee_",
+          "type": "tuple"
+        }
+      ],
+      "name": "updateFee",
+      "outputs": [],
+      "stateMutability": "nonpayable",
+      "type": "function"
+    },
+    {
+      "inputs": [],
+      "name": "version",
+      "outputs": [
+        {
+          "internalType": "string",
+          "name": "",
+          "type": "string"
+        }
+      ],
+      "stateMutability": "pure",
+      "type": "function"
+    },
+    {
+      "inputs": [
+        {
+          "components": [
+            {
+              "internalType": "uint48",
+              "name": "validFrom",
+              "type": "uint48"
+            },
+            {
+              "internalType": "uint48",
+              "name": "validTo",
+              "type": "uint48"
+            },
+            {
+              "internalType": "address",
+              "name": "smartAccount",
+              "type": "address"
+            },
+            {
+              "internalType": "uint96",
+              "name": "nonce",
+              "type": "uint96"
+            },
+            {
+              "internalType": "address",
+              "name": "executor",
+              "type": "address"
+            },
+            {
+              "components": [
+                {
+                  "internalType": "contract IERC20",
+                  "name": "token",
+                  "type": "address"
+                },
+                {
+                  "internalType": "uint256",
+                  "name": "amount",
+                  "type": "uint256"
+                }
+              ],
+              "internalType": "struct AdvancedTransactionExecutor.Incentive",
+              "name": "incentive",
+              "type": "tuple"
+            },
+            {
+              "internalType": "bytes",
+              "name": "signature",
+              "type": "bytes"
+            },
+            {
+              "components": [
+                {
+                  "components": [
+                    {
+                      "internalType": "address",
+                      "name": "target",
+                      "type": "address"
+                    },
+                    {
+                      "internalType": "uint256",
+                      "name": "value",
+                      "type": "uint256"
+                    },
+                    {
+                      "internalType": "bytes",
+                      "name": "callData",
+                      "type": "bytes"
+                    }
+                  ],
+                  "internalType": "struct Execution[]",
+                  "name": "executions",
+                  "type": "tuple[]"
+                },
+                {
+                  "components": [
+                    {
+                      "internalType": "enum AdvancedTransactionExecutor.Operator",
+                      "name": "operator",
+                      "type": "uint8"
+                    },
+                    {
+                      "internalType": "uint256",
+                      "name": "expected",
+                      "type": "uint256"
+                    }
+                  ],
+                  "internalType": "struct AdvancedTransactionExecutor.ReturnCondition[]",
+                  "name": "conditions",
+                  "type": "tuple[]"
+                }
+              ],
+              "internalType": "struct AdvancedTransactionExecutor.Hook",
+              "name": "beforeFill",
+              "type": "tuple"
+            },
+            {
+              "internalType": "bytes",
+              "name": "additionalData",
+              "type": "bytes"
+            },
+            {
+              "components": [
+                {
+                  "components": [
+                    {
+                      "internalType": "address",
+                      "name": "target",
+                      "type": "address"
+                    },
+                    {
+                      "internalType": "uint256",
+                      "name": "value",
+                      "type": "uint256"
+                    },
+                    {
+                      "internalType": "bytes",
+                      "name": "callData",
+                      "type": "bytes"
+                    }
+                  ],
+                  "internalType": "struct Execution[]",
+                  "name": "executions",
+                  "type": "tuple[]"
+                },
+                {
+                  "components": [
+                    {
+                      "internalType": "enum AdvancedTransactionExecutor.Operator",
+                      "name": "operator",
+                      "type": "uint8"
+                    },
+                    {
+                      "internalType": "uint256",
+                      "name": "expected",
+                      "type": "uint256"
+                    }
+                  ],
+                  "internalType": "struct AdvancedTransactionExecutor.ReturnCondition[]",
+                  "name": "conditions",
+                  "type": "tuple[]"
+                }
+              ],
+              "internalType": "struct AdvancedTransactionExecutor.Hook",
+              "name": "afterFill",
+              "type": "tuple"
+            },
+            {
+              "components": [
+                {
+                  "internalType": "uint256",
+                  "name": "rounds",
+                  "type": "uint256"
+                },
+                {
+                  "internalType": "uint256",
+                  "name": "roundInterval",
+                  "type": "uint256"
+                }
+              ],
+              "internalType": "struct AdvancedTransactionExecutor.RecurringSchedule",
+              "name": "recurringSchedule",
+              "type": "tuple"
+            }
+          ],
+          "internalType": "struct AdvancedTransactionExecutor.Order",
+          "name": "order_",
+          "type": "tuple"
+        }
+      ],
+      "name": "wasFilled",
+      "outputs": [
+        {
+          "internalType": "bool",
+          "name": "",
+          "type": "bool"
+        }
+      ],
+      "stateMutability": "view",
+      "type": "function"
+    }
+  ],
+  "transactionHash": "0x46e7070d3d4d776f69852466532b442c9bdad9052db2c59c717295aada580101",
+  "receipt": {
+    "to": "0x5d016a9110767307d83C8F6ee5e068D7720d76Cf",
+    "from": "0x4A63437F821aD378F5B70bddD81537274566643e",
+    "contractAddress": null,
+    "transactionIndex": 27,
+    "gasUsed": "1924524",
+    "logsBloom": "0x00020000000000000000000004000000000000000000000000800000200400040000000000000000000000000000000000000000000004000000000000000000000000000000000000000000060000200001000000000004000000000000020000000000020000000000000100000800000000000020000000000000002000400000000000000000000000000000000000000000000000000000004000000000000000080000000000000000000000002000000000000000000000000000000000000000000000000200000000000000000000002000000000000000000020000000000400000200040000000000000000000000000080000000000000002000",
+    "blockHash": "0x04bd25d41adf4fac978361f023a20c486e39dfb0d3df9e088e62169516695241",
+    "transactionHash": "0x46e7070d3d4d776f69852466532b442c9bdad9052db2c59c717295aada580101",
+    "blockNumber": 136533115,
+    "cumulativeGasUsed": "8798902",
+    "status": 1
+  },
+  "args": [
+    "0xd44A3e93A256c445F17a12f35A0ffEf975ec6817"
+  ],
+  "numDeployments": 4,
+  "solcInputHash": "b784003ad0afd27402ecae3d6609e606",
+  "metadata": "{\"compiler\":{\"version\":\"0.8.30+commit.73712a01\"},\"language\":\"Solidity\",\"output\":{\"abi\":[{\"inputs\":[{\"internalType\":\"address\",\"name\":\"owner_\",\"type\":\"address\"}],\"stateMutability\":\"nonpayable\",\"type\":\"constructor\"},{\"inputs\":[{\"internalType\":\"address\",\"name\":\"smartAccount\",\"type\":\"address\"}],\"name\":\"AlreadyInitialized\",\"type\":\"error\"},{\"inputs\":[{\"internalType\":\"uint256\",\"name\":\"deadline\",\"type\":\"uint256\"}],\"name\":\"DeadlineHasAlreadyPassed\",\"type\":\"error\"},{\"inputs\":[],\"name\":\"FeeBpsTooHigh\",\"type\":\"error\"},{\"inputs\":[],\"name\":\"FeeCollectorIsNull\",\"type\":\"error\"},{\"inputs\":[],\"name\":\"IncentiveTransferFailed\",\"type\":\"error\"},{\"inputs\":[],\"name\":\"InvalidArrays\",\"type\":\"error\"},{\"inputs\":[],\"name\":\"InvalidSignature\",\"type\":\"error\"},{\"inputs\":[{\"internalType\":\"address\",\"name\":\"smartAccount\",\"type\":\"address\"}],\"name\":\"NotInitialized\",\"type\":\"error\"},{\"inputs\":[],\"name\":\"OrderAlreadyFilled\",\"type\":\"error\"},{\"inputs\":[],\"name\":\"OrderCancelled\",\"type\":\"error\"},{\"inputs\":[{\"internalType\":\"address\",\"name\":\"owner\",\"type\":\"address\"}],\"name\":\"OwnableInvalidOwner\",\"type\":\"error\"},{\"inputs\":[{\"internalType\":\"address\",\"name\":\"account\",\"type\":\"address\"}],\"name\":\"OwnableUnauthorizedAccount\",\"type\":\"error\"},{\"inputs\":[{\"internalType\":\"uint256\",\"name\":\"actual\",\"type\":\"uint256\"},{\"internalType\":\"enum AdvancedTransactionExecutor.Operator\",\"name\":\"operator\",\"type\":\"uint8\"},{\"internalType\":\"uint256\",\"name\":\"expected\",\"type\":\"uint256\"}],\"name\":\"ReturnConditionFailed\",\"type\":\"error\"},{\"inputs\":[],\"name\":\"TooEarlyToFill\",\"type\":\"error\"},{\"inputs\":[],\"name\":\"WrongExecutor\",\"type\":\"error\"},{\"anonymous\":false,\"inputs\":[],\"name\":\"CallOrderFilled\",\"type\":\"event\"},{\"anonymous\":false,\"inputs\":[{\"indexed\":false,\"internalType\":\"uint256\",\"name\":\"feeBps\",\"type\":\"uint256\"},{\"indexed\":false,\"internalType\":\"address\",\"name\":\"collector\",\"type\":\"address\"}],\"name\":\"FeeConfigUpdated\",\"type\":\"event\"},{\"anonymous\":false,\"inputs\":[{\"indexed\":true,\"internalType\":\"address\",\"name\":\"smartAccount\",\"type\":\"address\"},{\"indexed\":true,\"internalType\":\"address\",\"name\":\"caller\",\"type\":\"address\"},{\"indexed\":false,\"internalType\":\"bytes32\",\"name\":\"orderHash\",\"type\":\"bytes32\"}],\"name\":\"OrderFilled\",\"type\":\"event\"},{\"anonymous\":false,\"inputs\":[{\"indexed\":true,\"internalType\":\"address\",\"name\":\"previousOwner\",\"type\":\"address\"},{\"indexed\":true,\"internalType\":\"address\",\"name\":\"newOwner\",\"type\":\"address\"}],\"name\":\"OwnershipTransferred\",\"type\":\"event\"},{\"inputs\":[],\"name\":\"MAX_FEE_BPS\",\"outputs\":[{\"internalType\":\"uint256\",\"name\":\"\",\"type\":\"uint256\"}],\"stateMutability\":\"view\",\"type\":\"function\"},{\"inputs\":[{\"internalType\":\"bytes32\",\"name\":\"orderHash_\",\"type\":\"bytes32\"}],\"name\":\"cancel\",\"outputs\":[],\"stateMutability\":\"nonpayable\",\"type\":\"function\"},{\"inputs\":[{\"internalType\":\"address\",\"name\":\"owner\",\"type\":\"address\"},{\"internalType\":\"bytes32\",\"name\":\"orderHash\",\"type\":\"bytes32\"}],\"name\":\"cancelled\",\"outputs\":[{\"internalType\":\"bool\",\"name\":\"\",\"type\":\"bool\"}],\"stateMutability\":\"view\",\"type\":\"function\"},{\"inputs\":[],\"name\":\"fee\",\"outputs\":[{\"internalType\":\"uint16\",\"name\":\"feeBps\",\"type\":\"uint16\"},{\"internalType\":\"address\",\"name\":\"collector\",\"type\":\"address\"}],\"stateMutability\":\"view\",\"type\":\"function\"},{\"inputs\":[{\"components\":[{\"internalType\":\"uint48\",\"name\":\"validFrom\",\"type\":\"uint48\"},{\"internalType\":\"uint48\",\"name\":\"validTo\",\"type\":\"uint48\"},{\"internalType\":\"address\",\"name\":\"smartAccount\",\"type\":\"address\"},{\"internalType\":\"uint96\",\"name\":\"nonce\",\"type\":\"uint96\"},{\"internalType\":\"address\",\"name\":\"executor\",\"type\":\"address\"},{\"components\":[{\"internalType\":\"contract IERC20\",\"name\":\"token\",\"type\":\"address\"},{\"internalType\":\"uint256\",\"name\":\"amount\",\"type\":\"uint256\"}],\"internalType\":\"struct AdvancedTransactionExecutor.Incentive\",\"name\":\"incentive\",\"type\":\"tuple\"},{\"internalType\":\"bytes\",\"name\":\"signature\",\"type\":\"bytes\"},{\"components\":[{\"components\":[{\"internalType\":\"address\",\"name\":\"target\",\"type\":\"address\"},{\"internalType\":\"uint256\",\"name\":\"value\",\"type\":\"uint256\"},{\"internalType\":\"bytes\",\"name\":\"callData\",\"type\":\"bytes\"}],\"internalType\":\"struct Execution[]\",\"name\":\"executions\",\"type\":\"tuple[]\"},{\"components\":[{\"internalType\":\"enum AdvancedTransactionExecutor.Operator\",\"name\":\"operator\",\"type\":\"uint8\"},{\"internalType\":\"uint256\",\"name\":\"expected\",\"type\":\"uint256\"}],\"internalType\":\"struct AdvancedTransactionExecutor.ReturnCondition[]\",\"name\":\"conditions\",\"type\":\"tuple[]\"}],\"internalType\":\"struct AdvancedTransactionExecutor.Hook\",\"name\":\"beforeFill\",\"type\":\"tuple\"},{\"internalType\":\"bytes\",\"name\":\"additionalData\",\"type\":\"bytes\"},{\"components\":[{\"components\":[{\"internalType\":\"address\",\"name\":\"target\",\"type\":\"address\"},{\"internalType\":\"uint256\",\"name\":\"value\",\"type\":\"uint256\"},{\"internalType\":\"bytes\",\"name\":\"callData\",\"type\":\"bytes\"}],\"internalType\":\"struct Execution[]\",\"name\":\"executions\",\"type\":\"tuple[]\"},{\"components\":[{\"internalType\":\"enum AdvancedTransactionExecutor.Operator\",\"name\":\"operator\",\"type\":\"uint8\"},{\"internalType\":\"uint256\",\"name\":\"expected\",\"type\":\"uint256\"}],\"internalType\":\"struct AdvancedTransactionExecutor.ReturnCondition[]\",\"name\":\"conditions\",\"type\":\"tuple[]\"}],\"internalType\":\"struct AdvancedTransactionExecutor.Hook\",\"name\":\"afterFill\",\"type\":\"tuple\"},{\"components\":[{\"internalType\":\"uint256\",\"name\":\"rounds\",\"type\":\"uint256\"},{\"internalType\":\"uint256\",\"name\":\"roundInterval\",\"type\":\"uint256\"}],\"internalType\":\"struct AdvancedTransactionExecutor.RecurringSchedule\",\"name\":\"recurringSchedule\",\"type\":\"tuple\"}],\"internalType\":\"struct AdvancedTransactionExecutor.Order\",\"name\":\"order_\",\"type\":\"tuple\"},{\"internalType\":\"bytes\",\"name\":\"callbackData_\",\"type\":\"bytes\"}],\"name\":\"fill\",\"outputs\":[],\"stateMutability\":\"nonpayable\",\"type\":\"function\"},{\"inputs\":[{\"components\":[{\"internalType\":\"uint48\",\"name\":\"validFrom\",\"type\":\"uint48\"},{\"internalType\":\"uint48\",\"name\":\"validTo\",\"type\":\"uint48\"},{\"internalType\":\"address\",\"name\":\"smartAccount\",\"type\":\"address\"},{\"internalType\":\"uint96\",\"name\":\"nonce\",\"type\":\"uint96\"},{\"internalType\":\"address\",\"name\":\"executor\",\"type\":\"address\"},{\"components\":[{\"internalType\":\"contract IERC20\",\"name\":\"token\",\"type\":\"address\"},{\"internalType\":\"uint256\",\"name\":\"amount\",\"type\":\"uint256\"}],\"internalType\":\"struct AdvancedTransactionExecutor.Incentive\",\"name\":\"incentive\",\"type\":\"tuple\"},{\"internalType\":\"bytes\",\"name\":\"signature\",\"type\":\"bytes\"},{\"components\":[{\"components\":[{\"internalType\":\"address\",\"name\":\"target\",\"type\":\"address\"},{\"internalType\":\"uint256\",\"name\":\"value\",\"type\":\"uint256\"},{\"internalType\":\"bytes\",\"name\":\"callData\",\"type\":\"bytes\"}],\"internalType\":\"struct Execution[]\",\"name\":\"executions\",\"type\":\"tuple[]\"},{\"components\":[{\"internalType\":\"enum AdvancedTransactionExecutor.Operator\",\"name\":\"operator\",\"type\":\"uint8\"},{\"internalType\":\"uint256\",\"name\":\"expected\",\"type\":\"uint256\"}],\"internalType\":\"struct AdvancedTransactionExecutor.ReturnCondition[]\",\"name\":\"conditions\",\"type\":\"tuple[]\"}],\"internalType\":\"struct AdvancedTransactionExecutor.Hook\",\"name\":\"beforeFill\",\"type\":\"tuple\"},{\"internalType\":\"bytes\",\"name\":\"additionalData\",\"type\":\"bytes\"},{\"components\":[{\"components\":[{\"internalType\":\"address\",\"name\":\"target\",\"type\":\"address\"},{\"internalType\":\"uint256\",\"name\":\"value\",\"type\":\"uint256\"},{\"internalType\":\"bytes\",\"name\":\"callData\",\"type\":\"bytes\"}],\"internalType\":\"struct Execution[]\",\"name\":\"executions\",\"type\":\"tuple[]\"},{\"components\":[{\"internalType\":\"enum AdvancedTransactionExecutor.Operator\",\"name\":\"operator\",\"type\":\"uint8\"},{\"internalType\":\"uint256\",\"name\":\"expected\",\"type\":\"uint256\"}],\"internalType\":\"struct AdvancedTransactionExecutor.ReturnCondition[]\",\"name\":\"conditions\",\"type\":\"tuple[]\"}],\"internalType\":\"struct AdvancedTransactionExecutor.Hook\",\"name\":\"afterFill\",\"type\":\"tuple\"},{\"components\":[{\"internalType\":\"uint256\",\"name\":\"rounds\",\"type\":\"uint256\"},{\"internalType\":\"uint256\",\"name\":\"roundInterval\",\"type\":\"uint256\"}],\"internalType\":\"struct AdvancedTransactionExecutor.RecurringSchedule\",\"name\":\"recurringSchedule\",\"type\":\"tuple\"}],\"internalType\":\"struct AdvancedTransactionExecutor.Order\",\"name\":\"order_\",\"type\":\"tuple\"}],\"name\":\"getOrderHash\",\"outputs\":[{\"internalType\":\"bytes32\",\"name\":\"\",\"type\":\"bytes32\"}],\"stateMutability\":\"view\",\"type\":\"function\"},{\"inputs\":[{\"internalType\":\"address\",\"name\":\"smartAccount\",\"type\":\"address\"}],\"name\":\"isInitialized\",\"outputs\":[{\"internalType\":\"bool\",\"name\":\"\",\"type\":\"bool\"}],\"stateMutability\":\"view\",\"type\":\"function\"},{\"inputs\":[{\"internalType\":\"uint256\",\"name\":\"typeID\",\"type\":\"uint256\"}],\"name\":\"isModuleType\",\"outputs\":[{\"internalType\":\"bool\",\"name\":\"\",\"type\":\"bool\"}],\"stateMutability\":\"pure\",\"type\":\"function\"},{\"inputs\":[],\"name\":\"name\",\"outputs\":[{\"internalType\":\"string\",\"name\":\"\",\"type\":\"string\"}],\"stateMutability\":\"pure\",\"type\":\"function\"},{\"inputs\":[{\"internalType\":\"bytes\",\"name\":\"\",\"type\":\"bytes\"}],\"name\":\"onInstall\",\"outputs\":[],\"stateMutability\":\"payable\",\"type\":\"function\"},{\"inputs\":[{\"internalType\":\"bytes\",\"name\":\"\",\"type\":\"bytes\"}],\"name\":\"onUninstall\",\"outputs\":[],\"stateMutability\":\"payable\",\"type\":\"function\"},{\"inputs\":[],\"name\":\"owner\",\"outputs\":[{\"internalType\":\"address\",\"name\":\"\",\"type\":\"address\"}],\"stateMutability\":\"view\",\"type\":\"function\"},{\"inputs\":[],\"name\":\"renounceOwnership\",\"outputs\":[],\"stateMutability\":\"nonpayable\",\"type\":\"function\"},{\"inputs\":[{\"internalType\":\"bytes32\",\"name\":\"orderHash\",\"type\":\"bytes32\"},{\"internalType\":\"uint256\",\"name\":\"round\",\"type\":\"uint256\"}],\"name\":\"roundFilled\",\"outputs\":[{\"internalType\":\"bool\",\"name\":\"\",\"type\":\"bool\"}],\"stateMutability\":\"view\",\"type\":\"function\"},{\"inputs\":[{\"internalType\":\"address\",\"name\":\"newOwner\",\"type\":\"address\"}],\"name\":\"transferOwnership\",\"outputs\":[],\"stateMutability\":\"nonpayable\",\"type\":\"function\"},{\"inputs\":[{\"components\":[{\"internalType\":\"uint16\",\"name\":\"feeBps\",\"type\":\"uint16\"},{\"internalType\":\"address\",\"name\":\"collector\",\"type\":\"address\"}],\"internalType\":\"struct AdvancedTransactionExecutor.FeeConfig\",\"name\":\"fee_\",\"type\":\"tuple\"}],\"name\":\"updateFee\",\"outputs\":[],\"stateMutability\":\"nonpayable\",\"type\":\"function\"},{\"inputs\":[],\"name\":\"version\",\"outputs\":[{\"internalType\":\"string\",\"name\":\"\",\"type\":\"string\"}],\"stateMutability\":\"pure\",\"type\":\"function\"},{\"inputs\":[{\"components\":[{\"internalType\":\"uint48\",\"name\":\"validFrom\",\"type\":\"uint48\"},{\"internalType\":\"uint48\",\"name\":\"validTo\",\"type\":\"uint48\"},{\"internalType\":\"address\",\"name\":\"smartAccount\",\"type\":\"address\"},{\"internalType\":\"uint96\",\"name\":\"nonce\",\"type\":\"uint96\"},{\"internalType\":\"address\",\"name\":\"executor\",\"type\":\"address\"},{\"components\":[{\"internalType\":\"contract IERC20\",\"name\":\"token\",\"type\":\"address\"},{\"internalType\":\"uint256\",\"name\":\"amount\",\"type\":\"uint256\"}],\"internalType\":\"struct AdvancedTransactionExecutor.Incentive\",\"name\":\"incentive\",\"type\":\"tuple\"},{\"internalType\":\"bytes\",\"name\":\"signature\",\"type\":\"bytes\"},{\"components\":[{\"components\":[{\"internalType\":\"address\",\"name\":\"target\",\"type\":\"address\"},{\"internalType\":\"uint256\",\"name\":\"value\",\"type\":\"uint256\"},{\"internalType\":\"bytes\",\"name\":\"callData\",\"type\":\"bytes\"}],\"internalType\":\"struct Execution[]\",\"name\":\"executions\",\"type\":\"tuple[]\"},{\"components\":[{\"internalType\":\"enum AdvancedTransactionExecutor.Operator\",\"name\":\"operator\",\"type\":\"uint8\"},{\"internalType\":\"uint256\",\"name\":\"expected\",\"type\":\"uint256\"}],\"internalType\":\"struct AdvancedTransactionExecutor.ReturnCondition[]\",\"name\":\"conditions\",\"type\":\"tuple[]\"}],\"internalType\":\"struct AdvancedTransactionExecutor.Hook\",\"name\":\"beforeFill\",\"type\":\"tuple\"},{\"internalType\":\"bytes\",\"name\":\"additionalData\",\"type\":\"bytes\"},{\"components\":[{\"components\":[{\"internalType\":\"address\",\"name\":\"target\",\"type\":\"address\"},{\"internalType\":\"uint256\",\"name\":\"value\",\"type\":\"uint256\"},{\"internalType\":\"bytes\",\"name\":\"callData\",\"type\":\"bytes\"}],\"internalType\":\"struct Execution[]\",\"name\":\"executions\",\"type\":\"tuple[]\"},{\"components\":[{\"internalType\":\"enum AdvancedTransactionExecutor.Operator\",\"name\":\"operator\",\"type\":\"uint8\"},{\"internalType\":\"uint256\",\"name\":\"expected\",\"type\":\"uint256\"}],\"internalType\":\"struct AdvancedTransactionExecutor.ReturnCondition[]\",\"name\":\"conditions\",\"type\":\"tuple[]\"}],\"internalType\":\"struct AdvancedTransactionExecutor.Hook\",\"name\":\"afterFill\",\"type\":\"tuple\"},{\"components\":[{\"internalType\":\"uint256\",\"name\":\"rounds\",\"type\":\"uint256\"},{\"internalType\":\"uint256\",\"name\":\"roundInterval\",\"type\":\"uint256\"}],\"internalType\":\"struct AdvancedTransactionExecutor.RecurringSchedule\",\"name\":\"recurringSchedule\",\"type\":\"tuple\"}],\"internalType\":\"struct AdvancedTransactionExecutor.Order\",\"name\":\"order_\",\"type\":\"tuple\"}],\"name\":\"wasFilled\",\"outputs\":[{\"internalType\":\"bool\",\"name\":\"\",\"type\":\"bool\"}],\"stateMutability\":\"view\",\"type\":\"function\"}],\"devdoc\":{\"errors\":{\"OwnableInvalidOwner(address)\":[{\"details\":\"The owner is not a valid owner account. (eg. `address(0)`)\"}],\"OwnableUnauthorizedAccount(address)\":[{\"details\":\"The caller account is not authorized to perform an operation.\"}]},\"kind\":\"dev\",\"methods\":{\"cancel(bytes32)\":{\"params\":{\"orderHash_\":\"the order's hash\"}},\"fill((uint48,uint48,address,uint96,address,(address,uint256),bytes,((address,uint256,bytes)[],(uint8,uint256)[]),bytes,((address,uint256,bytes)[],(uint8,uint256)[]),(uint256,uint256)),bytes)\":{\"params\":{\"callbackData_\":\"The data to be passed to callback (may be optional depending on the order type)\",\"order_\":\"The order struct (with signature)\"}},\"getOrderHash((uint48,uint48,address,uint96,address,(address,uint256),bytes,((address,uint256,bytes)[],(uint8,uint256)[]),bytes,((address,uint256,bytes)[],(uint8,uint256)[]),(uint256,uint256)))\":{\"params\":{\"order_\":\"The order struct\"},\"returns\":{\"_0\":\"The order's hash\"}},\"isModuleType(uint256)\":{\"details\":\"Returns boolean value if module is a certain type\",\"params\":{\"moduleTypeId\":\"the module type ID according the ERC-7579 spec MUST return true if the module is of the given type and false otherwise\"}},\"onInstall(bytes)\":{\"details\":\"This function is called by the smart account during installation of the module\",\"params\":{\"data\":\"arbitrary data that may be required on the module during `onInstall` initialization MUST revert on error (i.e. if module is already enabled)\"}},\"onUninstall(bytes)\":{\"details\":\"This function is called by the smart account during uninstallation of the module\",\"params\":{\"data\":\"arbitrary data that may be required on the module during `onUninstall` de-initialization MUST revert on error\"}},\"owner()\":{\"details\":\"Returns the address of the current owner.\"},\"renounceOwnership()\":{\"details\":\"Leaves the contract without owner. It will not be possible to call `onlyOwner` functions. Can only be called by the current owner. NOTE: Renouncing ownership will leave the contract without an owner, thereby disabling any functionality that is only available to the owner.\"},\"transferOwnership(address)\":{\"details\":\"Transfers ownership of the contract to a new account (`newOwner`). Can only be called by the current owner.\"},\"wasFilled((uint48,uint48,address,uint96,address,(address,uint256),bytes,((address,uint256,bytes)[],(uint8,uint256)[]),bytes,((address,uint256,bytes)[],(uint8,uint256)[]),(uint256,uint256)))\":{\"params\":{\"order_\":\"The order struct\"},\"returns\":{\"_0\":\"`true` if the order was filled already\"}}},\"version\":1},\"userdoc\":{\"kind\":\"user\",\"methods\":{\"cancel(bytes32)\":{\"notice\":\"Cancel an order This function must be called from the order's smart account (a.k.a. owner) itself.\"},\"fill((uint48,uint48,address,uint96,address,(address,uint256),bytes,((address,uint256,bytes)[],(uint8,uint256)[]),bytes,((address,uint256,bytes)[],(uint8,uint256)[]),(uint256,uint256)),bytes)\":{\"notice\":\"Fill an order\"},\"getOrderHash((uint48,uint48,address,uint96,address,(address,uint256),bytes,((address,uint256,bytes)[],(uint8,uint256)[]),bytes,((address,uint256,bytes)[],(uint8,uint256)[]),(uint256,uint256)))\":{\"notice\":\"Get order's hash\"},\"name()\":{\"notice\":\"The name of the module\"},\"updateFee((uint16,address))\":{\"notice\":\"Update protocol fee\"},\"version()\":{\"notice\":\"The version of the module\"},\"wasFilled((uint48,uint48,address,uint96,address,(address,uint256),bytes,((address,uint256,bytes)[],(uint8,uint256)[]),bytes,((address,uint256,bytes)[],(uint8,uint256)[]),(uint256,uint256)))\":{\"notice\":\"Check if an order was filled\"}},\"version\":1}},\"settings\":{\"compilationTarget\":{\"src/advanced-transactions/CallOrderExecutor.sol\":\"CallOrderExecutor\"},\"evmVersion\":\"paris\",\"libraries\":{},\"metadata\":{\"bytecodeHash\":\"ipfs\",\"useLiteralContent\":true},\"optimizer\":{\"enabled\":true,\"runs\":200},\"remappings\":[]},\"sources\":{\"@openzeppelin/contracts/access/Ownable.sol\":{\"content\":\"// SPDX-License-Identifier: MIT\\n// OpenZeppelin Contracts (last updated v5.0.0) (access/Ownable.sol)\\n\\npragma solidity ^0.8.20;\\n\\nimport {Context} from \\\"../utils/Context.sol\\\";\\n\\n/**\\n * @dev Contract module which provides a basic access control mechanism, where\\n * there is an account (an owner) that can be granted exclusive access to\\n * specific functions.\\n *\\n * The initial owner is set to the address provided by the deployer. This can\\n * later be changed with {transferOwnership}.\\n *\\n * This module is used through inheritance. It will make available the modifier\\n * `onlyOwner`, which can be applied to your functions to restrict their use to\\n * the owner.\\n */\\nabstract contract Ownable is Context {\\n    address private _owner;\\n\\n    /**\\n     * @dev The caller account is not authorized to perform an operation.\\n     */\\n    error OwnableUnauthorizedAccount(address account);\\n\\n    /**\\n     * @dev The owner is not a valid owner account. (eg. `address(0)`)\\n     */\\n    error OwnableInvalidOwner(address owner);\\n\\n    event OwnershipTransferred(address indexed previousOwner, address indexed newOwner);\\n\\n    /**\\n     * @dev Initializes the contract setting the address provided by the deployer as the initial owner.\\n     */\\n    constructor(address initialOwner) {\\n        if (initialOwner == address(0)) {\\n            revert OwnableInvalidOwner(address(0));\\n        }\\n        _transferOwnership(initialOwner);\\n    }\\n\\n    /**\\n     * @dev Throws if called by any account other than the owner.\\n     */\\n    modifier onlyOwner() {\\n        _checkOwner();\\n        _;\\n    }\\n\\n    /**\\n     * @dev Returns the address of the current owner.\\n     */\\n    function owner() public view virtual returns (address) {\\n        return _owner;\\n    }\\n\\n    /**\\n     * @dev Throws if the sender is not the owner.\\n     */\\n    function _checkOwner() internal view virtual {\\n        if (owner() != _msgSender()) {\\n            revert OwnableUnauthorizedAccount(_msgSender());\\n        }\\n    }\\n\\n    /**\\n     * @dev Leaves the contract without owner. It will not be possible to call\\n     * `onlyOwner` functions. Can only be called by the current owner.\\n     *\\n     * NOTE: Renouncing ownership will leave the contract without an owner,\\n     * thereby disabling any functionality that is only available to the owner.\\n     */\\n    function renounceOwnership() public virtual onlyOwner {\\n        _transferOwnership(address(0));\\n    }\\n\\n    /**\\n     * @dev Transfers ownership of the contract to a new account (`newOwner`).\\n     * Can only be called by the current owner.\\n     */\\n    function transferOwnership(address newOwner) public virtual onlyOwner {\\n        if (newOwner == address(0)) {\\n            revert OwnableInvalidOwner(address(0));\\n        }\\n        _transferOwnership(newOwner);\\n    }\\n\\n    /**\\n     * @dev Transfers ownership of the contract to a new account (`newOwner`).\\n     * Internal function without access restriction.\\n     */\\n    function _transferOwnership(address newOwner) internal virtual {\\n        address oldOwner = _owner;\\n        _owner = newOwner;\\n        emit OwnershipTransferred(oldOwner, newOwner);\\n    }\\n}\\n\",\"keccak256\":\"0xff6d0bb2e285473e5311d9d3caacb525ae3538a80758c10649a4d61029b017bb\",\"license\":\"MIT\"},\"@openzeppelin/contracts/interfaces/IERC1271.sol\":{\"content\":\"// SPDX-License-Identifier: MIT\\n// OpenZeppelin Contracts (last updated v5.0.0) (interfaces/IERC1271.sol)\\n\\npragma solidity ^0.8.20;\\n\\n/**\\n * @dev Interface of the ERC-1271 standard signature validation method for\\n * contracts as defined in https://eips.ethereum.org/EIPS/eip-1271[ERC-1271].\\n */\\ninterface IERC1271 {\\n    /**\\n     * @dev Should return whether the signature provided is valid for the provided data\\n     * @param hash      Hash of the data to be signed\\n     * @param signature Signature byte array associated with _data\\n     */\\n    function isValidSignature(bytes32 hash, bytes memory signature) external view returns (bytes4 magicValue);\\n}\\n\",\"keccak256\":\"0x0a7e89ffa57127a2e75931be926a11094b6ee2955632a5dce0228f3d8e98eb02\",\"license\":\"MIT\"},\"@openzeppelin/contracts/token/ERC20/IERC20.sol\":{\"content\":\"// SPDX-License-Identifier: MIT\\n// OpenZeppelin Contracts (last updated v5.0.0) (token/ERC20/IERC20.sol)\\n\\npragma solidity ^0.8.20;\\n\\n/**\\n * @dev Interface of the ERC-20 standard as defined in the ERC.\\n */\\ninterface IERC20 {\\n    /**\\n     * @dev Emitted when `value` tokens are moved from one account (`from`) to\\n     * another (`to`).\\n     *\\n     * Note that `value` may be zero.\\n     */\\n    event Transfer(address indexed from, address indexed to, uint256 value);\\n\\n    /**\\n     * @dev Emitted when the allowance of a `spender` for an `owner` is set by\\n     * a call to {approve}. `value` is the new allowance.\\n     */\\n    event Approval(address indexed owner, address indexed spender, uint256 value);\\n\\n    /**\\n     * @dev Returns the value of tokens in existence.\\n     */\\n    function totalSupply() external view returns (uint256);\\n\\n    /**\\n     * @dev Returns the value of tokens owned by `account`.\\n     */\\n    function balanceOf(address account) external view returns (uint256);\\n\\n    /**\\n     * @dev Moves a `value` amount of tokens from the caller's account to `to`.\\n     *\\n     * Returns a boolean value indicating whether the operation succeeded.\\n     *\\n     * Emits a {Transfer} event.\\n     */\\n    function transfer(address to, uint256 value) external returns (bool);\\n\\n    /**\\n     * @dev Returns the remaining number of tokens that `spender` will be\\n     * allowed to spend on behalf of `owner` through {transferFrom}. This is\\n     * zero by default.\\n     *\\n     * This value changes when {approve} or {transferFrom} are called.\\n     */\\n    function allowance(address owner, address spender) external view returns (uint256);\\n\\n    /**\\n     * @dev Sets a `value` amount of tokens as the allowance of `spender` over the\\n     * caller's tokens.\\n     *\\n     * Returns a boolean value indicating whether the operation succeeded.\\n     *\\n     * IMPORTANT: Beware that changing an allowance with this method brings the risk\\n     * that someone may use both the old and the new allowance by unfortunate\\n     * transaction ordering. One possible solution to mitigate this race\\n     * condition is to first reduce the spender's allowance to 0 and set the\\n     * desired value afterwards:\\n     * https://github.com/ethereum/EIPs/issues/20#issuecomment-263524729\\n     *\\n     * Emits an {Approval} event.\\n     */\\n    function approve(address spender, uint256 value) external returns (bool);\\n\\n    /**\\n     * @dev Moves a `value` amount of tokens from `from` to `to` using the\\n     * allowance mechanism. `value` is then deducted from the caller's\\n     * allowance.\\n     *\\n     * Returns a boolean value indicating whether the operation succeeded.\\n     *\\n     * Emits a {Transfer} event.\\n     */\\n    function transferFrom(address from, address to, uint256 value) external returns (bool);\\n}\\n\",\"keccak256\":\"0xee2337af2dc162a973b4be6d3f7c16f06298259e0af48c5470d2839bfa8a22f4\",\"license\":\"MIT\"},\"@openzeppelin/contracts/utils/Context.sol\":{\"content\":\"// SPDX-License-Identifier: MIT\\n// OpenZeppelin Contracts (last updated v5.0.1) (utils/Context.sol)\\n\\npragma solidity ^0.8.20;\\n\\n/**\\n * @dev Provides information about the current execution context, including the\\n * sender of the transaction and its data. While these are generally available\\n * via msg.sender and msg.data, they should not be accessed in such a direct\\n * manner, since when dealing with meta-transactions the account sending and\\n * paying for execution may not be the actual sender (as far as an application\\n * is concerned).\\n *\\n * This contract is only required for intermediate, library-like contracts.\\n */\\nabstract contract Context {\\n    function _msgSender() internal view virtual returns (address) {\\n        return msg.sender;\\n    }\\n\\n    function _msgData() internal view virtual returns (bytes calldata) {\\n        return msg.data;\\n    }\\n\\n    function _contextSuffixLength() internal view virtual returns (uint256) {\\n        return 0;\\n    }\\n}\\n\",\"keccak256\":\"0x493033a8d1b176a037b2cc6a04dad01a5c157722049bbecf632ca876224dd4b2\",\"license\":\"MIT\"},\"@openzeppelin/contracts/utils/Strings.sol\":{\"content\":\"// SPDX-License-Identifier: MIT\\n// OpenZeppelin Contracts (last updated v5.0.0) (utils/Strings.sol)\\n\\npragma solidity ^0.8.20;\\n\\nimport {Math} from \\\"./math/Math.sol\\\";\\nimport {SignedMath} from \\\"./math/SignedMath.sol\\\";\\n\\n/**\\n * @dev String operations.\\n */\\nlibrary Strings {\\n    bytes16 private constant HEX_DIGITS = \\\"0123456789abcdef\\\";\\n    uint8 private constant ADDRESS_LENGTH = 20;\\n\\n    /**\\n     * @dev The `value` string doesn't fit in the specified `length`.\\n     */\\n    error StringsInsufficientHexLength(uint256 value, uint256 length);\\n\\n    /**\\n     * @dev Converts a `uint256` to its ASCII `string` decimal representation.\\n     */\\n    function toString(uint256 value) internal pure returns (string memory) {\\n        unchecked {\\n            uint256 length = Math.log10(value) + 1;\\n            string memory buffer = new string(length);\\n            uint256 ptr;\\n            /// @solidity memory-safe-assembly\\n            assembly {\\n                ptr := add(buffer, add(32, length))\\n            }\\n            while (true) {\\n                ptr--;\\n                /// @solidity memory-safe-assembly\\n                assembly {\\n                    mstore8(ptr, byte(mod(value, 10), HEX_DIGITS))\\n                }\\n                value /= 10;\\n                if (value == 0) break;\\n            }\\n            return buffer;\\n        }\\n    }\\n\\n    /**\\n     * @dev Converts a `int256` to its ASCII `string` decimal representation.\\n     */\\n    function toStringSigned(int256 value) internal pure returns (string memory) {\\n        return string.concat(value < 0 ? \\\"-\\\" : \\\"\\\", toString(SignedMath.abs(value)));\\n    }\\n\\n    /**\\n     * @dev Converts a `uint256` to its ASCII `string` hexadecimal representation.\\n     */\\n    function toHexString(uint256 value) internal pure returns (string memory) {\\n        unchecked {\\n            return toHexString(value, Math.log256(value) + 1);\\n        }\\n    }\\n\\n    /**\\n     * @dev Converts a `uint256` to its ASCII `string` hexadecimal representation with fixed length.\\n     */\\n    function toHexString(uint256 value, uint256 length) internal pure returns (string memory) {\\n        uint256 localValue = value;\\n        bytes memory buffer = new bytes(2 * length + 2);\\n        buffer[0] = \\\"0\\\";\\n        buffer[1] = \\\"x\\\";\\n        for (uint256 i = 2 * length + 1; i > 1; --i) {\\n            buffer[i] = HEX_DIGITS[localValue & 0xf];\\n            localValue >>= 4;\\n        }\\n        if (localValue != 0) {\\n            revert StringsInsufficientHexLength(value, length);\\n        }\\n        return string(buffer);\\n    }\\n\\n    /**\\n     * @dev Converts an `address` with fixed length of 20 bytes to its not checksummed ASCII `string` hexadecimal\\n     * representation.\\n     */\\n    function toHexString(address addr) internal pure returns (string memory) {\\n        return toHexString(uint256(uint160(addr)), ADDRESS_LENGTH);\\n    }\\n\\n    /**\\n     * @dev Returns true if the two strings are equal.\\n     */\\n    function equal(string memory a, string memory b) internal pure returns (bool) {\\n        return bytes(a).length == bytes(b).length && keccak256(bytes(a)) == keccak256(bytes(b));\\n    }\\n}\\n\",\"keccak256\":\"0x55f102ea785d8399c0e58d1108e2d289506dde18abc6db1b7f68c1f9f9bc5792\",\"license\":\"MIT\"},\"@openzeppelin/contracts/utils/cryptography/MessageHashUtils.sol\":{\"content\":\"// SPDX-License-Identifier: MIT\\n// OpenZeppelin Contracts (last updated v5.0.0) (utils/cryptography/MessageHashUtils.sol)\\n\\npragma solidity ^0.8.20;\\n\\nimport {Strings} from \\\"../Strings.sol\\\";\\n\\n/**\\n * @dev Signature message hash utilities for producing digests to be consumed by {ECDSA} recovery or signing.\\n *\\n * The library provides methods for generating a hash of a message that conforms to the\\n * https://eips.ethereum.org/EIPS/eip-191[ERC-191] and https://eips.ethereum.org/EIPS/eip-712[EIP 712]\\n * specifications.\\n */\\nlibrary MessageHashUtils {\\n    /**\\n     * @dev Returns the keccak256 digest of an ERC-191 signed data with version\\n     * `0x45` (`personal_sign` messages).\\n     *\\n     * The digest is calculated by prefixing a bytes32 `messageHash` with\\n     * `\\\"\\\\x19Ethereum Signed Message:\\\\n32\\\"` and hashing the result. It corresponds with the\\n     * hash signed when using the https://eth.wiki/json-rpc/API#eth_sign[`eth_sign`] JSON-RPC method.\\n     *\\n     * NOTE: The `messageHash` parameter is intended to be the result of hashing a raw message with\\n     * keccak256, although any bytes32 value can be safely used because the final digest will\\n     * be re-hashed.\\n     *\\n     * See {ECDSA-recover}.\\n     */\\n    function toEthSignedMessageHash(bytes32 messageHash) internal pure returns (bytes32 digest) {\\n        /// @solidity memory-safe-assembly\\n        assembly {\\n            mstore(0x00, \\\"\\\\x19Ethereum Signed Message:\\\\n32\\\") // 32 is the bytes-length of messageHash\\n            mstore(0x1c, messageHash) // 0x1c (28) is the length of the prefix\\n            digest := keccak256(0x00, 0x3c) // 0x3c is the length of the prefix (0x1c) + messageHash (0x20)\\n        }\\n    }\\n\\n    /**\\n     * @dev Returns the keccak256 digest of an ERC-191 signed data with version\\n     * `0x45` (`personal_sign` messages).\\n     *\\n     * The digest is calculated by prefixing an arbitrary `message` with\\n     * `\\\"\\\\x19Ethereum Signed Message:\\\\n\\\" + len(message)` and hashing the result. It corresponds with the\\n     * hash signed when using the https://eth.wiki/json-rpc/API#eth_sign[`eth_sign`] JSON-RPC method.\\n     *\\n     * See {ECDSA-recover}.\\n     */\\n    function toEthSignedMessageHash(bytes memory message) internal pure returns (bytes32) {\\n        return\\n            keccak256(bytes.concat(\\\"\\\\x19Ethereum Signed Message:\\\\n\\\", bytes(Strings.toString(message.length)), message));\\n    }\\n\\n    /**\\n     * @dev Returns the keccak256 digest of an ERC-191 signed data with version\\n     * `0x00` (data with intended validator).\\n     *\\n     * The digest is calculated by prefixing an arbitrary `data` with `\\\"\\\\x19\\\\x00\\\"` and the intended\\n     * `validator` address. Then hashing the result.\\n     *\\n     * See {ECDSA-recover}.\\n     */\\n    function toDataWithIntendedValidatorHash(address validator, bytes memory data) internal pure returns (bytes32) {\\n        return keccak256(abi.encodePacked(hex\\\"19_00\\\", validator, data));\\n    }\\n\\n    /**\\n     * @dev Returns the keccak256 digest of an EIP-712 typed data (ERC-191 version `0x01`).\\n     *\\n     * The digest is calculated from a `domainSeparator` and a `structHash`, by prefixing them with\\n     * `\\\\x19\\\\x01` and hashing the result. It corresponds to the hash signed by the\\n     * https://eips.ethereum.org/EIPS/eip-712[`eth_signTypedData`] JSON-RPC method as part of EIP-712.\\n     *\\n     * See {ECDSA-recover}.\\n     */\\n    function toTypedDataHash(bytes32 domainSeparator, bytes32 structHash) internal pure returns (bytes32 digest) {\\n        /// @solidity memory-safe-assembly\\n        assembly {\\n            let ptr := mload(0x40)\\n            mstore(ptr, hex\\\"19_01\\\")\\n            mstore(add(ptr, 0x02), domainSeparator)\\n            mstore(add(ptr, 0x22), structHash)\\n            digest := keccak256(ptr, 0x42)\\n        }\\n    }\\n}\\n\",\"keccak256\":\"0x3f1998a2904792ff2a576827876638b4917573186537f878d30b23277a3b8d38\",\"license\":\"MIT\"},\"@openzeppelin/contracts/utils/math/Math.sol\":{\"content\":\"// SPDX-License-Identifier: MIT\\n// OpenZeppelin Contracts (last updated v5.0.0) (utils/math/Math.sol)\\n\\npragma solidity ^0.8.20;\\n\\n/**\\n * @dev Standard math utilities missing in the Solidity language.\\n */\\nlibrary Math {\\n    /**\\n     * @dev Muldiv operation overflow.\\n     */\\n    error MathOverflowedMulDiv();\\n\\n    enum Rounding {\\n        Floor, // Toward negative infinity\\n        Ceil, // Toward positive infinity\\n        Trunc, // Toward zero\\n        Expand // Away from zero\\n    }\\n\\n    /**\\n     * @dev Returns the addition of two unsigned integers, with an success flag (no overflow).\\n     */\\n    function tryAdd(uint256 a, uint256 b) internal pure returns (bool success, uint256 result) {\\n        unchecked {\\n            uint256 c = a + b;\\n            if (c < a) return (false, 0);\\n            return (true, c);\\n        }\\n    }\\n\\n    /**\\n     * @dev Returns the subtraction of two unsigned integers, with an success flag (no overflow).\\n     */\\n    function trySub(uint256 a, uint256 b) internal pure returns (bool success, uint256 result) {\\n        unchecked {\\n            if (b > a) return (false, 0);\\n            return (true, a - b);\\n        }\\n    }\\n\\n    /**\\n     * @dev Returns the multiplication of two unsigned integers, with an success flag (no overflow).\\n     */\\n    function tryMul(uint256 a, uint256 b) internal pure returns (bool success, uint256 result) {\\n        unchecked {\\n            // Gas optimization: this is cheaper than requiring 'a' not being zero, but the\\n            // benefit is lost if 'b' is also tested.\\n            // See: https://github.com/OpenZeppelin/openzeppelin-contracts/pull/522\\n            if (a == 0) return (true, 0);\\n            uint256 c = a * b;\\n            if (c / a != b) return (false, 0);\\n            return (true, c);\\n        }\\n    }\\n\\n    /**\\n     * @dev Returns the division of two unsigned integers, with a success flag (no division by zero).\\n     */\\n    function tryDiv(uint256 a, uint256 b) internal pure returns (bool success, uint256 result) {\\n        unchecked {\\n            if (b == 0) return (false, 0);\\n            return (true, a / b);\\n        }\\n    }\\n\\n    /**\\n     * @dev Returns the remainder of dividing two unsigned integers, with a success flag (no division by zero).\\n     */\\n    function tryMod(uint256 a, uint256 b) internal pure returns (bool success, uint256 result) {\\n        unchecked {\\n            if (b == 0) return (false, 0);\\n            return (true, a % b);\\n        }\\n    }\\n\\n    /**\\n     * @dev Returns the largest of two numbers.\\n     */\\n    function max(uint256 a, uint256 b) internal pure returns (uint256) {\\n        return a > b ? a : b;\\n    }\\n\\n    /**\\n     * @dev Returns the smallest of two numbers.\\n     */\\n    function min(uint256 a, uint256 b) internal pure returns (uint256) {\\n        return a < b ? a : b;\\n    }\\n\\n    /**\\n     * @dev Returns the average of two numbers. The result is rounded towards\\n     * zero.\\n     */\\n    function average(uint256 a, uint256 b) internal pure returns (uint256) {\\n        // (a + b) / 2 can overflow.\\n        return (a & b) + (a ^ b) / 2;\\n    }\\n\\n    /**\\n     * @dev Returns the ceiling of the division of two numbers.\\n     *\\n     * This differs from standard division with `/` in that it rounds towards infinity instead\\n     * of rounding towards zero.\\n     */\\n    function ceilDiv(uint256 a, uint256 b) internal pure returns (uint256) {\\n        if (b == 0) {\\n            // Guarantee the same behavior as in a regular Solidity division.\\n            return a / b;\\n        }\\n\\n        // The following calculation ensures accurate ceiling division without overflow.\\n        // Since a is non-zero, (a - 1) / b will not overflow.\\n        // The largest possible result occurs when (a - 1) / b is type(uint256).max,\\n        // but the largest value we can obtain is type(uint256).max - 1, which happens\\n        // when a = type(uint256).max and b = 1.\\n        unchecked {\\n            return a == 0 ? 0 : (a - 1) / b + 1;\\n        }\\n    }\\n\\n    /**\\n     * @notice Calculates floor(x * y / denominator) with full precision. Throws if result overflows a uint256 or\\n     * denominator == 0.\\n     * @dev Original credit to Remco Bloemen under MIT license (https://xn--2-umb.com/21/muldiv) with further edits by\\n     * Uniswap Labs also under MIT license.\\n     */\\n    function mulDiv(uint256 x, uint256 y, uint256 denominator) internal pure returns (uint256 result) {\\n        unchecked {\\n            // 512-bit multiply [prod1 prod0] = x * y. Compute the product mod 2^256 and mod 2^256 - 1, then use\\n            // use the Chinese Remainder Theorem to reconstruct the 512 bit result. The result is stored in two 256\\n            // variables such that product = prod1 * 2^256 + prod0.\\n            uint256 prod0 = x * y; // Least significant 256 bits of the product\\n            uint256 prod1; // Most significant 256 bits of the product\\n            assembly {\\n                let mm := mulmod(x, y, not(0))\\n                prod1 := sub(sub(mm, prod0), lt(mm, prod0))\\n            }\\n\\n            // Handle non-overflow cases, 256 by 256 division.\\n            if (prod1 == 0) {\\n                // Solidity will revert if denominator == 0, unlike the div opcode on its own.\\n                // The surrounding unchecked block does not change this fact.\\n                // See https://docs.soliditylang.org/en/latest/control-structures.html#checked-or-unchecked-arithmetic.\\n                return prod0 / denominator;\\n            }\\n\\n            // Make sure the result is less than 2^256. Also prevents denominator == 0.\\n            if (denominator <= prod1) {\\n                revert MathOverflowedMulDiv();\\n            }\\n\\n            ///////////////////////////////////////////////\\n            // 512 by 256 division.\\n            ///////////////////////////////////////////////\\n\\n            // Make division exact by subtracting the remainder from [prod1 prod0].\\n            uint256 remainder;\\n            assembly {\\n                // Compute remainder using mulmod.\\n                remainder := mulmod(x, y, denominator)\\n\\n                // Subtract 256 bit number from 512 bit number.\\n                prod1 := sub(prod1, gt(remainder, prod0))\\n                prod0 := sub(prod0, remainder)\\n            }\\n\\n            // Factor powers of two out of denominator and compute largest power of two divisor of denominator.\\n            // Always >= 1. See https://cs.stackexchange.com/q/138556/92363.\\n\\n            uint256 twos = denominator & (0 - denominator);\\n            assembly {\\n                // Divide denominator by twos.\\n                denominator := div(denominator, twos)\\n\\n                // Divide [prod1 prod0] by twos.\\n                prod0 := div(prod0, twos)\\n\\n                // Flip twos such that it is 2^256 / twos. If twos is zero, then it becomes one.\\n                twos := add(div(sub(0, twos), twos), 1)\\n            }\\n\\n            // Shift in bits from prod1 into prod0.\\n            prod0 |= prod1 * twos;\\n\\n            // Invert denominator mod 2^256. Now that denominator is an odd number, it has an inverse modulo 2^256 such\\n            // that denominator * inv = 1 mod 2^256. Compute the inverse by starting with a seed that is correct for\\n            // four bits. That is, denominator * inv = 1 mod 2^4.\\n            uint256 inverse = (3 * denominator) ^ 2;\\n\\n            // Use the Newton-Raphson iteration to improve the precision. Thanks to Hensel's lifting lemma, this also\\n            // works in modular arithmetic, doubling the correct bits in each step.\\n            inverse *= 2 - denominator * inverse; // inverse mod 2^8\\n            inverse *= 2 - denominator * inverse; // inverse mod 2^16\\n            inverse *= 2 - denominator * inverse; // inverse mod 2^32\\n            inverse *= 2 - denominator * inverse; // inverse mod 2^64\\n            inverse *= 2 - denominator * inverse; // inverse mod 2^128\\n            inverse *= 2 - denominator * inverse; // inverse mod 2^256\\n\\n            // Because the division is now exact we can divide by multiplying with the modular inverse of denominator.\\n            // This will give us the correct result modulo 2^256. Since the preconditions guarantee that the outcome is\\n            // less than 2^256, this is the final result. We don't need to compute the high bits of the result and prod1\\n            // is no longer required.\\n            result = prod0 * inverse;\\n            return result;\\n        }\\n    }\\n\\n    /**\\n     * @notice Calculates x * y / denominator with full precision, following the selected rounding direction.\\n     */\\n    function mulDiv(uint256 x, uint256 y, uint256 denominator, Rounding rounding) internal pure returns (uint256) {\\n        uint256 result = mulDiv(x, y, denominator);\\n        if (unsignedRoundsUp(rounding) && mulmod(x, y, denominator) > 0) {\\n            result += 1;\\n        }\\n        return result;\\n    }\\n\\n    /**\\n     * @dev Returns the square root of a number. If the number is not a perfect square, the value is rounded\\n     * towards zero.\\n     *\\n     * Inspired by Henry S. Warren, Jr.'s \\\"Hacker's Delight\\\" (Chapter 11).\\n     */\\n    function sqrt(uint256 a) internal pure returns (uint256) {\\n        if (a == 0) {\\n            return 0;\\n        }\\n\\n        // For our first guess, we get the biggest power of 2 which is smaller than the square root of the target.\\n        //\\n        // We know that the \\\"msb\\\" (most significant bit) of our target number `a` is a power of 2 such that we have\\n        // `msb(a) <= a < 2*msb(a)`. This value can be written `msb(a)=2**k` with `k=log2(a)`.\\n        //\\n        // This can be rewritten `2**log2(a) <= a < 2**(log2(a) + 1)`\\n        // \\u2192 `sqrt(2**k) <= sqrt(a) < sqrt(2**(k+1))`\\n        // \\u2192 `2**(k/2) <= sqrt(a) < 2**((k+1)/2) <= 2**(k/2 + 1)`\\n        //\\n        // Consequently, `2**(log2(a) / 2)` is a good first approximation of `sqrt(a)` with at least 1 correct bit.\\n        uint256 result = 1 << (log2(a) >> 1);\\n\\n        // At this point `result` is an estimation with one bit of precision. We know the true value is a uint128,\\n        // since it is the square root of a uint256. Newton's method converges quadratically (precision doubles at\\n        // every iteration). We thus need at most 7 iteration to turn our partial result with one bit of precision\\n        // into the expected uint128 result.\\n        unchecked {\\n            result = (result + a / result) >> 1;\\n            result = (result + a / result) >> 1;\\n            result = (result + a / result) >> 1;\\n            result = (result + a / result) >> 1;\\n            result = (result + a / result) >> 1;\\n            result = (result + a / result) >> 1;\\n            result = (result + a / result) >> 1;\\n            return min(result, a / result);\\n        }\\n    }\\n\\n    /**\\n     * @notice Calculates sqrt(a), following the selected rounding direction.\\n     */\\n    function sqrt(uint256 a, Rounding rounding) internal pure returns (uint256) {\\n        unchecked {\\n            uint256 result = sqrt(a);\\n            return result + (unsignedRoundsUp(rounding) && result * result < a ? 1 : 0);\\n        }\\n    }\\n\\n    /**\\n     * @dev Return the log in base 2 of a positive value rounded towards zero.\\n     * Returns 0 if given 0.\\n     */\\n    function log2(uint256 value) internal pure returns (uint256) {\\n        uint256 result = 0;\\n        unchecked {\\n            if (value >> 128 > 0) {\\n                value >>= 128;\\n                result += 128;\\n            }\\n            if (value >> 64 > 0) {\\n                value >>= 64;\\n                result += 64;\\n            }\\n            if (value >> 32 > 0) {\\n                value >>= 32;\\n                result += 32;\\n            }\\n            if (value >> 16 > 0) {\\n                value >>= 16;\\n                result += 16;\\n            }\\n            if (value >> 8 > 0) {\\n                value >>= 8;\\n                result += 8;\\n            }\\n            if (value >> 4 > 0) {\\n                value >>= 4;\\n                result += 4;\\n            }\\n            if (value >> 2 > 0) {\\n                value >>= 2;\\n                result += 2;\\n            }\\n            if (value >> 1 > 0) {\\n                result += 1;\\n            }\\n        }\\n        return result;\\n    }\\n\\n    /**\\n     * @dev Return the log in base 2, following the selected rounding direction, of a positive value.\\n     * Returns 0 if given 0.\\n     */\\n    function log2(uint256 value, Rounding rounding) internal pure returns (uint256) {\\n        unchecked {\\n            uint256 result = log2(value);\\n            return result + (unsignedRoundsUp(rounding) && 1 << result < value ? 1 : 0);\\n        }\\n    }\\n\\n    /**\\n     * @dev Return the log in base 10 of a positive value rounded towards zero.\\n     * Returns 0 if given 0.\\n     */\\n    function log10(uint256 value) internal pure returns (uint256) {\\n        uint256 result = 0;\\n        unchecked {\\n            if (value >= 10 ** 64) {\\n                value /= 10 ** 64;\\n                result += 64;\\n            }\\n            if (value >= 10 ** 32) {\\n                value /= 10 ** 32;\\n                result += 32;\\n            }\\n            if (value >= 10 ** 16) {\\n                value /= 10 ** 16;\\n                result += 16;\\n            }\\n            if (value >= 10 ** 8) {\\n                value /= 10 ** 8;\\n                result += 8;\\n            }\\n            if (value >= 10 ** 4) {\\n                value /= 10 ** 4;\\n                result += 4;\\n            }\\n            if (value >= 10 ** 2) {\\n                value /= 10 ** 2;\\n                result += 2;\\n            }\\n            if (value >= 10 ** 1) {\\n                result += 1;\\n            }\\n        }\\n        return result;\\n    }\\n\\n    /**\\n     * @dev Return the log in base 10, following the selected rounding direction, of a positive value.\\n     * Returns 0 if given 0.\\n     */\\n    function log10(uint256 value, Rounding rounding) internal pure returns (uint256) {\\n        unchecked {\\n            uint256 result = log10(value);\\n            return result + (unsignedRoundsUp(rounding) && 10 ** result < value ? 1 : 0);\\n        }\\n    }\\n\\n    /**\\n     * @dev Return the log in base 256 of a positive value rounded towards zero.\\n     * Returns 0 if given 0.\\n     *\\n     * Adding one to the result gives the number of pairs of hex symbols needed to represent `value` as a hex string.\\n     */\\n    function log256(uint256 value) internal pure returns (uint256) {\\n        uint256 result = 0;\\n        unchecked {\\n            if (value >> 128 > 0) {\\n                value >>= 128;\\n                result += 16;\\n            }\\n            if (value >> 64 > 0) {\\n                value >>= 64;\\n                result += 8;\\n            }\\n            if (value >> 32 > 0) {\\n                value >>= 32;\\n                result += 4;\\n            }\\n            if (value >> 16 > 0) {\\n                value >>= 16;\\n                result += 2;\\n            }\\n            if (value >> 8 > 0) {\\n                result += 1;\\n            }\\n        }\\n        return result;\\n    }\\n\\n    /**\\n     * @dev Return the log in base 256, following the selected rounding direction, of a positive value.\\n     * Returns 0 if given 0.\\n     */\\n    function log256(uint256 value, Rounding rounding) internal pure returns (uint256) {\\n        unchecked {\\n            uint256 result = log256(value);\\n            return result + (unsignedRoundsUp(rounding) && 1 << (result << 3) < value ? 1 : 0);\\n        }\\n    }\\n\\n    /**\\n     * @dev Returns whether a provided rounding mode is considered rounding up for unsigned integers.\\n     */\\n    function unsignedRoundsUp(Rounding rounding) internal pure returns (bool) {\\n        return uint8(rounding) % 2 == 1;\\n    }\\n}\\n\",\"keccak256\":\"0x90b171995e6eeec03cb9d92d9d7a8b5597a9440f5b7863a145f382cb1999d009\",\"license\":\"MIT\"},\"@openzeppelin/contracts/utils/math/SignedMath.sol\":{\"content\":\"// SPDX-License-Identifier: MIT\\n// OpenZeppelin Contracts (last updated v5.0.0) (utils/math/SignedMath.sol)\\n\\npragma solidity ^0.8.20;\\n\\n/**\\n * @dev Standard signed math utilities missing in the Solidity language.\\n */\\nlibrary SignedMath {\\n    /**\\n     * @dev Returns the largest of two signed numbers.\\n     */\\n    function max(int256 a, int256 b) internal pure returns (int256) {\\n        return a > b ? a : b;\\n    }\\n\\n    /**\\n     * @dev Returns the smallest of two signed numbers.\\n     */\\n    function min(int256 a, int256 b) internal pure returns (int256) {\\n        return a < b ? a : b;\\n    }\\n\\n    /**\\n     * @dev Returns the average of two signed numbers without overflow.\\n     * The result is rounded towards zero.\\n     */\\n    function average(int256 a, int256 b) internal pure returns (int256) {\\n        // Formula from the book \\\"Hacker's Delight\\\"\\n        int256 x = (a & b) + ((a ^ b) >> 1);\\n        return x + (int256(uint256(x) >> 255) & (a ^ b));\\n    }\\n\\n    /**\\n     * @dev Returns the absolute unsigned value of a signed value.\\n     */\\n    function abs(int256 n) internal pure returns (uint256) {\\n        unchecked {\\n            // must be unchecked in order to support `n = type(int256).min`\\n            return uint256(n >= 0 ? n : -n);\\n        }\\n    }\\n}\\n\",\"keccak256\":\"0x5f7e4076e175393767754387c962926577f1660dd9b810187b9002407656be72\",\"license\":\"MIT\"},\"kernel/interfaces/IERC7579Account.sol\":{\"content\":\"// SPDX-License-Identifier: MIT\\npragma solidity ^0.8.21;\\n\\nimport {CallType, ExecType, ExecMode} from \\\"../utils/ExecLib.sol\\\";\\nimport {PackedUserOperation} from \\\"./PackedUserOperation.sol\\\";\\n\\nstruct Execution {\\n    address target;\\n    uint256 value;\\n    bytes callData;\\n}\\n\\ninterface IERC7579Account {\\n    event ModuleInstalled(uint256 moduleTypeId, address module);\\n    event ModuleUninstalled(uint256 moduleTypeId, address module);\\n\\n    /**\\n     * @dev Executes a transaction on behalf of the account.\\n     *         This function is intended to be called by ERC-4337 EntryPoint.sol\\n     * @dev Ensure adequate authorization control: i.e. onlyEntryPointOrSelf\\n     *\\n     * @dev MSA MUST implement this function signature.\\n     * If a mode is requested that is not supported by the Account, it MUST revert\\n     * @param mode The encoded execution mode of the transaction. See ModeLib.sol for details\\n     * @param executionCalldata The encoded execution call data\\n     */\\n    function execute(ExecMode mode, bytes calldata executionCalldata) external payable;\\n\\n    /**\\n     * @dev Executes a transaction on behalf of the account.\\n     *         This function is intended to be called by Executor Modules\\n     * @dev Ensure adequate authorization control: i.e. onlyExecutorModule\\n     *\\n     * @dev MSA MUST implement this function signature.\\n     * If a mode is requested that is not supported by the Account, it MUST revert\\n     * @param mode The encoded execution mode of the transaction. See ModeLib.sol for details\\n     * @param executionCalldata The encoded execution call data\\n     */\\n    function executeFromExecutor(ExecMode mode, bytes calldata executionCalldata)\\n        external\\n        payable\\n        returns (bytes[] memory returnData);\\n\\n    /**\\n     * @dev ERC-1271 isValidSignature\\n     *         This function is intended to be used to validate a smart account signature\\n     * and may forward the call to a validator module\\n     *\\n     * @param hash The hash of the data that is signed\\n     * @param data The data that is signed\\n     */\\n    function isValidSignature(bytes32 hash, bytes calldata data) external view returns (bytes4);\\n\\n    /**\\n     * @dev installs a Module of a certain type on the smart account\\n     * @dev Implement Authorization control of your chosing\\n     * @param moduleTypeId the module type ID according the ERC-7579 spec\\n     * @param module the module address\\n     * @param initData arbitrary data that may be required on the module during `onInstall`\\n     * initialization.\\n     */\\n    function installModule(uint256 moduleTypeId, address module, bytes calldata initData) external payable;\\n\\n    /**\\n     * @dev uninstalls a Module of a certain type on the smart account\\n     * @dev Implement Authorization control of your chosing\\n     * @param moduleTypeId the module type ID according the ERC-7579 spec\\n     * @param module the module address\\n     * @param deInitData arbitrary data that may be required on the module during `onUninstall`\\n     * de-initialization.\\n     */\\n    function uninstallModule(uint256 moduleTypeId, address module, bytes calldata deInitData) external payable;\\n\\n    /**\\n     * Function to check if the account supports a certain CallType or ExecType (see ModeLib.sol)\\n     * @param encodedMode the encoded mode\\n     */\\n    function supportsExecutionMode(ExecMode encodedMode) external view returns (bool);\\n\\n    /**\\n     * Function to check if the account supports installation of a certain module type Id\\n     * @param moduleTypeId the module type ID according the ERC-7579 spec\\n     */\\n    function supportsModule(uint256 moduleTypeId) external view returns (bool);\\n\\n    /**\\n     * Function to check if the account has a certain module installed\\n     * @param moduleTypeId the module type ID according the ERC-7579 spec\\n     *      Note: keep in mind that some contracts can be multiple module types at the same time. It\\n     *            thus may be necessary to query multiple module types\\n     * @param module the module address\\n     * @param additionalContext additional context data that the smart account may interpret to\\n     *                          identifiy conditions under which the module is installed.\\n     *                          usually this is not necessary, but for some special hooks that\\n     *                          are stored in mappings, this param might be needed\\n     */\\n    function isModuleInstalled(uint256 moduleTypeId, address module, bytes calldata additionalContext)\\n        external\\n        view\\n        returns (bool);\\n\\n    /**\\n     * @dev Returns the account id of the smart account\\n     * @return accountImplementationId the account id of the smart account\\n     * the accountId should be structured like so:\\n     *        \\\"vendorname.accountname.semver\\\"\\n     */\\n    function accountId() external view returns (string memory accountImplementationId);\\n}\\n\",\"keccak256\":\"0x21538792815fdbb1783360b5002d0d7de1014b906af7ef37a123c7a6c13a401a\",\"license\":\"MIT\"},\"kernel/interfaces/IERC7579Modules.sol\":{\"content\":\"// SPDX-License-Identifier: MIT\\npragma solidity ^0.8.21;\\n\\nimport {PackedUserOperation} from \\\"./PackedUserOperation.sol\\\";\\n\\ninterface IModule {\\n    error AlreadyInitialized(address smartAccount);\\n    error NotInitialized(address smartAccount);\\n\\n    /**\\n     * @dev This function is called by the smart account during installation of the module\\n     * @param data arbitrary data that may be required on the module during `onInstall`\\n     * initialization\\n     *\\n     * MUST revert on error (i.e. if module is already enabled)\\n     */\\n    function onInstall(bytes calldata data) external payable;\\n\\n    /**\\n     * @dev This function is called by the smart account during uninstallation of the module\\n     * @param data arbitrary data that may be required on the module during `onUninstall`\\n     * de-initialization\\n     *\\n     * MUST revert on error\\n     */\\n    function onUninstall(bytes calldata data) external payable;\\n\\n    /**\\n     * @dev Returns boolean value if module is a certain type\\n     * @param moduleTypeId the module type ID according the ERC-7579 spec\\n     *\\n     * MUST return true if the module is of the given type and false otherwise\\n     */\\n    function isModuleType(uint256 moduleTypeId) external view returns (bool);\\n\\n    /**\\n     * @dev Returns if the module was already initialized for a provided smartaccount\\n     */\\n    function isInitialized(address smartAccount) external view returns (bool);\\n}\\n\\ninterface IValidator is IModule {\\n    error InvalidTargetAddress(address target);\\n\\n    /**\\n     * @dev Validates a transaction on behalf of the account.\\n     *         This function is intended to be called by the MSA during the ERC-4337 validaton phase\\n     *         Note: solely relying on bytes32 hash and signature is not suffcient for some\\n     * validation implementations (i.e. SessionKeys often need access to userOp.calldata)\\n     * @param userOp The user operation to be validated. The userOp MUST NOT contain any metadata.\\n     * The MSA MUST clean up the userOp before sending it to the validator.\\n     * @param userOpHash The hash of the user operation to be validated\\n     * @return return value according to ERC-4337\\n     */\\n    function validateUserOp(PackedUserOperation calldata userOp, bytes32 userOpHash)\\n        external\\n        payable\\n        returns (uint256);\\n\\n    /**\\n     * Validator can be used for ERC-1271 validation\\n     */\\n    function isValidSignatureWithSender(address sender, bytes32 hash, bytes calldata data)\\n        external\\n        view\\n        returns (bytes4);\\n}\\n\\ninterface IExecutor is IModule {}\\n\\ninterface IHook is IModule {\\n    /**\\n     * @dev Called by the smart account before execution\\n     * @param msgSender the address that called the smart account\\n     * @param value the value that was sent to the smart account\\n     * @param msgData the data that was sent to the smart account\\n     *\\n     * MAY return arbitrary data in the `hookData` return value\\n     */\\n    function preCheck(address msgSender, uint256 value, bytes calldata msgData)\\n        external\\n        payable\\n        returns (bytes memory hookData);\\n\\n    /**\\n     * @dev Called by the smart account after execution\\n     * @param hookData the data that was returned by the `preCheck` function\\n     * @param executionSuccess whether the execution(s) was (were) successful\\n     * @param executionReturn the return/revert data of the execution(s)\\n     *\\n     * MAY validate the `hookData` to validate transaction context of the `preCheck` function\\n     */\\n    function postCheck(bytes calldata hookData, bool executionSuccess, bytes calldata executionReturn)\\n        external\\n        payable;\\n}\\n\\ninterface IFallback is IModule {}\\n\\ninterface IPolicy is IModule {\\n    function checkUserOpPolicy(bytes32 id, PackedUserOperation calldata userOp) external payable returns (uint256);\\n    function checkSignaturePolicy(bytes32 id, address sender, bytes32 hash, bytes calldata sig)\\n        external\\n        view\\n        returns (uint256);\\n}\\n\\ninterface ISigner is IModule {\\n    function checkUserOpSignature(bytes32 id, PackedUserOperation calldata userOp, bytes32 userOpHash)\\n        external\\n        payable\\n        returns (uint256);\\n    function checkSignature(bytes32 id, address sender, bytes32 hash, bytes calldata sig)\\n        external\\n        view\\n        returns (bytes4);\\n}\\n\",\"keccak256\":\"0xeb8f12992c71496b0f8aca7656244715a5fd7f99117b02866cbb48af4e4d2142\",\"license\":\"MIT\"},\"kernel/interfaces/PackedUserOperation.sol\":{\"content\":\"// SPDX-License-Identifier: GPL-3.0\\npragma solidity >=0.7.5;\\n\\n/**\\n * User Operation struct\\n * @param sender                - The sender account of this request.\\n * @param nonce                 - Unique value the sender uses to verify it is not a replay.\\n * @param initCode              - If set, the account contract will be created by this constructor/\\n * @param callData              - The method call to execute on this account.\\n * @param accountGasLimits      - Packed gas limits for validateUserOp and gas limit passed to the callData method call.\\n * @param preVerificationGas    - Gas not calculated by the handleOps method, but added to the gas paid.\\n *                                Covers batch overhead.\\n * @param gasFees                - packed gas fields maxFeePerGas and maxPriorityFeePerGas - Same as EIP-1559 gas parameter.\\n * @param paymasterAndData      - If set, this field holds the paymaster address, verification gas limit, postOp gas limit and paymaster-specific extra data\\n *                                The paymaster will pay for the transaction instead of the sender.\\n * @param signature             - Sender-verified signature over the entire request, the EntryPoint address and the chain ID.\\n */\\nstruct PackedUserOperation {\\n    address sender;\\n    uint256 nonce;\\n    bytes initCode;\\n    bytes callData;\\n    bytes32 accountGasLimits;\\n    uint256 preVerificationGas;\\n    bytes32 gasFees; //maxPriorityFee and maxFeePerGas;\\n    bytes paymasterAndData;\\n    bytes signature;\\n}\\n\",\"keccak256\":\"0x97e21df576992d19ed83e96a1323ccd2c51e9f41920285466a154769a233c893\",\"license\":\"GPL-3.0\"},\"kernel/types/Constants.sol\":{\"content\":\"// SPDX-License-Identifier: MIT\\n\\npragma solidity ^0.8.0;\\n\\nimport {CallType, ExecType, ExecModeSelector} from \\\"./Types.sol\\\";\\nimport {PassFlag, ValidationMode, ValidationType} from \\\"./Types.sol\\\";\\nimport {ValidationData} from \\\"./Types.sol\\\";\\n\\n// --- ERC7579 calltypes ---\\n// Default CallType\\nCallType constant CALLTYPE_SINGLE = CallType.wrap(0x00);\\n// Batched CallType\\nCallType constant CALLTYPE_BATCH = CallType.wrap(0x01);\\nCallType constant CALLTYPE_STATIC = CallType.wrap(0xFE);\\n// @dev Implementing delegatecall is OPTIONAL!\\n// implement delegatecall with extreme care.\\nCallType constant CALLTYPE_DELEGATECALL = CallType.wrap(0xFF);\\n\\n// --- ERC7579 exectypes ---\\n// @dev default behavior is to revert on failure\\n// To allow very simple accounts to use mode encoding, the default behavior is to revert on failure\\n// Since this is value 0x00, no additional encoding is required for simple accounts\\nExecType constant EXECTYPE_DEFAULT = ExecType.wrap(0x00);\\n// @dev account may elect to change execution behavior. For example \\\"try exec\\\" / \\\"allow fail\\\"\\nExecType constant EXECTYPE_TRY = ExecType.wrap(0x01);\\n\\n// --- ERC7579 mode selector ---\\nExecModeSelector constant EXEC_MODE_DEFAULT = ExecModeSelector.wrap(bytes4(0x00000000));\\n\\n// --- Kernel permission skip flags ---\\nPassFlag constant SKIP_USEROP = PassFlag.wrap(0x0001);\\nPassFlag constant SKIP_SIGNATURE = PassFlag.wrap(0x0002);\\n\\n// --- Kernel validation modes ---\\nValidationMode constant VALIDATION_MODE_DEFAULT = ValidationMode.wrap(0x00);\\nValidationMode constant VALIDATION_MODE_ENABLE = ValidationMode.wrap(0x01);\\nValidationMode constant VALIDATION_MODE_INSTALL = ValidationMode.wrap(0x02);\\n\\n// --- Kernel validation types ---\\nValidationType constant VALIDATION_TYPE_ROOT = ValidationType.wrap(0x00);\\nValidationType constant VALIDATION_TYPE_VALIDATOR = ValidationType.wrap(0x01);\\nValidationType constant VALIDATION_TYPE_PERMISSION = ValidationType.wrap(0x02);\\n\\n// --- storage slots ---\\n// bytes32(uint256(keccak256('kernel.v3.selector')) - 1)\\nbytes32 constant SELECTOR_MANAGER_STORAGE_SLOT = 0x7c341349a4360fdd5d5bc07e69f325dc6aaea3eb018b3e0ea7e53cc0bb0d6f3b;\\n// bytes32(uint256(keccak256('kernel.v3.executor')) - 1)\\nbytes32 constant EXECUTOR_MANAGER_STORAGE_SLOT = 0x1bbee3173dbdc223633258c9f337a0fff8115f206d302bea0ed3eac003b68b86;\\n// bytes32(uint256(keccak256('kernel.v3.hook')) - 1)\\nbytes32 constant HOOK_MANAGER_STORAGE_SLOT = 0x4605d5f70bb605094b2e761eccdc27bed9a362d8612792676bf3fb9b12832ffc;\\n// bytes32(uint256(keccak256('kernel.v3.validation')) - 1)\\nbytes32 constant VALIDATION_MANAGER_STORAGE_SLOT = 0x7bcaa2ced2a71450ed5a9a1b4848e8e5206dbc3f06011e595f7f55428cc6f84f;\\nbytes32 constant ERC1967_IMPLEMENTATION_SLOT = 0x360894a13ba1a3210667c828492db98dca3e2076cc3735a920a3ca505d382bbc;\\n\\n// --- Kernel validation nonce incremental size limit ---\\nuint32 constant MAX_NONCE_INCREMENT_SIZE = 10;\\n\\n// -- EIP712 type hash ---\\nbytes32 constant ENABLE_TYPE_HASH = 0xb17ab1224aca0d4255ef8161acaf2ac121b8faa32a4b2258c912cc5f8308c505;\\nbytes32 constant KERNEL_WRAPPER_TYPE_HASH = 0x1547321c374afde8a591d972a084b071c594c275e36724931ff96c25f2999c83;\\n\\n// --- ERC constants ---\\n// ERC4337 constants\\nuint256 constant SIG_VALIDATION_FAILED_UINT = 1;\\nuint256 constant SIG_VALIDATION_SUCCESS_UINT = 0;\\nValidationData constant SIG_VALIDATION_FAILED = ValidationData.wrap(SIG_VALIDATION_FAILED_UINT);\\n\\n// ERC-1271 constants\\nbytes4 constant ERC1271_MAGICVALUE = 0x1626ba7e;\\nbytes4 constant ERC1271_INVALID = 0xffffffff;\\n\\nuint256 constant MODULE_TYPE_VALIDATOR = 1;\\nuint256 constant MODULE_TYPE_EXECUTOR = 2;\\nuint256 constant MODULE_TYPE_FALLBACK = 3;\\nuint256 constant MODULE_TYPE_HOOK = 4;\\nuint256 constant MODULE_TYPE_POLICY = 5;\\nuint256 constant MODULE_TYPE_SIGNER = 6;\\n\",\"keccak256\":\"0x0ae5a377ea75875815ffecc097f3cead615bdf7acb3b5e4e04958254ced23df5\",\"license\":\"MIT\"},\"kernel/types/Structs.sol\":{\"content\":\"// SPDX-License-Identifier: MIT\\npragma solidity ^0.8.23;\\n\\nstruct Execution {\\n    address target;\\n    uint256 value;\\n    bytes callData;\\n}\\n\",\"keccak256\":\"0xc6eac058dff34834f72b4d12a51532ebbb2b5486f91f978c3ddf0fe1e13f4140\",\"license\":\"MIT\"},\"kernel/types/Types.sol\":{\"content\":\"// SPDX-License-Identifier: MIT\\n\\npragma solidity ^0.8.23;\\n\\n// Custom type for improved developer experience\\ntype ExecMode is bytes32;\\n\\ntype CallType is bytes1;\\n\\ntype ExecType is bytes1;\\n\\ntype ExecModeSelector is bytes4;\\n\\ntype ExecModePayload is bytes22;\\n\\nusing {eqModeSelector as ==} for ExecModeSelector global;\\nusing {eqCallType as ==} for CallType global;\\nusing {notEqCallType as !=} for CallType global;\\nusing {eqExecType as ==} for ExecType global;\\n\\nfunction eqCallType(CallType a, CallType b) pure returns (bool) {\\n    return CallType.unwrap(a) == CallType.unwrap(b);\\n}\\n\\nfunction notEqCallType(CallType a, CallType b) pure returns (bool) {\\n    return CallType.unwrap(a) != CallType.unwrap(b);\\n}\\n\\nfunction eqExecType(ExecType a, ExecType b) pure returns (bool) {\\n    return ExecType.unwrap(a) == ExecType.unwrap(b);\\n}\\n\\nfunction eqModeSelector(ExecModeSelector a, ExecModeSelector b) pure returns (bool) {\\n    return ExecModeSelector.unwrap(a) == ExecModeSelector.unwrap(b);\\n}\\n\\ntype ValidationMode is bytes1;\\n\\ntype ValidationId is bytes21;\\n\\ntype ValidationType is bytes1;\\n\\ntype PermissionId is bytes4;\\n\\ntype PolicyData is bytes22; // 2bytes for flag on skip, 20 bytes for validator address\\n\\ntype PassFlag is bytes2;\\n\\nusing {vModeEqual as ==} for ValidationMode global;\\nusing {vTypeEqual as ==} for ValidationType global;\\nusing {vIdentifierEqual as ==} for ValidationId global;\\nusing {vModeNotEqual as !=} for ValidationMode global;\\nusing {vTypeNotEqual as !=} for ValidationType global;\\nusing {vIdentifierNotEqual as !=} for ValidationId global;\\n\\n// nonce = uint192(key) + nonce\\n// key = mode + (vtype + validationDataWithoutType) + 2bytes parallelNonceKey\\n// key = 0x00 + 0x00 + 0x000 .. 00 + 0x0000\\n// key = 0x00 + 0x01 + 0x1234...ff + 0x0000\\n// key = 0x00 + 0x02 + ( ) + 0x000\\n\\nfunction vModeEqual(ValidationMode a, ValidationMode b) pure returns (bool) {\\n    return ValidationMode.unwrap(a) == ValidationMode.unwrap(b);\\n}\\n\\nfunction vModeNotEqual(ValidationMode a, ValidationMode b) pure returns (bool) {\\n    return ValidationMode.unwrap(a) != ValidationMode.unwrap(b);\\n}\\n\\nfunction vTypeEqual(ValidationType a, ValidationType b) pure returns (bool) {\\n    return ValidationType.unwrap(a) == ValidationType.unwrap(b);\\n}\\n\\nfunction vTypeNotEqual(ValidationType a, ValidationType b) pure returns (bool) {\\n    return ValidationType.unwrap(a) != ValidationType.unwrap(b);\\n}\\n\\nfunction vIdentifierEqual(ValidationId a, ValidationId b) pure returns (bool) {\\n    return ValidationId.unwrap(a) == ValidationId.unwrap(b);\\n}\\n\\nfunction vIdentifierNotEqual(ValidationId a, ValidationId b) pure returns (bool) {\\n    return ValidationId.unwrap(a) != ValidationId.unwrap(b);\\n}\\n\\ntype ValidationData is uint256;\\n\\ntype ValidAfter is uint48;\\n\\ntype ValidUntil is uint48;\\n\\nfunction getValidationResult(ValidationData validationData) pure returns (address result) {\\n    assembly {\\n        result := validationData\\n    }\\n}\\n\\nfunction packValidationData(ValidAfter validAfter, ValidUntil validUntil) pure returns (uint256) {\\n    return uint256(ValidAfter.unwrap(validAfter)) << 208 | uint256(ValidUntil.unwrap(validUntil)) << 160;\\n}\\n\\nfunction parseValidationData(uint256 validationData)\\n    pure\\n    returns (ValidAfter validAfter, ValidUntil validUntil, address result)\\n{\\n    assembly {\\n        result := validationData\\n        validUntil := and(shr(160, validationData), 0xffffffffffff)\\n        switch iszero(validUntil)\\n        case 1 { validUntil := 0xffffffffffff }\\n        validAfter := shr(208, validationData)\\n    }\\n}\\n\",\"keccak256\":\"0xaaf62fc9d56f8308871479dfdd95c584319f9e09d1eaaa94bf5e4ee863cfe764\",\"license\":\"MIT\"},\"kernel/utils/ExecLib.sol\":{\"content\":\"// SPDX-License-Identifier: MIT\\npragma solidity ^0.8.23;\\n\\nimport {ExecMode, CallType, ExecType, ExecModeSelector, ExecModePayload} from \\\"../types/Types.sol\\\";\\nimport {\\n    CALLTYPE_SINGLE,\\n    CALLTYPE_BATCH,\\n    EXECTYPE_DEFAULT,\\n    EXEC_MODE_DEFAULT,\\n    EXECTYPE_TRY,\\n    CALLTYPE_DELEGATECALL\\n} from \\\"../types/Constants.sol\\\";\\nimport {Execution} from \\\"../types/Structs.sol\\\";\\n\\n/**\\n * @dev ExecLib is a helper library for execution\\n */\\nlibrary ExecLib {\\n    error ExecutionFailed();\\n\\n    event TryExecuteUnsuccessful(uint256 batchExecutionindex, bytes result);\\n\\n    function execute(ExecMode execMode, bytes calldata executionCalldata)\\n        internal\\n        returns (bytes[] memory returnData)\\n    {\\n        (CallType callType, ExecType execType,,) = decode(execMode);\\n\\n        // check if calltype is batch or single\\n        if (callType == CALLTYPE_BATCH) {\\n            // destructure executionCallData according to batched exec\\n            Execution[] calldata executions = decodeBatch(executionCalldata);\\n            // check if execType is revert or try\\n            if (execType == EXECTYPE_DEFAULT) returnData = execute(executions);\\n            else if (execType == EXECTYPE_TRY) returnData = tryExecute(executions);\\n            else revert(\\\"Unsupported\\\");\\n        } else if (callType == CALLTYPE_SINGLE) {\\n            // destructure executionCallData according to single exec\\n            (address target, uint256 value, bytes calldata callData) = decodeSingle(executionCalldata);\\n            returnData = new bytes[](1);\\n            bool success;\\n            // check if execType is revert or try\\n            if (execType == EXECTYPE_DEFAULT) {\\n                returnData[0] = execute(target, value, callData);\\n            } else if (execType == EXECTYPE_TRY) {\\n                (success, returnData[0]) = tryExecute(target, value, callData);\\n                if (!success) emit TryExecuteUnsuccessful(0, returnData[0]);\\n            } else {\\n                revert(\\\"Unsupported\\\");\\n            }\\n        } else if (callType == CALLTYPE_DELEGATECALL) {\\n            address delegate = address(bytes20(executionCalldata[0:20]));\\n            bytes calldata callData = executionCalldata[20:];\\n            executeDelegatecall(delegate, callData);\\n        } else {\\n            revert(\\\"Unsupported\\\");\\n        }\\n    }\\n\\n    function execute(Execution[] calldata executions) internal returns (bytes[] memory result) {\\n        uint256 length = executions.length;\\n        result = new bytes[](length);\\n\\n        for (uint256 i; i < length; i++) {\\n            Execution calldata _exec = executions[i];\\n            result[i] = execute(_exec.target, _exec.value, _exec.callData);\\n        }\\n    }\\n\\n    function tryExecute(Execution[] calldata executions) internal returns (bytes[] memory result) {\\n        uint256 length = executions.length;\\n        result = new bytes[](length);\\n\\n        for (uint256 i; i < length; i++) {\\n            Execution calldata _exec = executions[i];\\n            bool success;\\n            (success, result[i]) = tryExecute(_exec.target, _exec.value, _exec.callData);\\n            if (!success) emit TryExecuteUnsuccessful(i, result[i]);\\n        }\\n    }\\n\\n    function execute(address target, uint256 value, bytes calldata callData) internal returns (bytes memory result) {\\n        /// @solidity memory-safe-assembly\\n        assembly {\\n            result := mload(0x40)\\n            calldatacopy(result, callData.offset, callData.length)\\n            if iszero(call(gas(), target, value, result, callData.length, codesize(), 0x00)) {\\n                // Bubble up the revert if the call reverts.\\n                returndatacopy(result, 0x00, returndatasize())\\n                revert(result, returndatasize())\\n            }\\n            mstore(result, returndatasize()) // Store the length.\\n            let o := add(result, 0x20)\\n            returndatacopy(o, 0x00, returndatasize()) // Copy the returndata.\\n            mstore(0x40, add(o, returndatasize())) // Allocate the memory.\\n        }\\n    }\\n\\n    function tryExecute(address target, uint256 value, bytes calldata callData)\\n        internal\\n        returns (bool success, bytes memory result)\\n    {\\n        /// @solidity memory-safe-assembly\\n        assembly {\\n            result := mload(0x40)\\n            calldatacopy(result, callData.offset, callData.length)\\n            success := call(gas(), target, value, result, callData.length, codesize(), 0x00)\\n            mstore(result, returndatasize()) // Store the length.\\n            let o := add(result, 0x20)\\n            returndatacopy(o, 0x00, returndatasize()) // Copy the returndata.\\n            mstore(0x40, add(o, returndatasize())) // Allocate the memory.\\n        }\\n    }\\n\\n    /// @dev Execute a delegatecall with `delegate` on this account.\\n    function executeDelegatecall(address delegate, bytes calldata callData)\\n        internal\\n        returns (bool success, bytes memory result)\\n    {\\n        /// @solidity memory-safe-assembly\\n        assembly {\\n            result := mload(0x40)\\n            calldatacopy(result, callData.offset, callData.length)\\n            // Forwards the `data` to `delegate` via delegatecall.\\n            success := delegatecall(gas(), delegate, result, callData.length, codesize(), 0x00)\\n            mstore(result, returndatasize()) // Store the length.\\n            let o := add(result, 0x20)\\n            returndatacopy(o, 0x00, returndatasize()) // Copy the returndata.\\n            mstore(0x40, add(o, returndatasize())) // Allocate the memory.\\n        }\\n    }\\n\\n    function decode(ExecMode mode)\\n        internal\\n        pure\\n        returns (CallType _calltype, ExecType _execType, ExecModeSelector _modeSelector, ExecModePayload _modePayload)\\n    {\\n        assembly {\\n            _calltype := mode\\n            _execType := shl(8, mode)\\n            _modeSelector := shl(48, mode)\\n            _modePayload := shl(80, mode)\\n        }\\n    }\\n\\n    function encode(CallType callType, ExecType execType, ExecModeSelector mode, ExecModePayload payload)\\n        internal\\n        pure\\n        returns (ExecMode)\\n    {\\n        return ExecMode.wrap(\\n            bytes32(abi.encodePacked(callType, execType, bytes4(0), ExecModeSelector.unwrap(mode), payload))\\n        );\\n    }\\n\\n    function encodeSimpleBatch() internal pure returns (ExecMode mode) {\\n        mode = encode(CALLTYPE_BATCH, EXECTYPE_DEFAULT, EXEC_MODE_DEFAULT, ExecModePayload.wrap(0x00));\\n    }\\n\\n    function encodeSimpleSingle() internal pure returns (ExecMode mode) {\\n        mode = encode(CALLTYPE_SINGLE, EXECTYPE_DEFAULT, EXEC_MODE_DEFAULT, ExecModePayload.wrap(0x00));\\n    }\\n\\n    function getCallType(ExecMode mode) internal pure returns (CallType calltype) {\\n        assembly {\\n            calltype := mode\\n        }\\n    }\\n\\n    function decodeBatch(bytes calldata callData) internal pure returns (Execution[] calldata executionBatch) {\\n        /*\\n         * Batch Call Calldata Layout\\n         * Offset (in bytes)    | Length (in bytes) | Contents\\n         * 0x0                  | 0x4               | bytes4 function selector\\n        *  0x4                  | -                 |\\n        abi.encode(IERC7579Execution.Execution[])\\n         */\\n        // solhint-disable-next-line no-inline-assembly\\n        assembly (\\\"memory-safe\\\") {\\n            let dataPointer := add(callData.offset, calldataload(callData.offset))\\n\\n            // Extract the ERC7579 Executions\\n            executionBatch.offset := add(dataPointer, 32)\\n            executionBatch.length := calldataload(dataPointer)\\n        }\\n    }\\n\\n    function encodeBatch(Execution[] memory executions) internal pure returns (bytes memory callData) {\\n        callData = abi.encode(executions);\\n    }\\n\\n    function decodeSingle(bytes calldata executionCalldata)\\n        internal\\n        pure\\n        returns (address target, uint256 value, bytes calldata callData)\\n    {\\n        target = address(bytes20(executionCalldata[0:20]));\\n        value = uint256(bytes32(executionCalldata[20:52]));\\n        callData = executionCalldata[52:];\\n    }\\n\\n    function encodeSingle(address target, uint256 value, bytes memory callData)\\n        internal\\n        pure\\n        returns (bytes memory userOpCalldata)\\n    {\\n        userOpCalldata = abi.encodePacked(target, value, callData);\\n    }\\n\\n    function doFallback2771Static(address fallbackHandler) internal view returns (bool success, bytes memory result) {\\n        assembly {\\n            function allocate(length) -> pos {\\n                pos := mload(0x40)\\n                mstore(0x40, add(pos, length))\\n            }\\n\\n            let calldataPtr := allocate(calldatasize())\\n            calldatacopy(calldataPtr, 0, calldatasize())\\n\\n            // The msg.sender address is shifted to the left by 12 bytes to remove the padding\\n            // Then the address without padding is stored right after the calldata\\n            let senderPtr := allocate(20)\\n            mstore(senderPtr, shl(96, caller()))\\n\\n            // Add 20 bytes for the address appended add the end\\n            success := staticcall(gas(), fallbackHandler, calldataPtr, add(calldatasize(), 20), 0, 0)\\n\\n            result := mload(0x40)\\n            mstore(result, returndatasize()) // Store the length.\\n            let o := add(result, 0x20)\\n            returndatacopy(o, 0x00, returndatasize()) // Copy the returndata.\\n            mstore(0x40, add(o, returndatasize())) // Allocate the memory.\\n        }\\n    }\\n\\n    function doFallback2771Call(address target) internal returns (bool success, bytes memory result) {\\n        assembly {\\n            function allocate(length) -> pos {\\n                pos := mload(0x40)\\n                mstore(0x40, add(pos, length))\\n            }\\n\\n            let calldataPtr := allocate(calldatasize())\\n            calldatacopy(calldataPtr, 0, calldatasize())\\n\\n            // The msg.sender address is shifted to the left by 12 bytes to remove the padding\\n            // Then the address without padding is stored right after the calldata\\n            let senderPtr := allocate(20)\\n            mstore(senderPtr, shl(96, caller()))\\n\\n            // Add 20 bytes for the address appended add the end\\n            success := call(gas(), target, 0, calldataPtr, add(calldatasize(), 20), 0, 0)\\n\\n            result := mload(0x40)\\n            mstore(result, returndatasize()) // Store the length.\\n            let o := add(result, 0x20)\\n            returndatacopy(o, 0x00, returndatasize()) // Copy the returndata.\\n            mstore(0x40, add(o, returndatasize())) // Allocate the memory.\\n        }\\n    }\\n}\\n\",\"keccak256\":\"0x84cf26f1a40ea23b46cf9da45e311ff48e3d72b5d89d72cfa034b81c82ad0700\",\"license\":\"MIT\"},\"src/advanced-transactions/AdvancedTransactionExecutor.sol\":{\"content\":\"// SPDX-License-Identifier: MIT\\npragma solidity 0.8.30;\\n\\nimport {Ownable} from \\\"@openzeppelin/contracts/access/Ownable.sol\\\";\\nimport {MessageHashUtils} from \\\"@openzeppelin/contracts/utils/cryptography/MessageHashUtils.sol\\\";\\nimport {IERC1271} from \\\"@openzeppelin/contracts/interfaces/IERC1271.sol\\\";\\nimport {IERC20} from \\\"@openzeppelin/contracts/token/ERC20/IERC20.sol\\\";\\nimport {IExecutor, IModule} from \\\"kernel/interfaces/IERC7579Modules.sol\\\";\\nimport {MODULE_TYPE_EXECUTOR, ERC1271_MAGICVALUE} from \\\"kernel/types/Constants.sol\\\";\\nimport {IERC7579Account} from \\\"kernel/interfaces/IERC7579Account.sol\\\";\\nimport {ExecLib} from \\\"kernel/utils/ExecLib.sol\\\";\\nimport {Execution} from \\\"kernel/types/Structs.sol\\\";\\n\\nabstract contract AdvancedTransactionExecutor is IExecutor, Ownable {\\n    using MessageHashUtils for bytes32;\\n\\n    enum Operator {\\n        NONE,\\n        EQ,\\n        NE,\\n        GT,\\n        LT,\\n        GE,\\n        LE\\n    }\\n\\n    // Condition to considers an execution as valid based on its return\\n    // E.g., The balance of a given token after the order execution must be `>= 1_000e18`\\n    struct ReturnCondition {\\n        // The operator (e.g., `==`, `>`, `<`, etc)\\n        Operator operator;\\n        // The value for comparison\\n        uint256 expected;\\n    }\\n\\n    struct FeeConfig {\\n        // Fee bps to charge\\n        uint16 feeBps;\\n        // The fee collector\\n        address collector;\\n    }\\n\\n    struct Hook {\\n        // The array of ERC-7579 execution/call objects\\n        Execution[] executions;\\n        // The array of validity conditions\\n        // The `conditions` array may be shorter than the `executions` length if only an initial subset of execution should be validated\\n        ReturnCondition[] conditions;\\n    }\\n\\n    struct Incentive {\\n        // The token to pay to the filler as incentive\\n        IERC20 token;\\n        // The amount to pay\\n        uint256 amount;\\n    }\\n\\n    struct RecurringSchedule {\\n        uint256 rounds;\\n        uint256 roundInterval;\\n    }\\n\\n    struct Order {\\n        // The period where the order is valid to be filled\\n        uint48 validFrom;\\n        uint48 validTo;\\n        // Order's owner\\n        address smartAccount;\\n        // Avoids having duplicated hash for order with exact same parameters\\n        uint96 nonce;\\n        // The contract authorized to execute this order\\n        address executor;\\n        // The incentive params\\n        Incentive incentive;\\n        // The smart account's signature\\n        bytes signature;\\n        // The hooks to be executed before order is filled\\n        Hook beforeFill;\\n        // The custom data depending on specific order type\\n        bytes additionalData;\\n        // The hooks to be executed after the order is filled\\n        Hook afterFill;\\n        // The recurring schedule (if any)\\n        RecurringSchedule recurringSchedule;\\n    }\\n\\n    address internal constant NATIVE_TOKEN = 0xEeeeeEeeeEeEeeEeEeEeeEEEeeeeEeeeeeeeEEeE;\\n    uint256 internal constant MAX_BPS = 100_00;\\n    uint256 public constant MAX_FEE_BPS = 1_00;\\n\\n    FeeConfig public fee;\\n\\n    /// @inheritdoc IModule\\n    mapping(address smartAccount => bool) public override isInitialized;\\n    mapping(address owner => mapping(bytes32 orderHash => bool)) public cancelled;\\n    mapping(bytes32 orderHash => mapping(uint256 round => bool)) public roundFilled;\\n\\n    event OrderFilled(address indexed smartAccount, address indexed caller, bytes32 orderHash);\\n    event FeeConfigUpdated(uint256 feeBps, address collector);\\n\\n    error InvalidSignature();\\n    error OrderCancelled();\\n    error OrderAlreadyFilled();\\n    error TooEarlyToFill();\\n    error IncentiveTransferFailed();\\n    error WrongExecutor();\\n    error FeeBpsTooHigh();\\n    error FeeCollectorIsNull();\\n    error InvalidArrays();\\n    error ReturnConditionFailed(uint256 actual, Operator operator, uint256 expected);\\n    error DeadlineHasAlreadyPassed(uint256 deadline);\\n\\n    constructor(address owner_) Ownable(owner_) {}\\n\\n    /*//////////////////////////////////////////////////////////////////////////\\n                                     CONFIG\\n    //////////////////////////////////////////////////////////////////////////*/\\n\\n    /// @inheritdoc IModule\\n    function onInstall(bytes calldata /*data_*/) external payable virtual override {\\n        if (isInitialized[msg.sender]) revert AlreadyInitialized(msg.sender);\\n        isInitialized[msg.sender] = true;\\n    }\\n\\n    /// @inheritdoc IModule\\n    function onUninstall(bytes calldata /*data_*/) external payable virtual override {\\n        if (!isInitialized[msg.sender]) revert NotInitialized(msg.sender);\\n        delete isInitialized[msg.sender];\\n    }\\n\\n    /*//////////////////////////////////////////////////////////////////////////\\n                                     MODULE LOGIC\\n    //////////////////////////////////////////////////////////////////////////*/\\n\\n    /// @notice Cancel an order\\n    /// This function must be called from the order's smart account (a.k.a. owner) itself.\\n    /// @param orderHash_ the order's hash\\n    function cancel(bytes32 orderHash_) external {\\n        cancelled[msg.sender][orderHash_] = true;\\n    }\\n\\n    /// @notice Get order's hash\\n    /// @param order_ The order struct\\n    /// @return The order's hash\\n    function getOrderHash(Order memory order_) public view returns (bytes32) {\\n        bytes32 _orderHash = keccak256(\\n            abi.encode(\\n                order_.smartAccount,\\n                order_.executor,\\n                order_.validFrom,\\n                order_.validTo,\\n                order_.incentive.token,\\n                order_.incentive.amount,\\n                order_.additionalData,\\n                order_.beforeFill,\\n                order_.afterFill,\\n                order_.nonce\\n            )\\n        );\\n        return keccak256(abi.encode(_orderHash, block.chainid));\\n    }\\n\\n    /// @notice Fill an order\\n    /// @param order_ The order struct (with signature)\\n    /// @param callbackData_ The data to be passed to callback (may be optional depending on the order type)\\n    function fill(Order memory order_, bytes memory callbackData_) external {\\n        _validateAdditionalData(order_.additionalData);\\n\\n        bytes32 _hash = getOrderHash(order_).toEthSignedMessageHash();\\n\\n        if (!isInitialized[order_.smartAccount]) revert NotInitialized(order_.smartAccount);\\n        if (order_.executor != address(this)) revert WrongExecutor();\\n        if (order_.validFrom > block.timestamp) revert TooEarlyToFill();\\n        uint256 _deadline = order_.recurringSchedule.rounds > 1\\n            ? order_.validFrom + (order_.recurringSchedule.rounds * order_.recurringSchedule.roundInterval)\\n            : order_.validTo;\\n        if (block.timestamp > _deadline) revert DeadlineHasAlreadyPassed(_deadline);\\n\\n        // Since we're using the `ECDSAValidator`, a message signed by the wallet's owner is valid\\n        if (IERC1271(order_.smartAccount).isValidSignature(_hash, order_.signature) != ERC1271_MAGICVALUE)\\n            revert InvalidSignature();\\n        if (cancelled[order_.smartAccount][_hash]) revert OrderCancelled();\\n\\n        if (_wasFilled(order_, _hash)) revert OrderAlreadyFilled();\\n\\n        _setAsFilled(order_, _hash);\\n        _executeHooks(order_.smartAccount, order_.beforeFill.executions, order_.beforeFill.conditions);\\n        _fill(order_, callbackData_);\\n        _executeHooks(order_.smartAccount, order_.afterFill.executions, order_.afterFill.conditions);\\n        _transferIncentive(order_);\\n\\n        emit OrderFilled(order_.smartAccount, msg.sender, _hash);\\n    }\\n\\n    /// @dev Calculate order's round based on the current time\\n    function _getRound(Order memory order_) private view returns (uint256 _round) {\\n        if (\\n            order_.recurringSchedule.rounds == 0 ||\\n            order_.recurringSchedule.roundInterval == 0 ||\\n            block.timestamp < order_.validFrom\\n        ) return 0;\\n        _round = (block.timestamp - order_.validFrom) / order_.recurringSchedule.roundInterval;\\n    }\\n\\n    /// @notice Check if an order was filled\\n    /// @param order_ The order struct\\n    /// @return `true` if the order was filled already\\n    function wasFilled(Order memory order_) external view returns (bool) {\\n        return _wasFilled(order_, getOrderHash(order_).toEthSignedMessageHash());\\n    }\\n\\n    function _executeHooks(\\n        address smartAccount_,\\n        Execution[] memory executions_,\\n        ReturnCondition[] memory conditions_\\n    ) internal {\\n        if (executions_.length != 0) {\\n            bytes[] memory _returnData = IERC7579Account(smartAccount_).executeFromExecutor(\\n                ExecLib.encodeSimpleBatch(),\\n                ExecLib.encodeBatch(executions_)\\n            );\\n\\n            uint256 _len = conditions_.length;\\n\\n            for (uint256 i; i < _len; ++i) {\\n                bytes memory _return = _returnData[i];\\n\\n                if (_return.length == 0) continue; // call without return value\\n\\n                uint256 _actual = abi.decode(_return, (uint256));\\n                Operator _op = conditions_[i].operator;\\n                uint256 _expected = conditions_[i].expected;\\n\\n                // if `none`, accepts any return data as valid\\n                if (_op == Operator.NONE) continue;\\n                else if (_op == Operator.EQ && _actual != _expected)\\n                    revert ReturnConditionFailed(_actual, _op, _expected);\\n                else if (_op == Operator.NE && _actual == _expected)\\n                    revert ReturnConditionFailed(_actual, _op, _expected);\\n                else if (_op == Operator.GT && _actual <= _expected)\\n                    revert ReturnConditionFailed(_actual, _op, _expected);\\n                else if (_op == Operator.LT && _actual >= _expected)\\n                    revert ReturnConditionFailed(_actual, _op, _expected);\\n                else if (_op == Operator.GE && _actual < _expected)\\n                    revert ReturnConditionFailed(_actual, _op, _expected);\\n                else if (_op == Operator.LE && _actual > _expected)\\n                    revert ReturnConditionFailed(_actual, _op, _expected);\\n            }\\n        }\\n    }\\n\\n    /// @dev Executors filling logic\\n    /// Note: Any fee must be charged here\\n    function _fill(Order memory order_, bytes memory callbackData_) internal virtual;\\n\\n    /// @dev Transfer incentive to the caller (if any)\\n    function _transferIncentive(Order memory order_) private {\\n        Incentive memory _i = order_.incentive;\\n\\n        if (address(_i.token) == address(0) || _i.amount == 0) {\\n            return;\\n        }\\n\\n        _transferFromSmartAccount(order_.smartAccount, _i.token, msg.sender, _i.amount);\\n    }\\n\\n    /// @notice Validate `AdditionalData`\\n    function _validateAdditionalData(bytes memory additionalData_) internal view virtual {}\\n\\n    /// @dev Set an order as filled\\n    /// Note: Each executor may have their own logic\\n    function _setAsFilled(Order memory order_, bytes32 orderHash_) internal virtual {\\n        roundFilled[orderHash_][_getRound(order_)] = true;\\n    }\\n\\n    /// @dev Check if an order was filled\\n    /// Note: Each executor may have their own logic\\n    function _wasFilled(Order memory order_, bytes32 orderHash_) internal view virtual returns (bool) {\\n        return roundFilled[orderHash_][_getRound(order_)];\\n    }\\n\\n    /// @dev Execute an ERC20 transfer call\\n    function _transferFromSmartAccount(address smartAccount_, IERC20 token_, address to_, uint256 amount_) internal {\\n        bytes memory _executionCalldata = (NATIVE_TOKEN == address(token_))\\n            ? ExecLib.encodeSingle(to_, amount_, bytes(\\\"\\\"))\\n            : ExecLib.encodeSingle(address(token_), 0, abi.encodeWithSelector(IERC20.transfer.selector, to_, amount_));\\n\\n        bytes memory _returnData = IERC7579Account(smartAccount_).executeFromExecutor(\\n            ExecLib.encodeSimpleSingle(),\\n            _executionCalldata\\n        )[0];\\n\\n        // Note: Same check as `SafeERC20` lib\\n        if (_returnData.length != 0 && !abi.decode(_returnData, (bool))) {\\n            revert IncentiveTransferFailed();\\n        }\\n    }\\n\\n    /// @dev Collect fee\\n    function _collectFee(address from_, IERC20 token_, uint256 grossAmount_) internal returns (uint256 feeAmount_) {\\n        FeeConfig memory _fee = fee;\\n        if (_fee.feeBps > 0) {\\n            feeAmount_ = (grossAmount_ * _fee.feeBps) / MAX_BPS;\\n            if (feeAmount_ > 0) {\\n                _transferFromSmartAccount(from_, token_, _fee.collector, feeAmount_);\\n            }\\n        }\\n    }\\n\\n    /// @notice Update protocol fee\\n    function updateFee(FeeConfig calldata fee_) external onlyOwner {\\n        if (fee_.collector == address(0)) revert FeeCollectorIsNull();\\n        if (fee_.feeBps > MAX_FEE_BPS) revert FeeBpsTooHigh();\\n\\n        fee = fee_;\\n\\n        emit FeeConfigUpdated(fee_.feeBps, fee_.collector);\\n    }\\n\\n    function _balance(IERC20 token, address account_) internal view returns (uint256) {\\n        return (address(token) == NATIVE_TOKEN) ? account_.balance : token.balanceOf(account_);\\n    }\\n\\n    /*//////////////////////////////////////////////////////////////////////////\\n                                     METADATA\\n    //////////////////////////////////////////////////////////////////////////*/\\n\\n    /// @inheritdoc IModule\\n    function isModuleType(uint256 typeID) external pure override returns (bool) {\\n        return typeID == MODULE_TYPE_EXECUTOR;\\n    }\\n}\\n\",\"keccak256\":\"0x9643375f8c0c54416d26b5a3c4aa7f740dae7282ad59c2271c629e47fd3bd921\",\"license\":\"MIT\"},\"src/advanced-transactions/CallOrderExecutor.sol\":{\"content\":\"// SPDX-License-Identifier: MIT\\npragma solidity 0.8.30;\\n\\nimport {IERC7579Account} from \\\"kernel/interfaces/IERC7579Account.sol\\\";\\nimport {ExecLib} from \\\"kernel/utils/ExecLib.sol\\\";\\nimport {Execution} from \\\"kernel/types/Structs.sol\\\";\\nimport {AdvancedTransactionExecutor} from \\\"./AdvancedTransactionExecutor.sol\\\";\\n\\ncontract CallOrderExecutor is AdvancedTransactionExecutor {\\n    struct AdditionalData {\\n        // The array of ERC-7579 execution/call objects\\n        Execution[] executions;\\n    }\\n\\n    event CallOrderFilled();\\n\\n    constructor(address owner_) AdvancedTransactionExecutor(owner_) {}\\n\\n    /*//////////////////////////////////////////////////////////////////////////\\n                                     MODULE LOGIC\\n    //////////////////////////////////////////////////////////////////////////*/\\n\\n    /// @inheritdoc AdvancedTransactionExecutor\\n    function _validateAdditionalData(bytes memory additionalData_) internal pure override {\\n        AdditionalData memory _data = abi.decode(additionalData_, (AdditionalData));\\n\\n        if (_data.executions.length == 0) revert InvalidArrays();\\n    }\\n\\n    /// @inheritdoc AdvancedTransactionExecutor\\n    function _fill(Order memory order_, bytes memory /*callbackData_*/) internal override {\\n        AdditionalData memory _data = abi.decode(order_.additionalData, (AdditionalData));\\n\\n        // Note: It'll revert if any execution fails\\n        IERC7579Account(order_.smartAccount).executeFromExecutor(\\n            ExecLib.encodeSimpleBatch(),\\n            ExecLib.encodeBatch(_data.executions)\\n        );\\n\\n        emit CallOrderFilled();\\n    }\\n\\n    /*//////////////////////////////////////////////////////////////////////////\\n                                     METADATA\\n    //////////////////////////////////////////////////////////////////////////*/\\n\\n    /// @notice The name of the module\\n    function name() external pure returns (string memory) {\\n        return \\\"CallOrderExecutor\\\";\\n    }\\n\\n    /// @notice The version of the module\\n    function version() external pure returns (string memory) {\\n        return \\\"0.0.1\\\";\\n    }\\n}\\n\",\"keccak256\":\"0x20f9b01f8b778da5f91fd87d3037ecbb278caffdb2f3cd6870edee25747db46f\",\"license\":\"MIT\"}},\"version\":1}",
+  "bytecode": "0x608060405234801561001057600080fd5b506040516120b73803806120b783398101604081905261002f916100c0565b80806001600160a01b03811661005f57604051631e4fbdf760e01b81526000600482015260240160405180910390fd5b61006881610070565b5050506100f0565b600080546001600160a01b038381166001600160a01b0319831681178455604051919092169283917f8be0079c531659141344cd1fd0a4f28419497f9722a3daafe3b4186f6b6457e09190a35050565b6000602082840312156100d257600080fd5b81516001600160a01b03811681146100e957600080fd5b9392505050565b611fb8806100ff6000396000f3fe6080604052600436106101095760003560e01c80639c66f94e11610095578063d60b347f11610064578063d60b347f14610337578063ddca3f4314610367578063e3e5ad8d146103b5578063ecd05961146103d5578063f2fde38b146103f657600080fd5b80639c66f94e1461025b578063c4d252f5146102a6578063d387978d146102e7578063d55be8c61461032257600080fd5b806366abb6a3116100dc57806366abb6a3146101d85780636d61fe70146101f8578063715018a61461020b5780638a91b0e3146102205780638da5cb5b1461023357600080fd5b806306fdde031461010e5780631a97c71a1461015a5780633e7f83261461018857806354fd4d50146101aa575b600080fd5b34801561011a57600080fd5b5060408051808201909152601181527021b0b63627b93232b922bc32b1baba37b960791b60208201525b6040516101519190611235565b60405180910390f35b34801561016657600080fd5b5061017a6101753660046117a8565b610416565b604051908152602001610151565b34801561019457600080fd5b506101a86101a33660046117e4565b6104a5565b005b3480156101b657600080fd5b50604080518082019091526005815264302e302e3160d81b6020820152610144565b3480156101e457600080fd5b506101a86101f33660046117ff565b61058e565b6101a8610206366004611866565b6108c8565b34801561021757600080fd5b506101a8610919565b6101a861022e366004611866565b61092d565b34801561023f57600080fd5b506000546040516001600160a01b039091168152602001610151565b34801561026757600080fd5b506102966102763660046118d8565b600460209081526000928352604080842090915290825290205460ff1681565b6040519015158152602001610151565b3480156102b257600080fd5b506101a86102c13660046118fa565b33600090815260036020908152604080832093835292905220805460ff19166001179055565b3480156102f357600080fd5b50610296610302366004611913565b600360209081526000928352604080842090915290825290205460ff1681565b34801561032e57600080fd5b5061017a606481565b34801561034357600080fd5b5061029661035236600461193f565b60026020526000908152604090205460ff1681565b34801561037357600080fd5b506001546103939061ffff8116906201000090046001600160a01b031682565b6040805161ffff90931683526001600160a01b03909116602083015201610151565b3480156103c157600080fd5b506102966103d03660046117a8565b61097a565b3480156103e157600080fd5b506102966103f03660046118fa565b60021490565b34801561040257600080fd5b506101a861041136600461193f565b610997565b6040808201516080830151835160208086015160a087015180519083015161010089015160e08a01516101208b015160608c01519a5160009b8c9b6104679b909a9099909897969594939201611a85565b60408051808303601f190181528282528051602091820120818401524683830152815180840383018152606090930190915281519101209392505050565b6104ad6109d5565b60006104bf604083016020840161193f565b6001600160a01b0316036104e65760405163d7d925af60e01b815260040160405180910390fd5b60646104f56020830183611b36565b61ffff1611156105185760405163663885fb60e01b815260040160405180910390fd5b8060016105258282611b53565b507fe125ae54d7ba2b06e6f44852861516acb2dd2692cf41fb127fa03252f15b334e90506105566020830183611b36565b610566604084016020850161193f565b6040805161ffff90931683526001600160a01b0390911660208301520160405180910390a150565b61059c826101000151610a02565b60006105dd6105aa84610416565b7f19457468657265756d205369676e6564204d6573736167653a0a3332000000006000908152601c91909152603c902090565b6040808501516001600160a01b031660009081526002602052205490915060ff1661063157604080840151905163f91bd6f160e01b81526001600160a01b0390911660048201526024015b60405180910390fd5b60808301516001600160a01b0316301461065e5760405163b566503160e01b815260040160405180910390fd5b42836000015165ffffffffffff16111561068b5760405163dc5529ef60e01b815260040160405180910390fd5b6000600184610140015160000151116106b057836020015165ffffffffffff166106db565b610140840151602081015190516106c79190611bbc565b84516106db919065ffffffffffff16611bd3565b9050804211156107015760405163745d906960e11b815260048101829052602401610628565b60408085015160c08601519151630b135d3f60e11b808252926001600160a01b0390921691631626ba7e9161073a918791600401611be6565b602060405180830381865afa158015610757573d6000803e3d6000fd5b505050506040513d601f19601f8201168201806040525081019061077b9190611bff565b6001600160e01b031916146107a357604051638baa579f60e01b815260040160405180910390fd5b6040808501516001600160a01b03166000908152600360209081528282208583529052205460ff16156107ec576040516001622a81af60e21b0319815260040160405180910390fd5b6107f68483610a42565b156108145760405163ee3b3d4b60e01b815260040160405180910390fd5b61081e8483610a75565b61083d84604001518560e00151600001518660e0015160200151610ab2565b6108478484610dbc565b61086884604001518561012001516000015186610120015160200151610ab2565b61087184610e92565b336001600160a01b031684604001516001600160a01b03167ffd7b3da2f81c0c99f8e2c6f1cb2c252abae6ad2431b3aa9e1bd690e53ba9b837846040516108ba91815260200190565b60405180910390a350505050565b3360009081526002602052604090205460ff16156108fb576040516393360fbf60e01b8152336004820152602401610628565b5050336000908152600260205260409020805460ff19166001179055565b6109216109d5565b61092b6000610ed1565b565b3360009081526002602052604090205460ff1661095f5760405163f91bd6f160e01b8152336004820152602401610628565b5050336000908152600260205260409020805460ff19169055565b60006109918261098c6105aa85610416565b610a42565b92915050565b61099f6109d5565b6001600160a01b0381166109c957604051631e4fbdf760e01b815260006004820152602401610628565b6109d281610ed1565b50565b6000546001600160a01b0316331461092b5760405163118cdaa760e01b8152336004820152602401610628565b600081806020019051810190610a189190611c6e565b805151909150600003610a3e576040516314305bff60e31b815260040160405180910390fd5b5050565b600081815260046020526040812081610a5a85610f21565b815260208101919091526040016000205460ff169392505050565b6000818152600460205260408120600191610a8f85610f21565b81526020810191909152604001600020805460ff19169115159190911790555050565b815115610db7576000836001600160a01b031663d691c964610ad2610f86565b610adb86610f9d565b6040518363ffffffff1660e01b8152600401610af8929190611be6565b6000604051808303816000875af1158015610b17573d6000803e3d6000fd5b505050506040513d6000823e601f3d908101601f19168201604052610b3f9190810190611db1565b825190915060005b81811015610db3576000838281518110610b6357610b63611e66565b602002602001015190508051600003610b7c5750610dab565b600081806020019051810190610b929190611e7c565b90506000868481518110610ba857610ba8611e66565b60200260200101516000015190506000878581518110610bca57610bca611e66565b602002602001015160200151905060006006811115610beb57610beb6119e2565b826006811115610bfd57610bfd6119e2565b03610c0b5750505050610dab565b6001826006811115610c1f57610c1f6119e2565b148015610c2c5750808314155b15610c505782828260405163055ebc1d60e41b815260040161062893929190611e95565b6002826006811115610c6457610c646119e2565b148015610c7057508083145b15610c945782828260405163055ebc1d60e41b815260040161062893929190611e95565b6003826006811115610ca857610ca86119e2565b148015610cb55750808311155b15610cd95782828260405163055ebc1d60e41b815260040161062893929190611e95565b6004826006811115610ced57610ced6119e2565b148015610cfa5750808310155b15610d1e5782828260405163055ebc1d60e41b815260040161062893929190611e95565b6005826006811115610d3257610d326119e2565b148015610d3e57508083105b15610d625782828260405163055ebc1d60e41b815260040161062893929190611e95565b6006826006811115610d7657610d766119e2565b148015610d8257508083115b15610da65782828260405163055ebc1d60e41b815260040161062893929190611e95565b505050505b600101610b47565b5050505b505050565b6000826101000151806020019051810190610dd79190611c6e565b905082604001516001600160a01b031663d691c964610df4610f86565b8351610dff90610f9d565b6040518363ffffffff1660e01b8152600401610e1c929190611be6565b6000604051808303816000875af1158015610e3b573d6000803e3d6000fd5b505050506040513d6000823e601f3d908101601f19168201604052610e639190810190611db1565b506040517fdb27713dd7fe415c7bf68285455eedcb2006136d8c3571489be9d4caf169c19b90600090a1505050565b60a081015180516001600160a01b03161580610eb057506020810151155b15610eb9575050565b610a3e82604001518260000151338460200151610fc6565b600080546001600160a01b038381166001600160a01b0319831681178455604051919092169283917f8be0079c531659141344cd1fd0a4f28419497f9722a3daafe3b4186f6b6457e09190a35050565b610140810151516000901580610f3e575061014082015160200151155b80610f515750815165ffffffffffff1642105b15610f5e57506000919050565b610140820151602001518251610f7c9065ffffffffffff1642611eb7565b6109919190611eca565b6000610f98600160f81b82808061113d565b905090565b606081604051602001610fb09190611eec565b6040516020818303038152906040529050919050565b600073eeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee6001600160a01b0385161461104657604080516001600160a01b038516602482015260448082018590528251808303909101815260649091019091526020810180516001600160e01b031663a9059cbb60e01b1790526110419085906000906111a8565b611060565b6110608383604051806020016040528060008152506111a8565b90506000856001600160a01b031663d691c96461107b6111d7565b846040518363ffffffff1660e01b8152600401611099929190611be6565b6000604051808303816000875af11580156110b8573d6000803e3d6000fd5b505050506040513d6000823e601f3d908101601f191682016040526110e09190810190611db1565b6000815181106110f2576110f2611e66565b60200260200101519050805160001415801561111f57508080602001905181019061111d9190611eff565b155b15610db35760405163f678010160e01b815260040160405180910390fd5b604080516001600160f81b03198087166020830152851660218201526000602282018190526001600160e01b03198516602683015269ffffffffffffffffffff198416602a830152910160405160208183030381529060405261119f90611f21565b95945050505050565b60608383836040516020016111bf93929190611f48565b60405160208183030381529060405290509392505050565b6000610f988180808061113d565b60005b838110156112005781810151838201526020016111e8565b50506000910152565b600081518084526112218160208601602086016111e5565b601f01601f19169290920160200192915050565b6020815260006112486020830184611209565b9392505050565b634e487b7160e01b600052604160045260246000fd5b604080519081016001600160401b03811182821017156112875761128761124f565b60405290565b604051606081016001600160401b03811182821017156112875761128761124f565b60405161016081016001600160401b03811182821017156112875761128761124f565b604051602081016001600160401b03811182821017156112875761128761124f565b604051601f8201601f191681016001600160401b038111828210171561131c5761131c61124f565b604052919050565b803565ffffffffffff8116811461133a57600080fd5b919050565b6001600160a01b03811681146109d257600080fd5b803561133a8161133f565b80356001600160601b038116811461133a57600080fd5b60006040828403121561138857600080fd5b611390611265565b9050813561139d8161133f565b815260209182013591810191909152919050565b60006001600160401b038211156113ca576113ca61124f565b50601f01601f191660200190565b600082601f8301126113e957600080fd5b81356113fc6113f7826113b1565b6112f4565b81815284602083860101111561141157600080fd5b816020850160208301376000918101602001919091529392505050565b60006001600160401b038211156114475761144761124f565b5060051b60200190565b600082601f83011261146257600080fd5b81356114706113f78261142e565b8082825260208201915060208360061b86010192508583111561149257600080fd5b602085015b838110156114e257604081880312156114af57600080fd5b6114b7611265565b8135600781106114c657600080fd5b8152602082810135818301529084529290920191604001611497565b5095945050505050565b6000604082840312156114fe57600080fd5b611506611265565b905081356001600160401b0381111561151e57600080fd5b8201601f8101841361152f57600080fd5b803561153d6113f78261142e565b8082825260208201915060208360051b85010192508683111561155f57600080fd5b602084015b838110156115f75780356001600160401b0381111561158257600080fd5b85016060818a03601f1901121561159857600080fd5b6115a061128d565b60208201356115ae8161133f565b81526040820135602082015260608201356001600160401b038111156115d357600080fd5b6115e28b6020838601016113d8565b60408301525084525060209283019201611564565b50845250505060208201356001600160401b0381111561161657600080fd5b61162284828501611451565b60208301525092915050565b60006040828403121561164057600080fd5b611648611265565b823581526020928301359281019290925250919050565b60006101a0828403121561167257600080fd5b61167a6112af565b905061168582611324565b815261169360208301611324565b60208201526116a460408301611354565b60408201526116b56060830161135f565b60608201526116c660808301611354565b60808201526116d88360a08401611376565b60a082015260e08201356001600160401b038111156116f657600080fd5b611702848285016113d8565b60c0830152506101008201356001600160401b0381111561172257600080fd5b61172e848285016114ec565b60e0830152506101208201356001600160401b0381111561174e57600080fd5b61175a848285016113d8565b610100830152506101408201356001600160401b0381111561177b57600080fd5b611787848285016114ec565b6101208301525061179c83610160840161162e565b61014082015292915050565b6000602082840312156117ba57600080fd5b81356001600160401b038111156117d057600080fd5b6117dc8482850161165f565b949350505050565b600060408284031280156117f757600080fd5b509092915050565b6000806040838503121561181257600080fd5b82356001600160401b0381111561182857600080fd5b6118348582860161165f565b92505060208301356001600160401b0381111561185057600080fd5b61185c858286016113d8565b9150509250929050565b6000806020838503121561187957600080fd5b82356001600160401b0381111561188f57600080fd5b8301601f810185136118a057600080fd5b80356001600160401b038111156118b657600080fd5b8560208284010111156118c857600080fd5b6020919091019590945092505050565b600080604083850312156118eb57600080fd5b50508035926020909101359150565b60006020828403121561190c57600080fd5b5035919050565b6000806040838503121561192657600080fd5b82356119318161133f565b946020939093013593505050565b60006020828403121561195157600080fd5b81356112488161133f565b600082825180855260208501945060208160051b8301016020850160005b838110156119d657848303601f19018852815180516001600160a01b03168452602080820151908501526040908101516060918501829052906119bf90850182611209565b6020998a019990945092909201915060010161197a565b50909695505050505050565b634e487b7160e01b600052602160045260246000fd5b60078110611a1657634e487b7160e01b600052602160045260246000fd5b9052565b6000815160408452611a2f604085018261195c565b6020848101518683038783015280518084529082019350600092909101905b808310156114e2578351611a638382516119f8565b6020810151602084015250604082019150602084019350600183019250611a4e565b6001600160a01b038b811682528a8116602083015265ffffffffffff8a81166040840152891660608301528716608082015260a0810186905261014060c08201819052600090611ad790830187611209565b82810360e0840152611ae98187611a1a565b9050828103610100840152611afe8186611a1a565b915050611b176101208301846001600160601b03169052565b9b9a5050505050505050505050565b61ffff811681146109d257600080fd5b600060208284031215611b4857600080fd5b813561124881611b26565b8135611b5e81611b26565b61ffff8116905081548161ffff1982161783556020840135611b7f8161133f565b6001600160b01b03199190911690911760109190911b62010000600160b01b031617905550565b634e487b7160e01b600052601160045260246000fd5b808202811582820484141761099157610991611ba6565b8082018082111561099157610991611ba6565b8281526040602082015260006117dc6040830184611209565b600060208284031215611c1157600080fd5b81516001600160e01b03198116811461124857600080fd5b600082601f830112611c3a57600080fd5b8151611c486113f7826113b1565b818152846020838601011115611c5d57600080fd5b6117dc8260208301602087016111e5565b600060208284031215611c8057600080fd5b81516001600160401b03811115611c9657600080fd5b820160208185031215611ca857600080fd5b611cb06112d2565b81516001600160401b03811115611cc657600080fd5b80830192505084601f830112611cdb57600080fd5b8151611ce96113f78261142e565b8082825260208201915060208360051b860101925087831115611d0b57600080fd5b602085015b83811015611da35780516001600160401b03811115611d2e57600080fd5b86016060818b03601f19011215611d4457600080fd5b611d4c61128d565b6020820151611d5a8161133f565b81526040820151602082015260608201516001600160401b03811115611d7f57600080fd5b611d8e8c602083860101611c29565b60408301525084525060209283019201611d10565b508352509095945050505050565b600060208284031215611dc357600080fd5b81516001600160401b03811115611dd957600080fd5b8201601f81018413611dea57600080fd5b8051611df86113f78261142e565b8082825260208201915060208360051b850101925086831115611e1a57600080fd5b602084015b83811015611e5b5780516001600160401b03811115611e3d57600080fd5b611e4c89602083890101611c29565b84525060209283019201611e1f565b509695505050505050565b634e487b7160e01b600052603260045260246000fd5b600060208284031215611e8e57600080fd5b5051919050565b83815260608101611ea960208301856119f8565b826040830152949350505050565b8181038181111561099157610991611ba6565b600082611ee757634e487b7160e01b600052601260045260246000fd5b500490565b602081526000611248602083018461195c565b600060208284031215611f1157600080fd5b8151801515811461124857600080fd5b80516020808301519190811015611f42576000198160200360031b1b821691505b50919050565b6001600160601b03198460601b16815282601482015260008251611f738160348501602087016111e5565b9190910160340194935050505056fea26469706673582212206958bb37c656626faef2a4975cebdb7cd8e1504ba31e55234b5f3e2da3faaa9664736f6c634300081e0033",
+  "deployedBytecode": "0x608060405234801561001057600080fd5b506040516120b73803806120b783398101604081905261002f916100c0565b80806001600160a01b03811661005f57604051631e4fbdf760e01b81526000600482015260240160405180910390fd5b61006881610070565b5050506100f0565b600080546001600160a01b038381166001600160a01b0319831681178455604051919092169283917f8be0079c531659141344cd1fd0a4f28419497f9722a3daafe3b4186f6b6457e09190a35050565b6000602082840312156100d257600080fd5b81516001600160a01b03811681146100e957600080fd5b9392505050565b611fb8806100ff6000396000f3fe6080604052600436106101095760003560e01c80639c66f94e11610095578063d60b347f11610064578063d60b347f14610337578063ddca3f4314610367578063e3e5ad8d146103b5578063ecd05961146103d5578063f2fde38b146103f657600080fd5b80639c66f94e1461025b578063c4d252f5146102a6578063d387978d146102e7578063d55be8c61461032257600080fd5b806366abb6a3116100dc57806366abb6a3146101d85780636d61fe70146101f8578063715018a61461020b5780638a91b0e3146102205780638da5cb5b1461023357600080fd5b806306fdde031461010e5780631a97c71a1461015a5780633e7f83261461018857806354fd4d50146101aa575b600080fd5b34801561011a57600080fd5b5060408051808201909152601181527021b0b63627b93232b922bc32b1baba37b960791b60208201525b6040516101519190611235565b60405180910390f35b34801561016657600080fd5b5061017a6101753660046117a8565b610416565b604051908152602001610151565b34801561019457600080fd5b506101a86101a33660046117e4565b6104a5565b005b3480156101b657600080fd5b50604080518082019091526005815264302e302e3160d81b6020820152610144565b3480156101e457600080fd5b506101a86101f33660046117ff565b61058e565b6101a8610206366004611866565b6108c8565b34801561021757600080fd5b506101a8610919565b6101a861022e366004611866565b61092d565b34801561023f57600080fd5b506000546040516001600160a01b039091168152602001610151565b34801561026757600080fd5b506102966102763660046118d8565b600460209081526000928352604080842090915290825290205460ff1681565b6040519015158152602001610151565b3480156102b257600080fd5b506101a86102c13660046118fa565b33600090815260036020908152604080832093835292905220805460ff19166001179055565b3480156102f357600080fd5b50610296610302366004611913565b600360209081526000928352604080842090915290825290205460ff1681565b34801561032e57600080fd5b5061017a606481565b34801561034357600080fd5b5061029661035236600461193f565b60026020526000908152604090205460ff1681565b34801561037357600080fd5b506001546103939061ffff8116906201000090046001600160a01b031682565b6040805161ffff90931683526001600160a01b03909116602083015201610151565b3480156103c157600080fd5b506102966103d03660046117a8565b61097a565b3480156103e157600080fd5b506102966103f03660046118fa565b60021490565b34801561040257600080fd5b506101a861041136600461193f565b610997565b6040808201516080830151835160208086015160a087015180519083015161010089015160e08a01516101208b015160608c01519a5160009b8c9b6104679b909a9099909897969594939201611a85565b60408051808303601f190181528282528051602091820120818401524683830152815180840383018152606090930190915281519101209392505050565b6104ad6109d5565b60006104bf604083016020840161193f565b6001600160a01b0316036104e65760405163d7d925af60e01b815260040160405180910390fd5b60646104f56020830183611b36565b61ffff1611156105185760405163663885fb60e01b815260040160405180910390fd5b8060016105258282611b53565b507fe125ae54d7ba2b06e6f44852861516acb2dd2692cf41fb127fa03252f15b334e90506105566020830183611b36565b610566604084016020850161193f565b6040805161ffff90931683526001600160a01b0390911660208301520160405180910390a150565b61059c826101000151610a02565b60006105dd6105aa84610416565b7f19457468657265756d205369676e6564204d6573736167653a0a3332000000006000908152601c91909152603c902090565b6040808501516001600160a01b031660009081526002602052205490915060ff1661063157604080840151905163f91bd6f160e01b81526001600160a01b0390911660048201526024015b60405180910390fd5b60808301516001600160a01b0316301461065e5760405163b566503160e01b815260040160405180910390fd5b42836000015165ffffffffffff16111561068b5760405163dc5529ef60e01b815260040160405180910390fd5b6000600184610140015160000151116106b057836020015165ffffffffffff166106db565b610140840151602081015190516106c79190611bbc565b84516106db919065ffffffffffff16611bd3565b9050804211156107015760405163745d906960e11b815260048101829052602401610628565b60408085015160c08601519151630b135d3f60e11b808252926001600160a01b0390921691631626ba7e9161073a918791600401611be6565b602060405180830381865afa158015610757573d6000803e3d6000fd5b505050506040513d601f19601f8201168201806040525081019061077b9190611bff565b6001600160e01b031916146107a357604051638baa579f60e01b815260040160405180910390fd5b6040808501516001600160a01b03166000908152600360209081528282208583529052205460ff16156107ec576040516001622a81af60e21b0319815260040160405180910390fd5b6107f68483610a42565b156108145760405163ee3b3d4b60e01b815260040160405180910390fd5b61081e8483610a75565b61083d84604001518560e00151600001518660e0015160200151610ab2565b6108478484610dbc565b61086884604001518561012001516000015186610120015160200151610ab2565b61087184610e92565b336001600160a01b031684604001516001600160a01b03167ffd7b3da2f81c0c99f8e2c6f1cb2c252abae6ad2431b3aa9e1bd690e53ba9b837846040516108ba91815260200190565b60405180910390a350505050565b3360009081526002602052604090205460ff16156108fb576040516393360fbf60e01b8152336004820152602401610628565b5050336000908152600260205260409020805460ff19166001179055565b6109216109d5565b61092b6000610ed1565b565b3360009081526002602052604090205460ff1661095f5760405163f91bd6f160e01b8152336004820152602401610628565b5050336000908152600260205260409020805460ff19169055565b60006109918261098c6105aa85610416565b610a42565b92915050565b61099f6109d5565b6001600160a01b0381166109c957604051631e4fbdf760e01b815260006004820152602401610628565b6109d281610ed1565b50565b6000546001600160a01b0316331461092b5760405163118cdaa760e01b8152336004820152602401610628565b600081806020019051810190610a189190611c6e565b805151909150600003610a3e576040516314305bff60e31b815260040160405180910390fd5b5050565b600081815260046020526040812081610a5a85610f21565b815260208101919091526040016000205460ff169392505050565b6000818152600460205260408120600191610a8f85610f21565b81526020810191909152604001600020805460ff19169115159190911790555050565b815115610db7576000836001600160a01b031663d691c964610ad2610f86565b610adb86610f9d565b6040518363ffffffff1660e01b8152600401610af8929190611be6565b6000604051808303816000875af1158015610b17573d6000803e3d6000fd5b505050506040513d6000823e601f3d908101601f19168201604052610b3f9190810190611db1565b825190915060005b81811015610db3576000838281518110610b6357610b63611e66565b602002602001015190508051600003610b7c5750610dab565b600081806020019051810190610b929190611e7c565b90506000868481518110610ba857610ba8611e66565b60200260200101516000015190506000878581518110610bca57610bca611e66565b602002602001015160200151905060006006811115610beb57610beb6119e2565b826006811115610bfd57610bfd6119e2565b03610c0b5750505050610dab565b6001826006811115610c1f57610c1f6119e2565b148015610c2c5750808314155b15610c505782828260405163055ebc1d60e41b815260040161062893929190611e95565b6002826006811115610c6457610c646119e2565b148015610c7057508083145b15610c945782828260405163055ebc1d60e41b815260040161062893929190611e95565b6003826006811115610ca857610ca86119e2565b148015610cb55750808311155b15610cd95782828260405163055ebc1d60e41b815260040161062893929190611e95565b6004826006811115610ced57610ced6119e2565b148015610cfa5750808310155b15610d1e5782828260405163055ebc1d60e41b815260040161062893929190611e95565b6005826006811115610d3257610d326119e2565b148015610d3e57508083105b15610d625782828260405163055ebc1d60e41b815260040161062893929190611e95565b6006826006811115610d7657610d766119e2565b148015610d8257508083115b15610da65782828260405163055ebc1d60e41b815260040161062893929190611e95565b505050505b600101610b47565b5050505b505050565b6000826101000151806020019051810190610dd79190611c6e565b905082604001516001600160a01b031663d691c964610df4610f86565b8351610dff90610f9d565b6040518363ffffffff1660e01b8152600401610e1c929190611be6565b6000604051808303816000875af1158015610e3b573d6000803e3d6000fd5b505050506040513d6000823e601f3d908101601f19168201604052610e639190810190611db1565b506040517fdb27713dd7fe415c7bf68285455eedcb2006136d8c3571489be9d4caf169c19b90600090a1505050565b60a081015180516001600160a01b03161580610eb057506020810151155b15610eb9575050565b610a3e82604001518260000151338460200151610fc6565b600080546001600160a01b038381166001600160a01b0319831681178455604051919092169283917f8be0079c531659141344cd1fd0a4f28419497f9722a3daafe3b4186f6b6457e09190a35050565b610140810151516000901580610f3e575061014082015160200151155b80610f515750815165ffffffffffff1642105b15610f5e57506000919050565b610140820151602001518251610f7c9065ffffffffffff1642611eb7565b6109919190611eca565b6000610f98600160f81b82808061113d565b905090565b606081604051602001610fb09190611eec565b6040516020818303038152906040529050919050565b600073eeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee6001600160a01b0385161461104657604080516001600160a01b038516602482015260448082018590528251808303909101815260649091019091526020810180516001600160e01b031663a9059cbb60e01b1790526110419085906000906111a8565b611060565b6110608383604051806020016040528060008152506111a8565b90506000856001600160a01b031663d691c96461107b6111d7565b846040518363ffffffff1660e01b8152600401611099929190611be6565b6000604051808303816000875af11580156110b8573d6000803e3d6000fd5b505050506040513d6000823e601f3d908101601f191682016040526110e09190810190611db1565b6000815181106110f2576110f2611e66565b60200260200101519050805160001415801561111f57508080602001905181019061111d9190611eff565b155b15610db35760405163f678010160e01b815260040160405180910390fd5b604080516001600160f81b03198087166020830152851660218201526000602282018190526001600160e01b03198516602683015269ffffffffffffffffffff198416602a830152910160405160208183030381529060405261119f90611f21565b95945050505050565b60608383836040516020016111bf93929190611f48565b60405160208183030381529060405290509392505050565b6000610f988180808061113d565b60005b838110156112005781810151838201526020016111e8565b50506000910152565b600081518084526112218160208601602086016111e5565b601f01601f19169290920160200192915050565b6020815260006112486020830184611209565b9392505050565b634e487b7160e01b600052604160045260246000fd5b604080519081016001600160401b03811182821017156112875761128761124f565b60405290565b604051606081016001600160401b03811182821017156112875761128761124f565b60405161016081016001600160401b03811182821017156112875761128761124f565b604051602081016001600160401b03811182821017156112875761128761124f565b604051601f8201601f191681016001600160401b038111828210171561131c5761131c61124f565b604052919050565b803565ffffffffffff8116811461133a57600080fd5b919050565b6001600160a01b03811681146109d257600080fd5b803561133a8161133f565b80356001600160601b038116811461133a57600080fd5b60006040828403121561138857600080fd5b611390611265565b9050813561139d8161133f565b815260209182013591810191909152919050565b60006001600160401b038211156113ca576113ca61124f565b50601f01601f191660200190565b600082601f8301126113e957600080fd5b81356113fc6113f7826113b1565b6112f4565b81815284602083860101111561141157600080fd5b816020850160208301376000918101602001919091529392505050565b60006001600160401b038211156114475761144761124f565b5060051b60200190565b600082601f83011261146257600080fd5b81356114706113f78261142e565b8082825260208201915060208360061b86010192508583111561149257600080fd5b602085015b838110156114e257604081880312156114af57600080fd5b6114b7611265565b8135600781106114c657600080fd5b8152602082810135818301529084529290920191604001611497565b5095945050505050565b6000604082840312156114fe57600080fd5b611506611265565b905081356001600160401b0381111561151e57600080fd5b8201601f8101841361152f57600080fd5b803561153d6113f78261142e565b8082825260208201915060208360051b85010192508683111561155f57600080fd5b602084015b838110156115f75780356001600160401b0381111561158257600080fd5b85016060818a03601f1901121561159857600080fd5b6115a061128d565b60208201356115ae8161133f565b81526040820135602082015260608201356001600160401b038111156115d357600080fd5b6115e28b6020838601016113d8565b60408301525084525060209283019201611564565b50845250505060208201356001600160401b0381111561161657600080fd5b61162284828501611451565b60208301525092915050565b60006040828403121561164057600080fd5b611648611265565b823581526020928301359281019290925250919050565b60006101a0828403121561167257600080fd5b61167a6112af565b905061168582611324565b815261169360208301611324565b60208201526116a460408301611354565b60408201526116b56060830161135f565b60608201526116c660808301611354565b60808201526116d88360a08401611376565b60a082015260e08201356001600160401b038111156116f657600080fd5b611702848285016113d8565b60c0830152506101008201356001600160401b0381111561172257600080fd5b61172e848285016114ec565b60e0830152506101208201356001600160401b0381111561174e57600080fd5b61175a848285016113d8565b610100830152506101408201356001600160401b0381111561177b57600080fd5b611787848285016114ec565b6101208301525061179c83610160840161162e565b61014082015292915050565b6000602082840312156117ba57600080fd5b81356001600160401b038111156117d057600080fd5b6117dc8482850161165f565b949350505050565b600060408284031280156117f757600080fd5b509092915050565b6000806040838503121561181257600080fd5b82356001600160401b0381111561182857600080fd5b6118348582860161165f565b92505060208301356001600160401b0381111561185057600080fd5b61185c858286016113d8565b9150509250929050565b6000806020838503121561187957600080fd5b82356001600160401b0381111561188f57600080fd5b8301601f810185136118a057600080fd5b80356001600160401b038111156118b657600080fd5b8560208284010111156118c857600080fd5b6020919091019590945092505050565b600080604083850312156118eb57600080fd5b50508035926020909101359150565b60006020828403121561190c57600080fd5b5035919050565b6000806040838503121561192657600080fd5b82356119318161133f565b946020939093013593505050565b60006020828403121561195157600080fd5b81356112488161133f565b600082825180855260208501945060208160051b8301016020850160005b838110156119d657848303601f19018852815180516001600160a01b03168452602080820151908501526040908101516060918501829052906119bf90850182611209565b6020998a019990945092909201915060010161197a565b50909695505050505050565b634e487b7160e01b600052602160045260246000fd5b60078110611a1657634e487b7160e01b600052602160045260246000fd5b9052565b6000815160408452611a2f604085018261195c565b6020848101518683038783015280518084529082019350600092909101905b808310156114e2578351611a638382516119f8565b6020810151602084015250604082019150602084019350600183019250611a4e565b6001600160a01b038b811682528a8116602083015265ffffffffffff8a81166040840152891660608301528716608082015260a0810186905261014060c08201819052600090611ad790830187611209565b82810360e0840152611ae98187611a1a565b9050828103610100840152611afe8186611a1a565b915050611b176101208301846001600160601b03169052565b9b9a5050505050505050505050565b61ffff811681146109d257600080fd5b600060208284031215611b4857600080fd5b813561124881611b26565b8135611b5e81611b26565b61ffff8116905081548161ffff1982161783556020840135611b7f8161133f565b6001600160b01b03199190911690911760109190911b62010000600160b01b031617905550565b634e487b7160e01b600052601160045260246000fd5b808202811582820484141761099157610991611ba6565b8082018082111561099157610991611ba6565b8281526040602082015260006117dc6040830184611209565b600060208284031215611c1157600080fd5b81516001600160e01b03198116811461124857600080fd5b600082601f830112611c3a57600080fd5b8151611c486113f7826113b1565b818152846020838601011115611c5d57600080fd5b6117dc8260208301602087016111e5565b600060208284031215611c8057600080fd5b81516001600160401b03811115611c9657600080fd5b820160208185031215611ca857600080fd5b611cb06112d2565b81516001600160401b03811115611cc657600080fd5b80830192505084601f830112611cdb57600080fd5b8151611ce96113f78261142e565b8082825260208201915060208360051b860101925087831115611d0b57600080fd5b602085015b83811015611da35780516001600160401b03811115611d2e57600080fd5b86016060818b03601f19011215611d4457600080fd5b611d4c61128d565b6020820151611d5a8161133f565b81526040820151602082015260608201516001600160401b03811115611d7f57600080fd5b611d8e8c602083860101611c29565b60408301525084525060209283019201611d10565b508352509095945050505050565b600060208284031215611dc357600080fd5b81516001600160401b03811115611dd957600080fd5b8201601f81018413611dea57600080fd5b8051611df86113f78261142e565b8082825260208201915060208360051b850101925086831115611e1a57600080fd5b602084015b83811015611e5b5780516001600160401b03811115611e3d57600080fd5b611e4c89602083890101611c29565b84525060209283019201611e1f565b509695505050505050565b634e487b7160e01b600052603260045260246000fd5b600060208284031215611e8e57600080fd5b5051919050565b83815260608101611ea960208301856119f8565b826040830152949350505050565b8181038181111561099157610991611ba6565b600082611ee757634e487b7160e01b600052601260045260246000fd5b500490565b602081526000611248602083018461195c565b600060208284031215611f1157600080fd5b8151801515811461124857600080fd5b80516020808301519190811015611f42576000198160200360031b1b821691505b50919050565b6001600160601b03198460601b16815282601482015260008251611f738160348501602087016111e5565b9190910160340194935050505056fea26469706673582212206958bb37c656626faef2a4975cebdb7cd8e1504ba31e55234b5f3e2da3faaa9664736f6c634300081e0033000000000000000000000000d44a3e93a256c445f17a12f35a0ffef975ec6817",
+  "devdoc": {
+    "errors": {
+      "OwnableInvalidOwner(address)": [
+        {
+          "details": "The owner is not a valid owner account. (eg. `address(0)`)"
+        }
+      ],
+      "OwnableUnauthorizedAccount(address)": [
+        {
+          "details": "The caller account is not authorized to perform an operation."
+        }
+      ]
+    },
+    "kind": "dev",
+    "methods": {
+      "cancel(bytes32)": {
+        "params": {
+          "orderHash_": "the order's hash"
+        }
+      },
+      "fill((uint48,uint48,address,uint96,address,(address,uint256),bytes,((address,uint256,bytes)[],(uint8,uint256)[]),bytes,((address,uint256,bytes)[],(uint8,uint256)[]),(uint256,uint256)),bytes)": {
+        "params": {
+          "callbackData_": "The data to be passed to callback (may be optional depending on the order type)",
+          "order_": "The order struct (with signature)"
+        }
+      },
+      "getOrderHash((uint48,uint48,address,uint96,address,(address,uint256),bytes,((address,uint256,bytes)[],(uint8,uint256)[]),bytes,((address,uint256,bytes)[],(uint8,uint256)[]),(uint256,uint256)))": {
+        "params": {
+          "order_": "The order struct"
+        },
+        "returns": {
+          "_0": "The order's hash"
+        }
+      },
+      "isModuleType(uint256)": {
+        "details": "Returns boolean value if module is a certain type",
+        "params": {
+          "moduleTypeId": "the module type ID according the ERC-7579 spec MUST return true if the module is of the given type and false otherwise"
+        }
+      },
+      "onInstall(bytes)": {
+        "details": "This function is called by the smart account during installation of the module",
+        "params": {
+          "data": "arbitrary data that may be required on the module during `onInstall` initialization MUST revert on error (i.e. if module is already enabled)"
+        }
+      },
+      "onUninstall(bytes)": {
+        "details": "This function is called by the smart account during uninstallation of the module",
+        "params": {
+          "data": "arbitrary data that may be required on the module during `onUninstall` de-initialization MUST revert on error"
+        }
+      },
+      "owner()": {
+        "details": "Returns the address of the current owner."
+      },
+      "renounceOwnership()": {
+        "details": "Leaves the contract without owner. It will not be possible to call `onlyOwner` functions. Can only be called by the current owner. NOTE: Renouncing ownership will leave the contract without an owner, thereby disabling any functionality that is only available to the owner."
+      },
+      "transferOwnership(address)": {
+        "details": "Transfers ownership of the contract to a new account (`newOwner`). Can only be called by the current owner."
+      },
+      "wasFilled((uint48,uint48,address,uint96,address,(address,uint256),bytes,((address,uint256,bytes)[],(uint8,uint256)[]),bytes,((address,uint256,bytes)[],(uint8,uint256)[]),(uint256,uint256)))": {
+        "params": {
+          "order_": "The order struct"
+        },
+        "returns": {
+          "_0": "`true` if the order was filled already"
+        }
+      }
+    },
+    "version": 1
+  },
+  "userdoc": {
+    "kind": "user",
+    "methods": {
+      "cancel(bytes32)": {
+        "notice": "Cancel an order This function must be called from the order's smart account (a.k.a. owner) itself."
+      },
+      "fill((uint48,uint48,address,uint96,address,(address,uint256),bytes,((address,uint256,bytes)[],(uint8,uint256)[]),bytes,((address,uint256,bytes)[],(uint8,uint256)[]),(uint256,uint256)),bytes)": {
+        "notice": "Fill an order"
+      },
+      "getOrderHash((uint48,uint48,address,uint96,address,(address,uint256),bytes,((address,uint256,bytes)[],(uint8,uint256)[]),bytes,((address,uint256,bytes)[],(uint8,uint256)[]),(uint256,uint256)))": {
+        "notice": "Get order's hash"
+      },
+      "name()": {
+        "notice": "The name of the module"
+      },
+      "updateFee((uint16,address))": {
+        "notice": "Update protocol fee"
+      },
+      "version()": {
+        "notice": "The version of the module"
+      },
+      "wasFilled((uint48,uint48,address,uint96,address,(address,uint256),bytes,((address,uint256,bytes)[],(uint8,uint256)[]),bytes,((address,uint256,bytes)[],(uint8,uint256)[]),(uint256,uint256)))": {
+        "notice": "Check if an order was filled"
+      }
+    },
+    "version": 1
+  },
+  "storageLayout": {
+    "storage": [
+      {
+        "astId": 8,
+        "contract": "src/advanced-transactions/CallOrderExecutor.sol:CallOrderExecutor",
+        "label": "_owner",
+        "offset": 0,
+        "slot": "0",
+        "type": "t_address"
+      },
+      {
+        "astId": 3858,
+        "contract": "src/advanced-transactions/CallOrderExecutor.sol:CallOrderExecutor",
+        "label": "fee",
+        "offset": 0,
+        "slot": "1",
+        "type": "t_struct(FeeConfig)3799_storage"
+      },
+      {
+        "astId": 3864,
+        "contract": "src/advanced-transactions/CallOrderExecutor.sol:CallOrderExecutor",
+        "label": "isInitialized",
+        "offset": 0,
+        "slot": "2",
+        "type": "t_mapping(t_address,t_bool)"
+      },
+      {
+        "astId": 3870,
+        "contract": "src/advanced-transactions/CallOrderExecutor.sol:CallOrderExecutor",
+        "label": "cancelled",
+        "offset": 0,
+        "slot": "3",
+        "type": "t_mapping(t_address,t_mapping(t_bytes32,t_bool))"
+      },
+      {
+        "astId": 3876,
+        "contract": "src/advanced-transactions/CallOrderExecutor.sol:CallOrderExecutor",
+        "label": "roundFilled",
+        "offset": 0,
+        "slot": "4",
+        "type": "t_mapping(t_bytes32,t_mapping(t_uint256,t_bool))"
+      }
+    ],
+    "types": {
+      "t_address": {
+        "encoding": "inplace",
+        "label": "address",
+        "numberOfBytes": "20"
+      },
+      "t_bool": {
+        "encoding": "inplace",
+        "label": "bool",
+        "numberOfBytes": "1"
+      },
+      "t_bytes32": {
+        "encoding": "inplace",
+        "label": "bytes32",
+        "numberOfBytes": "32"
+      },
+      "t_mapping(t_address,t_bool)": {
+        "encoding": "mapping",
+        "key": "t_address",
+        "label": "mapping(address => bool)",
+        "numberOfBytes": "32",
+        "value": "t_bool"
+      },
+      "t_mapping(t_address,t_mapping(t_bytes32,t_bool))": {
+        "encoding": "mapping",
+        "key": "t_address",
+        "label": "mapping(address => mapping(bytes32 => bool))",
+        "numberOfBytes": "32",
+        "value": "t_mapping(t_bytes32,t_bool)"
+      },
+      "t_mapping(t_bytes32,t_bool)": {
+        "encoding": "mapping",
+        "key": "t_bytes32",
+        "label": "mapping(bytes32 => bool)",
+        "numberOfBytes": "32",
+        "value": "t_bool"
+      },
+      "t_mapping(t_bytes32,t_mapping(t_uint256,t_bool))": {
+        "encoding": "mapping",
+        "key": "t_bytes32",
+        "label": "mapping(bytes32 => mapping(uint256 => bool))",
+        "numberOfBytes": "32",
+        "value": "t_mapping(t_uint256,t_bool)"
+      },
+      "t_mapping(t_uint256,t_bool)": {
+        "encoding": "mapping",
+        "key": "t_uint256",
+        "label": "mapping(uint256 => bool)",
+        "numberOfBytes": "32",
+        "value": "t_bool"
+      },
+      "t_struct(FeeConfig)3799_storage": {
+        "encoding": "inplace",
+        "label": "struct AdvancedTransactionExecutor.FeeConfig",
+        "members": [
+          {
+            "astId": 3796,
+            "contract": "src/advanced-transactions/CallOrderExecutor.sol:CallOrderExecutor",
+            "label": "feeBps",
+            "offset": 0,
+            "slot": "0",
+            "type": "t_uint16"
+          },
+          {
+            "astId": 3798,
+            "contract": "src/advanced-transactions/CallOrderExecutor.sol:CallOrderExecutor",
+            "label": "collector",
+            "offset": 2,
+            "slot": "0",
+            "type": "t_address"
+          }
+        ],
+        "numberOfBytes": "32"
+      },
+      "t_uint16": {
+        "encoding": "inplace",
+        "label": "uint16",
+        "numberOfBytes": "2"
+      },
+      "t_uint256": {
+        "encoding": "inplace",
+        "label": "uint256",
+        "numberOfBytes": "32"
+      }
+    }
+  }
+}

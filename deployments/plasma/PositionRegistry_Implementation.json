@@ -1,0 +1,1290 @@
+{
+  "address": "0xe2aDB496684eb9C43b5025f05b50EE492C77f938",
+  "abi": [
+    {
+      "inputs": [],
+      "stateMutability": "nonpayable",
+      "type": "constructor"
+    },
+    {
+      "inputs": [],
+      "name": "AddressIsNull",
+      "type": "error"
+    },
+    {
+      "inputs": [],
+      "name": "CouldNotAddKeeper",
+      "type": "error"
+    },
+    {
+      "inputs": [],
+      "name": "CouldNotAddNewPosition",
+      "type": "error"
+    },
+    {
+      "inputs": [],
+      "name": "CouldNotRemoveKeeper",
+      "type": "error"
+    },
+    {
+      "inputs": [],
+      "name": "CouldNotSetNewOwner",
+      "type": "error"
+    },
+    {
+      "inputs": [],
+      "name": "CouldNotUnsetCurrentOwner",
+      "type": "error"
+    },
+    {
+      "inputs": [
+        {
+          "internalType": "uint256",
+          "name": "at",
+          "type": "uint256"
+        }
+      ],
+      "name": "ImplementationAlreadyExists",
+      "type": "error"
+    },
+    {
+      "inputs": [],
+      "name": "ImplementationDoesNotExist",
+      "type": "error"
+    },
+    {
+      "inputs": [],
+      "name": "InvalidInitialization",
+      "type": "error"
+    },
+    {
+      "inputs": [],
+      "name": "NotInitializing",
+      "type": "error"
+    },
+    {
+      "inputs": [
+        {
+          "internalType": "address",
+          "name": "owner",
+          "type": "address"
+        }
+      ],
+      "name": "OwnableInvalidOwner",
+      "type": "error"
+    },
+    {
+      "inputs": [
+        {
+          "internalType": "address",
+          "name": "account",
+          "type": "address"
+        }
+      ],
+      "name": "OwnableUnauthorizedAccount",
+      "type": "error"
+    },
+    {
+      "inputs": [
+        {
+          "internalType": "address",
+          "name": "position",
+          "type": "address"
+        }
+      ],
+      "name": "PositionAlreadyCreated",
+      "type": "error"
+    },
+    {
+      "inputs": [],
+      "name": "SenderIsNotAValidPosition",
+      "type": "error"
+    },
+    {
+      "inputs": [],
+      "name": "StrategyAlreadyExists",
+      "type": "error"
+    },
+    {
+      "inputs": [],
+      "name": "StrategyDoesNotExist",
+      "type": "error"
+    },
+    {
+      "inputs": [],
+      "name": "StrategyIsNotActive",
+      "type": "error"
+    },
+    {
+      "anonymous": false,
+      "inputs": [
+        {
+          "indexed": true,
+          "internalType": "address",
+          "name": "target",
+          "type": "address"
+        },
+        {
+          "indexed": false,
+          "internalType": "bytes",
+          "name": "callData",
+          "type": "bytes"
+        }
+      ],
+      "name": "CalldataAddedToWhitelist",
+      "type": "event"
+    },
+    {
+      "anonymous": false,
+      "inputs": [
+        {
+          "indexed": true,
+          "internalType": "address",
+          "name": "target",
+          "type": "address"
+        },
+        {
+          "indexed": false,
+          "internalType": "bytes",
+          "name": "callData",
+          "type": "bytes"
+        }
+      ],
+      "name": "CalldataRemovedFromWhitelist",
+      "type": "event"
+    },
+    {
+      "anonymous": false,
+      "inputs": [
+        {
+          "indexed": true,
+          "internalType": "address",
+          "name": "oldFeeCollector",
+          "type": "address"
+        },
+        {
+          "indexed": true,
+          "internalType": "address",
+          "name": "newFeeCollector",
+          "type": "address"
+        }
+      ],
+      "name": "FeeCollectorUpdated",
+      "type": "event"
+    },
+    {
+      "anonymous": false,
+      "inputs": [
+        {
+          "indexed": true,
+          "internalType": "uint256",
+          "name": "strategyId",
+          "type": "uint256"
+        },
+        {
+          "indexed": false,
+          "internalType": "address",
+          "name": "newFeePolicy",
+          "type": "address"
+        }
+      ],
+      "name": "FeePolicyUpdated",
+      "type": "event"
+    },
+    {
+      "anonymous": false,
+      "inputs": [
+        {
+          "indexed": true,
+          "internalType": "uint256",
+          "name": "strategyId",
+          "type": "uint256"
+        },
+        {
+          "indexed": false,
+          "internalType": "address",
+          "name": "newImplementation",
+          "type": "address"
+        }
+      ],
+      "name": "ImplementationUpdated",
+      "type": "event"
+    },
+    {
+      "anonymous": false,
+      "inputs": [
+        {
+          "indexed": false,
+          "internalType": "uint64",
+          "name": "version",
+          "type": "uint64"
+        }
+      ],
+      "name": "Initialized",
+      "type": "event"
+    },
+    {
+      "anonymous": false,
+      "inputs": [
+        {
+          "indexed": true,
+          "internalType": "uint256",
+          "name": "strategyId",
+          "type": "uint256"
+        },
+        {
+          "indexed": false,
+          "internalType": "bool",
+          "name": "isActive",
+          "type": "bool"
+        }
+      ],
+      "name": "IsActiveUpdated",
+      "type": "event"
+    },
+    {
+      "anonymous": false,
+      "inputs": [
+        {
+          "indexed": true,
+          "internalType": "address",
+          "name": "keeper",
+          "type": "address"
+        }
+      ],
+      "name": "KeeperAdded",
+      "type": "event"
+    },
+    {
+      "anonymous": false,
+      "inputs": [
+        {
+          "indexed": true,
+          "internalType": "address",
+          "name": "keeper",
+          "type": "address"
+        }
+      ],
+      "name": "KeeperRemoved",
+      "type": "event"
+    },
+    {
+      "anonymous": false,
+      "inputs": [
+        {
+          "indexed": true,
+          "internalType": "address",
+          "name": "previousOwner",
+          "type": "address"
+        },
+        {
+          "indexed": true,
+          "internalType": "address",
+          "name": "newOwner",
+          "type": "address"
+        }
+      ],
+      "name": "OwnershipTransferred",
+      "type": "event"
+    },
+    {
+      "anonymous": false,
+      "inputs": [
+        {
+          "indexed": true,
+          "internalType": "address",
+          "name": "owner",
+          "type": "address"
+        },
+        {
+          "indexed": true,
+          "internalType": "uint256",
+          "name": "strategyId",
+          "type": "uint256"
+        },
+        {
+          "indexed": true,
+          "internalType": "address",
+          "name": "position",
+          "type": "address"
+        }
+      ],
+      "name": "PositionDeployed",
+      "type": "event"
+    },
+    {
+      "anonymous": false,
+      "inputs": [
+        {
+          "indexed": true,
+          "internalType": "address",
+          "name": "position",
+          "type": "address"
+        },
+        {
+          "indexed": true,
+          "internalType": "address",
+          "name": "oldOwner",
+          "type": "address"
+        },
+        {
+          "indexed": true,
+          "internalType": "address",
+          "name": "newOwner",
+          "type": "address"
+        }
+      ],
+      "name": "PositionOwnerUpdated",
+      "type": "event"
+    },
+    {
+      "anonymous": false,
+      "inputs": [
+        {
+          "indexed": true,
+          "internalType": "uint256",
+          "name": "strategyId",
+          "type": "uint256"
+        },
+        {
+          "indexed": true,
+          "internalType": "address",
+          "name": "implementation",
+          "type": "address"
+        },
+        {
+          "indexed": true,
+          "internalType": "address",
+          "name": "feePolicy",
+          "type": "address"
+        }
+      ],
+      "name": "StrategyAdded",
+      "type": "event"
+    },
+    {
+      "inputs": [
+        {
+          "internalType": "address",
+          "name": "target_",
+          "type": "address"
+        },
+        {
+          "internalType": "bytes",
+          "name": "calldata_",
+          "type": "bytes"
+        }
+      ],
+      "name": "addCalldataToWhitelist",
+      "outputs": [],
+      "stateMutability": "nonpayable",
+      "type": "function"
+    },
+    {
+      "inputs": [
+        {
+          "internalType": "address",
+          "name": "keeper_",
+          "type": "address"
+        }
+      ],
+      "name": "addKeeper",
+      "outputs": [],
+      "stateMutability": "nonpayable",
+      "type": "function"
+    },
+    {
+      "inputs": [
+        {
+          "internalType": "address",
+          "name": "implementation_",
+          "type": "address"
+        },
+        {
+          "internalType": "address",
+          "name": "feePolicy_",
+          "type": "address"
+        }
+      ],
+      "name": "addStrategy",
+      "outputs": [
+        {
+          "internalType": "uint256",
+          "name": "_strategyId",
+          "type": "uint256"
+        }
+      ],
+      "stateMutability": "nonpayable",
+      "type": "function"
+    },
+    {
+      "inputs": [
+        {
+          "internalType": "address",
+          "name": "owner_",
+          "type": "address"
+        },
+        {
+          "internalType": "uint256",
+          "name": "strategyId_",
+          "type": "uint256"
+        },
+        {
+          "internalType": "uint256",
+          "name": "salt_",
+          "type": "uint256"
+        }
+      ],
+      "name": "deployPosition",
+      "outputs": [
+        {
+          "internalType": "address",
+          "name": "_position",
+          "type": "address"
+        }
+      ],
+      "stateMutability": "nonpayable",
+      "type": "function"
+    },
+    {
+      "inputs": [],
+      "name": "feeCollector",
+      "outputs": [
+        {
+          "internalType": "address",
+          "name": "_feeCollector",
+          "type": "address"
+        }
+      ],
+      "stateMutability": "view",
+      "type": "function"
+    },
+    {
+      "inputs": [
+        {
+          "internalType": "uint256",
+          "name": "strategyId_",
+          "type": "uint256"
+        }
+      ],
+      "name": "feePolicyOf",
+      "outputs": [
+        {
+          "internalType": "address",
+          "name": "",
+          "type": "address"
+        }
+      ],
+      "stateMutability": "view",
+      "type": "function"
+    },
+    {
+      "inputs": [],
+      "name": "getKeepers",
+      "outputs": [
+        {
+          "internalType": "address[]",
+          "name": "",
+          "type": "address[]"
+        }
+      ],
+      "stateMutability": "view",
+      "type": "function"
+    },
+    {
+      "inputs": [
+        {
+          "internalType": "address",
+          "name": "owner_",
+          "type": "address"
+        },
+        {
+          "internalType": "uint256",
+          "name": "strategyId_",
+          "type": "uint256"
+        },
+        {
+          "internalType": "uint256",
+          "name": "salt_",
+          "type": "uint256"
+        }
+      ],
+      "name": "getPositionAddress",
+      "outputs": [
+        {
+          "internalType": "address",
+          "name": "",
+          "type": "address"
+        }
+      ],
+      "stateMutability": "view",
+      "type": "function"
+    },
+    {
+      "inputs": [],
+      "name": "getPositions",
+      "outputs": [
+        {
+          "internalType": "address[]",
+          "name": "",
+          "type": "address[]"
+        }
+      ],
+      "stateMutability": "view",
+      "type": "function"
+    },
+    {
+      "inputs": [
+        {
+          "internalType": "address",
+          "name": "implementation_",
+          "type": "address"
+        },
+        {
+          "internalType": "address",
+          "name": "feePolicy_",
+          "type": "address"
+        }
+      ],
+      "name": "getStrategyId",
+      "outputs": [
+        {
+          "internalType": "uint256",
+          "name": "",
+          "type": "uint256"
+        }
+      ],
+      "stateMutability": "view",
+      "type": "function"
+    },
+    {
+      "inputs": [
+        {
+          "internalType": "uint256",
+          "name": "strategyId_",
+          "type": "uint256"
+        },
+        {
+          "internalType": "address",
+          "name": "implementation_",
+          "type": "address"
+        }
+      ],
+      "name": "implementationIndexOf",
+      "outputs": [
+        {
+          "internalType": "uint256",
+          "name": "_index",
+          "type": "uint256"
+        }
+      ],
+      "stateMutability": "view",
+      "type": "function"
+    },
+    {
+      "inputs": [
+        {
+          "internalType": "uint256",
+          "name": "strategyId_",
+          "type": "uint256"
+        }
+      ],
+      "name": "implementationOf",
+      "outputs": [
+        {
+          "internalType": "address",
+          "name": "",
+          "type": "address"
+        }
+      ],
+      "stateMutability": "view",
+      "type": "function"
+    },
+    {
+      "inputs": [
+        {
+          "internalType": "uint256",
+          "name": "strategyId_",
+          "type": "uint256"
+        }
+      ],
+      "name": "implementationsOf",
+      "outputs": [
+        {
+          "internalType": "address[]",
+          "name": "",
+          "type": "address[]"
+        }
+      ],
+      "stateMutability": "view",
+      "type": "function"
+    },
+    {
+      "inputs": [
+        {
+          "internalType": "address",
+          "name": "owner_",
+          "type": "address"
+        },
+        {
+          "internalType": "address",
+          "name": "feeCollector_",
+          "type": "address"
+        }
+      ],
+      "name": "initialize",
+      "outputs": [],
+      "stateMutability": "nonpayable",
+      "type": "function"
+    },
+    {
+      "inputs": [
+        {
+          "internalType": "address",
+          "name": "target_",
+          "type": "address"
+        },
+        {
+          "internalType": "bytes",
+          "name": "callData_",
+          "type": "bytes"
+        }
+      ],
+      "name": "isCalldataWhitelisted",
+      "outputs": [
+        {
+          "internalType": "bool",
+          "name": "",
+          "type": "bool"
+        }
+      ],
+      "stateMutability": "view",
+      "type": "function"
+    },
+    {
+      "inputs": [
+        {
+          "internalType": "address",
+          "name": "keeper_",
+          "type": "address"
+        }
+      ],
+      "name": "isKeeper",
+      "outputs": [
+        {
+          "internalType": "bool",
+          "name": "",
+          "type": "bool"
+        }
+      ],
+      "stateMutability": "view",
+      "type": "function"
+    },
+    {
+      "inputs": [
+        {
+          "internalType": "uint256",
+          "name": "strategyId_",
+          "type": "uint256"
+        }
+      ],
+      "name": "isStrategyActive",
+      "outputs": [
+        {
+          "internalType": "bool",
+          "name": "",
+          "type": "bool"
+        }
+      ],
+      "stateMutability": "view",
+      "type": "function"
+    },
+    {
+      "inputs": [],
+      "name": "owner",
+      "outputs": [
+        {
+          "internalType": "address",
+          "name": "",
+          "type": "address"
+        }
+      ],
+      "stateMutability": "view",
+      "type": "function"
+    },
+    {
+      "inputs": [
+        {
+          "internalType": "address",
+          "name": "position_",
+          "type": "address"
+        }
+      ],
+      "name": "positionExists",
+      "outputs": [
+        {
+          "internalType": "bool",
+          "name": "",
+          "type": "bool"
+        }
+      ],
+      "stateMutability": "view",
+      "type": "function"
+    },
+    {
+      "inputs": [
+        {
+          "internalType": "address",
+          "name": "account_",
+          "type": "address"
+        }
+      ],
+      "name": "positionsOf",
+      "outputs": [
+        {
+          "internalType": "address[]",
+          "name": "",
+          "type": "address[]"
+        }
+      ],
+      "stateMutability": "view",
+      "type": "function"
+    },
+    {
+      "inputs": [
+        {
+          "internalType": "address",
+          "name": "target_",
+          "type": "address"
+        },
+        {
+          "internalType": "bytes",
+          "name": "calldata_",
+          "type": "bytes"
+        }
+      ],
+      "name": "removeCalldataFromWhitelist",
+      "outputs": [],
+      "stateMutability": "nonpayable",
+      "type": "function"
+    },
+    {
+      "inputs": [
+        {
+          "internalType": "address",
+          "name": "keeper_",
+          "type": "address"
+        }
+      ],
+      "name": "removeKeeper",
+      "outputs": [],
+      "stateMutability": "nonpayable",
+      "type": "function"
+    },
+    {
+      "inputs": [],
+      "name": "renounceOwnership",
+      "outputs": [],
+      "stateMutability": "nonpayable",
+      "type": "function"
+    },
+    {
+      "inputs": [
+        {
+          "internalType": "uint256",
+          "name": "strategyId_",
+          "type": "uint256"
+        }
+      ],
+      "name": "strategyExists",
+      "outputs": [
+        {
+          "internalType": "bool",
+          "name": "",
+          "type": "bool"
+        }
+      ],
+      "stateMutability": "view",
+      "type": "function"
+    },
+    {
+      "inputs": [
+        {
+          "internalType": "address",
+          "name": "implementation_",
+          "type": "address"
+        },
+        {
+          "internalType": "address",
+          "name": "feePolicy_",
+          "type": "address"
+        }
+      ],
+      "name": "strategyExists",
+      "outputs": [
+        {
+          "internalType": "bool",
+          "name": "",
+          "type": "bool"
+        }
+      ],
+      "stateMutability": "view",
+      "type": "function"
+    },
+    {
+      "inputs": [
+        {
+          "internalType": "address",
+          "name": "newOwner",
+          "type": "address"
+        }
+      ],
+      "name": "transferOwnership",
+      "outputs": [],
+      "stateMutability": "nonpayable",
+      "type": "function"
+    },
+    {
+      "inputs": [
+        {
+          "internalType": "address",
+          "name": "newFeeCollector_",
+          "type": "address"
+        }
+      ],
+      "name": "updateFeeCollector",
+      "outputs": [],
+      "stateMutability": "nonpayable",
+      "type": "function"
+    },
+    {
+      "inputs": [
+        {
+          "internalType": "uint256",
+          "name": "strategyId_",
+          "type": "uint256"
+        },
+        {
+          "internalType": "address",
+          "name": "newFeePolicy_",
+          "type": "address"
+        }
+      ],
+      "name": "updateFeePolicy",
+      "outputs": [],
+      "stateMutability": "nonpayable",
+      "type": "function"
+    },
+    {
+      "inputs": [
+        {
+          "internalType": "uint256",
+          "name": "strategyId_",
+          "type": "uint256"
+        },
+        {
+          "internalType": "address",
+          "name": "newImplementation_",
+          "type": "address"
+        }
+      ],
+      "name": "updateImplementation",
+      "outputs": [],
+      "stateMutability": "nonpayable",
+      "type": "function"
+    },
+    {
+      "inputs": [
+        {
+          "internalType": "uint256",
+          "name": "strategyId_",
+          "type": "uint256"
+        },
+        {
+          "internalType": "bool",
+          "name": "isActive_",
+          "type": "bool"
+        }
+      ],
+      "name": "updateIsActive",
+      "outputs": [],
+      "stateMutability": "nonpayable",
+      "type": "function"
+    },
+    {
+      "inputs": [
+        {
+          "internalType": "address",
+          "name": "owner_",
+          "type": "address"
+        },
+        {
+          "internalType": "address",
+          "name": "newOwner_",
+          "type": "address"
+        }
+      ],
+      "name": "updateOwnerOf",
+      "outputs": [],
+      "stateMutability": "nonpayable",
+      "type": "function"
+    }
+  ],
+  "transactionHash": "0xd58f123f54e98b04a3102cabf9b3b80a2c20ac7da6004c74e278b119382f1e44",
+  "receipt": {
+    "to": null,
+    "from": "0xF5F5195cF6998c57C651f9f0bBFA7cFC72a6FaC1",
+    "contractAddress": "0xe2aDB496684eb9C43b5025f05b50EE492C77f938",
+    "transactionIndex": 15,
+    "gasUsed": "2150536",
+    "logsBloom": "0x00000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000008000000000000000000000000000000000000000000000000000000000000000000000100000000000000000000000000000000800000000000000000000000080000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000004000000000000000000000000000000000000000400000000000000000000000000000000000000000000",
+    "blockHash": "0xf5644e7dcc7b8180d3a1c45d0e3ac5b28cd3ffa78ccb82c3b0a15bfcc4336dde",
+    "transactionHash": "0xd58f123f54e98b04a3102cabf9b3b80a2c20ac7da6004c74e278b119382f1e44",
+    "logs": [
+      {
+        "transactionIndex": 15,
+        "blockNumber": 3705742,
+        "transactionHash": "0xd58f123f54e98b04a3102cabf9b3b80a2c20ac7da6004c74e278b119382f1e44",
+        "address": "0xe2aDB496684eb9C43b5025f05b50EE492C77f938",
+        "topics": [
+          "0xc7f505b2f371ae2175ee4913f4499e1f2633a7b5936321eed1cdaeb6115181d2"
+        ],
+        "data": "0x000000000000000000000000000000000000000000000000ffffffffffffffff",
+        "logIndex": 6,
+        "blockHash": "0xf5644e7dcc7b8180d3a1c45d0e3ac5b28cd3ffa78ccb82c3b0a15bfcc4336dde"
+      }
+    ],
+    "blockNumber": 3705742,
+    "cumulativeGasUsed": "11252044",
+    "status": 1,
+    "byzantium": true
+  },
+  "args": [],
+  "numDeployments": 1,
+  "solcInputHash": "972dd0a09829dc76772126c1dffef548",
+  "metadata": "{\"compiler\":{\"version\":\"0.8.29+commit.ab55807c\"},\"language\":\"Solidity\",\"output\":{\"abi\":[{\"inputs\":[],\"stateMutability\":\"nonpayable\",\"type\":\"constructor\"},{\"inputs\":[],\"name\":\"AddressIsNull\",\"type\":\"error\"},{\"inputs\":[],\"name\":\"CouldNotAddKeeper\",\"type\":\"error\"},{\"inputs\":[],\"name\":\"CouldNotAddNewPosition\",\"type\":\"error\"},{\"inputs\":[],\"name\":\"CouldNotRemoveKeeper\",\"type\":\"error\"},{\"inputs\":[],\"name\":\"CouldNotSetNewOwner\",\"type\":\"error\"},{\"inputs\":[],\"name\":\"CouldNotUnsetCurrentOwner\",\"type\":\"error\"},{\"inputs\":[{\"internalType\":\"uint256\",\"name\":\"at\",\"type\":\"uint256\"}],\"name\":\"ImplementationAlreadyExists\",\"type\":\"error\"},{\"inputs\":[],\"name\":\"ImplementationDoesNotExist\",\"type\":\"error\"},{\"inputs\":[],\"name\":\"InvalidInitialization\",\"type\":\"error\"},{\"inputs\":[],\"name\":\"NotInitializing\",\"type\":\"error\"},{\"inputs\":[{\"internalType\":\"address\",\"name\":\"owner\",\"type\":\"address\"}],\"name\":\"OwnableInvalidOwner\",\"type\":\"error\"},{\"inputs\":[{\"internalType\":\"address\",\"name\":\"account\",\"type\":\"address\"}],\"name\":\"OwnableUnauthorizedAccount\",\"type\":\"error\"},{\"inputs\":[{\"internalType\":\"address\",\"name\":\"position\",\"type\":\"address\"}],\"name\":\"PositionAlreadyCreated\",\"type\":\"error\"},{\"inputs\":[],\"name\":\"SenderIsNotAValidPosition\",\"type\":\"error\"},{\"inputs\":[],\"name\":\"StrategyAlreadyExists\",\"type\":\"error\"},{\"inputs\":[],\"name\":\"StrategyDoesNotExist\",\"type\":\"error\"},{\"inputs\":[],\"name\":\"StrategyIsNotActive\",\"type\":\"error\"},{\"anonymous\":false,\"inputs\":[{\"indexed\":true,\"internalType\":\"address\",\"name\":\"target\",\"type\":\"address\"},{\"indexed\":false,\"internalType\":\"bytes\",\"name\":\"callData\",\"type\":\"bytes\"}],\"name\":\"CalldataAddedToWhitelist\",\"type\":\"event\"},{\"anonymous\":false,\"inputs\":[{\"indexed\":true,\"internalType\":\"address\",\"name\":\"target\",\"type\":\"address\"},{\"indexed\":false,\"internalType\":\"bytes\",\"name\":\"callData\",\"type\":\"bytes\"}],\"name\":\"CalldataRemovedFromWhitelist\",\"type\":\"event\"},{\"anonymous\":false,\"inputs\":[{\"indexed\":true,\"internalType\":\"address\",\"name\":\"oldFeeCollector\",\"type\":\"address\"},{\"indexed\":true,\"internalType\":\"address\",\"name\":\"newFeeCollector\",\"type\":\"address\"}],\"name\":\"FeeCollectorUpdated\",\"type\":\"event\"},{\"anonymous\":false,\"inputs\":[{\"indexed\":true,\"internalType\":\"uint256\",\"name\":\"strategyId\",\"type\":\"uint256\"},{\"indexed\":false,\"internalType\":\"address\",\"name\":\"newFeePolicy\",\"type\":\"address\"}],\"name\":\"FeePolicyUpdated\",\"type\":\"event\"},{\"anonymous\":false,\"inputs\":[{\"indexed\":true,\"internalType\":\"uint256\",\"name\":\"strategyId\",\"type\":\"uint256\"},{\"indexed\":false,\"internalType\":\"address\",\"name\":\"newImplementation\",\"type\":\"address\"}],\"name\":\"ImplementationUpdated\",\"type\":\"event\"},{\"anonymous\":false,\"inputs\":[{\"indexed\":false,\"internalType\":\"uint64\",\"name\":\"version\",\"type\":\"uint64\"}],\"name\":\"Initialized\",\"type\":\"event\"},{\"anonymous\":false,\"inputs\":[{\"indexed\":true,\"internalType\":\"uint256\",\"name\":\"strategyId\",\"type\":\"uint256\"},{\"indexed\":false,\"internalType\":\"bool\",\"name\":\"isActive\",\"type\":\"bool\"}],\"name\":\"IsActiveUpdated\",\"type\":\"event\"},{\"anonymous\":false,\"inputs\":[{\"indexed\":true,\"internalType\":\"address\",\"name\":\"keeper\",\"type\":\"address\"}],\"name\":\"KeeperAdded\",\"type\":\"event\"},{\"anonymous\":false,\"inputs\":[{\"indexed\":true,\"internalType\":\"address\",\"name\":\"keeper\",\"type\":\"address\"}],\"name\":\"KeeperRemoved\",\"type\":\"event\"},{\"anonymous\":false,\"inputs\":[{\"indexed\":true,\"internalType\":\"address\",\"name\":\"previousOwner\",\"type\":\"address\"},{\"indexed\":true,\"internalType\":\"address\",\"name\":\"newOwner\",\"type\":\"address\"}],\"name\":\"OwnershipTransferred\",\"type\":\"event\"},{\"anonymous\":false,\"inputs\":[{\"indexed\":true,\"internalType\":\"address\",\"name\":\"owner\",\"type\":\"address\"},{\"indexed\":true,\"internalType\":\"uint256\",\"name\":\"strategyId\",\"type\":\"uint256\"},{\"indexed\":true,\"internalType\":\"address\",\"name\":\"position\",\"type\":\"address\"}],\"name\":\"PositionDeployed\",\"type\":\"event\"},{\"anonymous\":false,\"inputs\":[{\"indexed\":true,\"internalType\":\"address\",\"name\":\"position\",\"type\":\"address\"},{\"indexed\":true,\"internalType\":\"address\",\"name\":\"oldOwner\",\"type\":\"address\"},{\"indexed\":true,\"internalType\":\"address\",\"name\":\"newOwner\",\"type\":\"address\"}],\"name\":\"PositionOwnerUpdated\",\"type\":\"event\"},{\"anonymous\":false,\"inputs\":[{\"indexed\":true,\"internalType\":\"uint256\",\"name\":\"strategyId\",\"type\":\"uint256\"},{\"indexed\":true,\"internalType\":\"address\",\"name\":\"implementation\",\"type\":\"address\"},{\"indexed\":true,\"internalType\":\"address\",\"name\":\"feePolicy\",\"type\":\"address\"}],\"name\":\"StrategyAdded\",\"type\":\"event\"},{\"inputs\":[{\"internalType\":\"address\",\"name\":\"target_\",\"type\":\"address\"},{\"internalType\":\"bytes\",\"name\":\"calldata_\",\"type\":\"bytes\"}],\"name\":\"addCalldataToWhitelist\",\"outputs\":[],\"stateMutability\":\"nonpayable\",\"type\":\"function\"},{\"inputs\":[{\"internalType\":\"address\",\"name\":\"keeper_\",\"type\":\"address\"}],\"name\":\"addKeeper\",\"outputs\":[],\"stateMutability\":\"nonpayable\",\"type\":\"function\"},{\"inputs\":[{\"internalType\":\"address\",\"name\":\"implementation_\",\"type\":\"address\"},{\"internalType\":\"address\",\"name\":\"feePolicy_\",\"type\":\"address\"}],\"name\":\"addStrategy\",\"outputs\":[{\"internalType\":\"uint256\",\"name\":\"_strategyId\",\"type\":\"uint256\"}],\"stateMutability\":\"nonpayable\",\"type\":\"function\"},{\"inputs\":[{\"internalType\":\"address\",\"name\":\"owner_\",\"type\":\"address\"},{\"internalType\":\"uint256\",\"name\":\"strategyId_\",\"type\":\"uint256\"},{\"internalType\":\"uint256\",\"name\":\"salt_\",\"type\":\"uint256\"}],\"name\":\"deployPosition\",\"outputs\":[{\"internalType\":\"address\",\"name\":\"_position\",\"type\":\"address\"}],\"stateMutability\":\"nonpayable\",\"type\":\"function\"},{\"inputs\":[],\"name\":\"feeCollector\",\"outputs\":[{\"internalType\":\"address\",\"name\":\"_feeCollector\",\"type\":\"address\"}],\"stateMutability\":\"view\",\"type\":\"function\"},{\"inputs\":[{\"internalType\":\"uint256\",\"name\":\"strategyId_\",\"type\":\"uint256\"}],\"name\":\"feePolicyOf\",\"outputs\":[{\"internalType\":\"address\",\"name\":\"\",\"type\":\"address\"}],\"stateMutability\":\"view\",\"type\":\"function\"},{\"inputs\":[],\"name\":\"getKeepers\",\"outputs\":[{\"internalType\":\"address[]\",\"name\":\"\",\"type\":\"address[]\"}],\"stateMutability\":\"view\",\"type\":\"function\"},{\"inputs\":[{\"internalType\":\"address\",\"name\":\"owner_\",\"type\":\"address\"},{\"internalType\":\"uint256\",\"name\":\"strategyId_\",\"type\":\"uint256\"},{\"internalType\":\"uint256\",\"name\":\"salt_\",\"type\":\"uint256\"}],\"name\":\"getPositionAddress\",\"outputs\":[{\"internalType\":\"address\",\"name\":\"\",\"type\":\"address\"}],\"stateMutability\":\"view\",\"type\":\"function\"},{\"inputs\":[],\"name\":\"getPositions\",\"outputs\":[{\"internalType\":\"address[]\",\"name\":\"\",\"type\":\"address[]\"}],\"stateMutability\":\"view\",\"type\":\"function\"},{\"inputs\":[{\"internalType\":\"address\",\"name\":\"implementation_\",\"type\":\"address\"},{\"internalType\":\"address\",\"name\":\"feePolicy_\",\"type\":\"address\"}],\"name\":\"getStrategyId\",\"outputs\":[{\"internalType\":\"uint256\",\"name\":\"\",\"type\":\"uint256\"}],\"stateMutability\":\"view\",\"type\":\"function\"},{\"inputs\":[{\"internalType\":\"uint256\",\"name\":\"strategyId_\",\"type\":\"uint256\"},{\"internalType\":\"address\",\"name\":\"implementation_\",\"type\":\"address\"}],\"name\":\"implementationIndexOf\",\"outputs\":[{\"internalType\":\"uint256\",\"name\":\"_index\",\"type\":\"uint256\"}],\"stateMutability\":\"view\",\"type\":\"function\"},{\"inputs\":[{\"internalType\":\"uint256\",\"name\":\"strategyId_\",\"type\":\"uint256\"}],\"name\":\"implementationOf\",\"outputs\":[{\"internalType\":\"address\",\"name\":\"\",\"type\":\"address\"}],\"stateMutability\":\"view\",\"type\":\"function\"},{\"inputs\":[{\"internalType\":\"uint256\",\"name\":\"strategyId_\",\"type\":\"uint256\"}],\"name\":\"implementationsOf\",\"outputs\":[{\"internalType\":\"address[]\",\"name\":\"\",\"type\":\"address[]\"}],\"stateMutability\":\"view\",\"type\":\"function\"},{\"inputs\":[{\"internalType\":\"address\",\"name\":\"owner_\",\"type\":\"address\"},{\"internalType\":\"address\",\"name\":\"feeCollector_\",\"type\":\"address\"}],\"name\":\"initialize\",\"outputs\":[],\"stateMutability\":\"nonpayable\",\"type\":\"function\"},{\"inputs\":[{\"internalType\":\"address\",\"name\":\"target_\",\"type\":\"address\"},{\"internalType\":\"bytes\",\"name\":\"callData_\",\"type\":\"bytes\"}],\"name\":\"isCalldataWhitelisted\",\"outputs\":[{\"internalType\":\"bool\",\"name\":\"\",\"type\":\"bool\"}],\"stateMutability\":\"view\",\"type\":\"function\"},{\"inputs\":[{\"internalType\":\"address\",\"name\":\"keeper_\",\"type\":\"address\"}],\"name\":\"isKeeper\",\"outputs\":[{\"internalType\":\"bool\",\"name\":\"\",\"type\":\"bool\"}],\"stateMutability\":\"view\",\"type\":\"function\"},{\"inputs\":[{\"internalType\":\"uint256\",\"name\":\"strategyId_\",\"type\":\"uint256\"}],\"name\":\"isStrategyActive\",\"outputs\":[{\"internalType\":\"bool\",\"name\":\"\",\"type\":\"bool\"}],\"stateMutability\":\"view\",\"type\":\"function\"},{\"inputs\":[],\"name\":\"owner\",\"outputs\":[{\"internalType\":\"address\",\"name\":\"\",\"type\":\"address\"}],\"stateMutability\":\"view\",\"type\":\"function\"},{\"inputs\":[{\"internalType\":\"address\",\"name\":\"position_\",\"type\":\"address\"}],\"name\":\"positionExists\",\"outputs\":[{\"internalType\":\"bool\",\"name\":\"\",\"type\":\"bool\"}],\"stateMutability\":\"view\",\"type\":\"function\"},{\"inputs\":[{\"internalType\":\"address\",\"name\":\"account_\",\"type\":\"address\"}],\"name\":\"positionsOf\",\"outputs\":[{\"internalType\":\"address[]\",\"name\":\"\",\"type\":\"address[]\"}],\"stateMutability\":\"view\",\"type\":\"function\"},{\"inputs\":[{\"internalType\":\"address\",\"name\":\"target_\",\"type\":\"address\"},{\"internalType\":\"bytes\",\"name\":\"calldata_\",\"type\":\"bytes\"}],\"name\":\"removeCalldataFromWhitelist\",\"outputs\":[],\"stateMutability\":\"nonpayable\",\"type\":\"function\"},{\"inputs\":[{\"internalType\":\"address\",\"name\":\"keeper_\",\"type\":\"address\"}],\"name\":\"removeKeeper\",\"outputs\":[],\"stateMutability\":\"nonpayable\",\"type\":\"function\"},{\"inputs\":[],\"name\":\"renounceOwnership\",\"outputs\":[],\"stateMutability\":\"nonpayable\",\"type\":\"function\"},{\"inputs\":[{\"internalType\":\"uint256\",\"name\":\"strategyId_\",\"type\":\"uint256\"}],\"name\":\"strategyExists\",\"outputs\":[{\"internalType\":\"bool\",\"name\":\"\",\"type\":\"bool\"}],\"stateMutability\":\"view\",\"type\":\"function\"},{\"inputs\":[{\"internalType\":\"address\",\"name\":\"implementation_\",\"type\":\"address\"},{\"internalType\":\"address\",\"name\":\"feePolicy_\",\"type\":\"address\"}],\"name\":\"strategyExists\",\"outputs\":[{\"internalType\":\"bool\",\"name\":\"\",\"type\":\"bool\"}],\"stateMutability\":\"view\",\"type\":\"function\"},{\"inputs\":[{\"internalType\":\"address\",\"name\":\"newOwner\",\"type\":\"address\"}],\"name\":\"transferOwnership\",\"outputs\":[],\"stateMutability\":\"nonpayable\",\"type\":\"function\"},{\"inputs\":[{\"internalType\":\"address\",\"name\":\"newFeeCollector_\",\"type\":\"address\"}],\"name\":\"updateFeeCollector\",\"outputs\":[],\"stateMutability\":\"nonpayable\",\"type\":\"function\"},{\"inputs\":[{\"internalType\":\"uint256\",\"name\":\"strategyId_\",\"type\":\"uint256\"},{\"internalType\":\"address\",\"name\":\"newFeePolicy_\",\"type\":\"address\"}],\"name\":\"updateFeePolicy\",\"outputs\":[],\"stateMutability\":\"nonpayable\",\"type\":\"function\"},{\"inputs\":[{\"internalType\":\"uint256\",\"name\":\"strategyId_\",\"type\":\"uint256\"},{\"internalType\":\"address\",\"name\":\"newImplementation_\",\"type\":\"address\"}],\"name\":\"updateImplementation\",\"outputs\":[],\"stateMutability\":\"nonpayable\",\"type\":\"function\"},{\"inputs\":[{\"internalType\":\"uint256\",\"name\":\"strategyId_\",\"type\":\"uint256\"},{\"internalType\":\"bool\",\"name\":\"isActive_\",\"type\":\"bool\"}],\"name\":\"updateIsActive\",\"outputs\":[],\"stateMutability\":\"nonpayable\",\"type\":\"function\"},{\"inputs\":[{\"internalType\":\"address\",\"name\":\"owner_\",\"type\":\"address\"},{\"internalType\":\"address\",\"name\":\"newOwner_\",\"type\":\"address\"}],\"name\":\"updateOwnerOf\",\"outputs\":[],\"stateMutability\":\"nonpayable\",\"type\":\"function\"}],\"devdoc\":{\"errors\":{\"InvalidInitialization()\":[{\"details\":\"The contract is already initialized.\"}],\"NotInitializing()\":[{\"details\":\"The contract is not initializing.\"}],\"OwnableInvalidOwner(address)\":[{\"details\":\"The owner is not a valid owner account. (eg. `address(0)`)\"}],\"OwnableUnauthorizedAccount(address)\":[{\"details\":\"The caller account is not authorized to perform an operation.\"}]},\"events\":{\"Initialized(uint64)\":{\"details\":\"Triggered when the contract has been initialized or reinitialized.\"}},\"kind\":\"dev\",\"methods\":{\"addCalldataToWhitelist(address,bytes)\":{\"params\":{\"calldata_\":\"The calldata (empty means any calldata)\",\"target_\":\"The target contract address\"}},\"addStrategy(address,address)\":{\"params\":{\"feePolicy_\":\"The fee policy\",\"implementation_\":\"The strategy implementation\"}},\"deployPosition(address,uint256,uint256)\":{\"params\":{\"owner_\":\"The position's owner (i.e. smart account)\",\"salt_\":\"The create2 salt (allows user to have many positions for the same strategy)\",\"strategyId_\":\"The strategy's id\"}},\"feeCollector()\":{\"returns\":{\"_feeCollector\":\"The fee collector\"}},\"feePolicyOf(uint256)\":{\"params\":{\"strategyId_\":\"The strategy's id\"},\"returns\":{\"_0\":\"The fee policy's contract\"}},\"getKeepers()\":{\"returns\":{\"_0\":\"All keepers\"}},\"getPositionAddress(address,uint256,uint256)\":{\"params\":{\"owner_\":\"The position's owner (i.e. smart account)\",\"salt_\":\"The create2 salt (allows user to have many positions for the same strategy)\",\"strategyId_\":\"The strategy's id\"},\"returns\":{\"_0\":\"The deterministic address for the position params\"}},\"getPositions()\":{\"details\":\"This function is gas-intensive and should be used off-chain only\",\"returns\":{\"_0\":\"All the positions\"}},\"getStrategyId(address,address)\":{\"params\":{\"feePolicy_\":\"The fee policy\",\"implementation_\":\"The strategy's implementation contract\"},\"returns\":{\"_0\":\"The strategy's id\"}},\"implementationIndexOf(uint256,address)\":{\"params\":{\"implementation_\":\"A strategy's implementation contract\",\"strategyId_\":\"The strategy's id\"},\"returns\":{\"_index\":\"The implementation's versions array index (where `index == length - 1` is the latest version)\"}},\"implementationOf(uint256)\":{\"params\":{\"strategyId_\":\"The strategy's id\"},\"returns\":{\"_0\":\"The latest strategy's implementation\"}},\"implementationsOf(uint256)\":{\"params\":{\"strategyId_\":\"The strategy's id\"},\"returns\":{\"_0\":\"All the strategy's implementation versions\"}},\"isCalldataWhitelisted(address,bytes)\":{\"params\":{\"callData_\":\"The calldata to execute\",\"target_\":\"The target contract address\"},\"returns\":{\"_0\":\"true if the calldata is whitelisted, false otherwise\"}},\"isKeeper(address)\":{\"params\":{\"keeper_\":\"The keeper address\"},\"returns\":{\"_0\":\"`true` if the address is a keeper\"}},\"isStrategyActive(uint256)\":{\"params\":{\"strategyId_\":\"The strategy's id\"},\"returns\":{\"_0\":\"`true` if the strategy is active\"}},\"owner()\":{\"details\":\"Returns the address of the current owner.\"},\"positionExists(address)\":{\"returns\":{\"_0\":\"`true` if the address is a valid position\"}},\"positionsOf(address)\":{\"details\":\"This function is gas-intensive and should be used off-chain only\",\"params\":{\"account_\":\"The position(s) owner\"},\"returns\":{\"_0\":\"The account's positions\"}},\"removeCalldataFromWhitelist(address,bytes)\":{\"params\":{\"calldata_\":\"The calldata\",\"target_\":\"The target contract address\"}},\"renounceOwnership()\":{\"details\":\"Leaves the contract without owner. It will not be possible to call `onlyOwner` functions. Can only be called by the current owner. NOTE: Renouncing ownership will leave the contract without an owner, thereby disabling any functionality that is only available to the owner.\"},\"strategyExists(address,address)\":{\"params\":{\"feePolicy_\":\"The fee policy contract\",\"implementation_\":\"The strategy's implementation contract\"},\"returns\":{\"_0\":\"`true` if there is a `implementation:feePolicy` strategy pair\"}},\"strategyExists(uint256)\":{\"params\":{\"strategyId_\":\"The strategy's id\"},\"returns\":{\"_0\":\"`true` if the id corresponds to a valid strategy\"}},\"transferOwnership(address)\":{\"details\":\"Transfers ownership of the contract to a new account (`newOwner`). Can only be called by the current owner.\"},\"updateOwnerOf(address,address)\":{\"details\":\"This function is called from the position itself and can be only initiated by the owner\"}},\"title\":\"Odyssey positions' registry\",\"version\":1},\"userdoc\":{\"events\":{\"CalldataAddedToWhitelist(address,bytes)\":{\"notice\":\"Emitted when calldata is added to whitelist\"},\"CalldataRemovedFromWhitelist(address,bytes)\":{\"notice\":\"Emitted when calldata is removed from whitelist\"},\"FeeCollectorUpdated(address,address)\":{\"notice\":\"Emitted when the fee collector is updated\"},\"FeePolicyUpdated(uint256,address)\":{\"notice\":\"Emitted when the strategy's fee policy is updated\"},\"ImplementationUpdated(uint256,address)\":{\"notice\":\"Emitted when the strategy's implementation is updated\"},\"IsActiveUpdated(uint256,bool)\":{\"notice\":\"Emitted when the strategy's active flag is updated\"},\"KeeperAdded(address)\":{\"notice\":\"Emitted when a keeper is added\"},\"KeeperRemoved(address)\":{\"notice\":\"Emitted when a keeper is removed\"},\"PositionDeployed(address,uint256,address)\":{\"notice\":\"Emitted when a position is deployed\"},\"PositionOwnerUpdated(address,address,address)\":{\"notice\":\"Emitted when the position's owner is updated\"},\"StrategyAdded(uint256,address,address)\":{\"notice\":\"Emitted when a strategy is added\"}},\"kind\":\"user\",\"methods\":{\"addCalldataToWhitelist(address,bytes)\":{\"notice\":\"Add calldata to whitelist Allows to call any function of given target contract or allows to call specific target and selector only. For more strict control, add function arguments in whitelist\"},\"addKeeper(address)\":{\"notice\":\"Add a keeper\"},\"addStrategy(address,address)\":{\"notice\":\"Add new strategy to the set\"},\"deployPosition(address,uint256,uint256)\":{\"notice\":\"Deploy new position\"},\"feeCollector()\":{\"notice\":\"Get fee collector\"},\"feePolicyOf(uint256)\":{\"notice\":\"Get the strategy's fee policy\"},\"getKeepers()\":{\"notice\":\"Get all keepers\"},\"getPositionAddress(address,uint256,uint256)\":{\"notice\":\"Get position's deterministic address\"},\"getPositions()\":{\"notice\":\"Get all positions\"},\"getStrategyId(address,address)\":{\"notice\":\"Get strategy's id\"},\"implementationIndexOf(uint256,address)\":{\"notice\":\"Get the implementation's index\"},\"implementationOf(uint256)\":{\"notice\":\"Get the strategy's latest implementation\"},\"implementationsOf(uint256)\":{\"notice\":\"Get the strategy's implementation versions\"},\"isCalldataWhitelisted(address,bytes)\":{\"notice\":\"Check if calldata is whitelisted for execution.\"},\"isKeeper(address)\":{\"notice\":\"Check if an address is a keeper\"},\"isStrategyActive(uint256)\":{\"notice\":\"Check if a strategy is active\"},\"positionExists(address)\":{\"notice\":\"Check if a position exists\"},\"positionsOf(address)\":{\"notice\":\"Get the positions of an account\"},\"removeCalldataFromWhitelist(address,bytes)\":{\"notice\":\"Remove calldata from whitelist\"},\"removeKeeper(address)\":{\"notice\":\"Remove a keeper\"},\"strategyExists(address,address)\":{\"notice\":\"Check if a strategy exists\"},\"strategyExists(uint256)\":{\"notice\":\"Check if a strategy exists\"},\"updateFeeCollector(address)\":{\"notice\":\"Update fee collector\"},\"updateFeePolicy(uint256,address)\":{\"notice\":\"Update a strategy's fee policy\"},\"updateImplementation(uint256,address)\":{\"notice\":\"Update a strategy's implementation\"},\"updateIsActive(uint256,bool)\":{\"notice\":\"Update active flag for a strategy\"},\"updateOwnerOf(address,address)\":{\"notice\":\"Update a position's owner\"}},\"notice\":\"Allow users to deploy new positions from a set of strategies\",\"version\":1}},\"settings\":{\"compilationTarget\":{\"src/PositionRegistry.sol\":\"PositionRegistry\"},\"evmVersion\":\"paris\",\"libraries\":{},\"metadata\":{\"bytecodeHash\":\"ipfs\",\"useLiteralContent\":true},\"optimizer\":{\"enabled\":true,\"runs\":200},\"remappings\":[]},\"sources\":{\"@openzeppelin/contracts-upgradeable/access/OwnableUpgradeable.sol\":{\"content\":\"// SPDX-License-Identifier: MIT\\n// OpenZeppelin Contracts (last updated v5.0.0) (access/Ownable.sol)\\n\\npragma solidity ^0.8.20;\\n\\nimport {ContextUpgradeable} from \\\"../utils/ContextUpgradeable.sol\\\";\\nimport {Initializable} from \\\"../proxy/utils/Initializable.sol\\\";\\n\\n/**\\n * @dev Contract module which provides a basic access control mechanism, where\\n * there is an account (an owner) that can be granted exclusive access to\\n * specific functions.\\n *\\n * The initial owner is set to the address provided by the deployer. This can\\n * later be changed with {transferOwnership}.\\n *\\n * This module is used through inheritance. It will make available the modifier\\n * `onlyOwner`, which can be applied to your functions to restrict their use to\\n * the owner.\\n */\\nabstract contract OwnableUpgradeable is Initializable, ContextUpgradeable {\\n    /// @custom:storage-location erc7201:openzeppelin.storage.Ownable\\n    struct OwnableStorage {\\n        address _owner;\\n    }\\n\\n    // keccak256(abi.encode(uint256(keccak256(\\\"openzeppelin.storage.Ownable\\\")) - 1)) & ~bytes32(uint256(0xff))\\n    bytes32 private constant OwnableStorageLocation = 0x9016d09d72d40fdae2fd8ceac6b6234c7706214fd39c1cd1e609a0528c199300;\\n\\n    function _getOwnableStorage() private pure returns (OwnableStorage storage $) {\\n        assembly {\\n            $.slot := OwnableStorageLocation\\n        }\\n    }\\n\\n    /**\\n     * @dev The caller account is not authorized to perform an operation.\\n     */\\n    error OwnableUnauthorizedAccount(address account);\\n\\n    /**\\n     * @dev The owner is not a valid owner account. (eg. `address(0)`)\\n     */\\n    error OwnableInvalidOwner(address owner);\\n\\n    event OwnershipTransferred(address indexed previousOwner, address indexed newOwner);\\n\\n    /**\\n     * @dev Initializes the contract setting the address provided by the deployer as the initial owner.\\n     */\\n    function __Ownable_init(address initialOwner) internal onlyInitializing {\\n        __Ownable_init_unchained(initialOwner);\\n    }\\n\\n    function __Ownable_init_unchained(address initialOwner) internal onlyInitializing {\\n        if (initialOwner == address(0)) {\\n            revert OwnableInvalidOwner(address(0));\\n        }\\n        _transferOwnership(initialOwner);\\n    }\\n\\n    /**\\n     * @dev Throws if called by any account other than the owner.\\n     */\\n    modifier onlyOwner() {\\n        _checkOwner();\\n        _;\\n    }\\n\\n    /**\\n     * @dev Returns the address of the current owner.\\n     */\\n    function owner() public view virtual returns (address) {\\n        OwnableStorage storage $ = _getOwnableStorage();\\n        return $._owner;\\n    }\\n\\n    /**\\n     * @dev Throws if the sender is not the owner.\\n     */\\n    function _checkOwner() internal view virtual {\\n        if (owner() != _msgSender()) {\\n            revert OwnableUnauthorizedAccount(_msgSender());\\n        }\\n    }\\n\\n    /**\\n     * @dev Leaves the contract without owner. It will not be possible to call\\n     * `onlyOwner` functions. Can only be called by the current owner.\\n     *\\n     * NOTE: Renouncing ownership will leave the contract without an owner,\\n     * thereby disabling any functionality that is only available to the owner.\\n     */\\n    function renounceOwnership() public virtual onlyOwner {\\n        _transferOwnership(address(0));\\n    }\\n\\n    /**\\n     * @dev Transfers ownership of the contract to a new account (`newOwner`).\\n     * Can only be called by the current owner.\\n     */\\n    function transferOwnership(address newOwner) public virtual onlyOwner {\\n        if (newOwner == address(0)) {\\n            revert OwnableInvalidOwner(address(0));\\n        }\\n        _transferOwnership(newOwner);\\n    }\\n\\n    /**\\n     * @dev Transfers ownership of the contract to a new account (`newOwner`).\\n     * Internal function without access restriction.\\n     */\\n    function _transferOwnership(address newOwner) internal virtual {\\n        OwnableStorage storage $ = _getOwnableStorage();\\n        address oldOwner = $._owner;\\n        $._owner = newOwner;\\n        emit OwnershipTransferred(oldOwner, newOwner);\\n    }\\n}\\n\",\"keccak256\":\"0xc163fcf9bb10138631a9ba5564df1fa25db9adff73bd9ee868a8ae1858fe093a\",\"license\":\"MIT\"},\"@openzeppelin/contracts-upgradeable/proxy/utils/Initializable.sol\":{\"content\":\"// SPDX-License-Identifier: MIT\\n// OpenZeppelin Contracts (last updated v5.0.0) (proxy/utils/Initializable.sol)\\n\\npragma solidity ^0.8.20;\\n\\n/**\\n * @dev This is a base contract to aid in writing upgradeable contracts, or any kind of contract that will be deployed\\n * behind a proxy. Since proxied contracts do not make use of a constructor, it's common to move constructor logic to an\\n * external initializer function, usually called `initialize`. It then becomes necessary to protect this initializer\\n * function so it can only be called once. The {initializer} modifier provided by this contract will have this effect.\\n *\\n * The initialization functions use a version number. Once a version number is used, it is consumed and cannot be\\n * reused. This mechanism prevents re-execution of each \\\"step\\\" but allows the creation of new initialization steps in\\n * case an upgrade adds a module that needs to be initialized.\\n *\\n * For example:\\n *\\n * [.hljs-theme-light.nopadding]\\n * ```solidity\\n * contract MyToken is ERC20Upgradeable {\\n *     function initialize() initializer public {\\n *         __ERC20_init(\\\"MyToken\\\", \\\"MTK\\\");\\n *     }\\n * }\\n *\\n * contract MyTokenV2 is MyToken, ERC20PermitUpgradeable {\\n *     function initializeV2() reinitializer(2) public {\\n *         __ERC20Permit_init(\\\"MyToken\\\");\\n *     }\\n * }\\n * ```\\n *\\n * TIP: To avoid leaving the proxy in an uninitialized state, the initializer function should be called as early as\\n * possible by providing the encoded function call as the `_data` argument to {ERC1967Proxy-constructor}.\\n *\\n * CAUTION: When used with inheritance, manual care must be taken to not invoke a parent initializer twice, or to ensure\\n * that all initializers are idempotent. This is not verified automatically as constructors are by Solidity.\\n *\\n * [CAUTION]\\n * ====\\n * Avoid leaving a contract uninitialized.\\n *\\n * An uninitialized contract can be taken over by an attacker. This applies to both a proxy and its implementation\\n * contract, which may impact the proxy. To prevent the implementation contract from being used, you should invoke\\n * the {_disableInitializers} function in the constructor to automatically lock it when it is deployed:\\n *\\n * [.hljs-theme-light.nopadding]\\n * ```\\n * /// @custom:oz-upgrades-unsafe-allow constructor\\n * constructor() {\\n *     _disableInitializers();\\n * }\\n * ```\\n * ====\\n */\\nabstract contract Initializable {\\n    /**\\n     * @dev Storage of the initializable contract.\\n     *\\n     * It's implemented on a custom ERC-7201 namespace to reduce the risk of storage collisions\\n     * when using with upgradeable contracts.\\n     *\\n     * @custom:storage-location erc7201:openzeppelin.storage.Initializable\\n     */\\n    struct InitializableStorage {\\n        /**\\n         * @dev Indicates that the contract has been initialized.\\n         */\\n        uint64 _initialized;\\n        /**\\n         * @dev Indicates that the contract is in the process of being initialized.\\n         */\\n        bool _initializing;\\n    }\\n\\n    // keccak256(abi.encode(uint256(keccak256(\\\"openzeppelin.storage.Initializable\\\")) - 1)) & ~bytes32(uint256(0xff))\\n    bytes32 private constant INITIALIZABLE_STORAGE = 0xf0c57e16840df040f15088dc2f81fe391c3923bec73e23a9662efc9c229c6a00;\\n\\n    /**\\n     * @dev The contract is already initialized.\\n     */\\n    error InvalidInitialization();\\n\\n    /**\\n     * @dev The contract is not initializing.\\n     */\\n    error NotInitializing();\\n\\n    /**\\n     * @dev Triggered when the contract has been initialized or reinitialized.\\n     */\\n    event Initialized(uint64 version);\\n\\n    /**\\n     * @dev A modifier that defines a protected initializer function that can be invoked at most once. In its scope,\\n     * `onlyInitializing` functions can be used to initialize parent contracts.\\n     *\\n     * Similar to `reinitializer(1)`, except that in the context of a constructor an `initializer` may be invoked any\\n     * number of times. This behavior in the constructor can be useful during testing and is not expected to be used in\\n     * production.\\n     *\\n     * Emits an {Initialized} event.\\n     */\\n    modifier initializer() {\\n        // solhint-disable-next-line var-name-mixedcase\\n        InitializableStorage storage $ = _getInitializableStorage();\\n\\n        // Cache values to avoid duplicated sloads\\n        bool isTopLevelCall = !$._initializing;\\n        uint64 initialized = $._initialized;\\n\\n        // Allowed calls:\\n        // - initialSetup: the contract is not in the initializing state and no previous version was\\n        //                 initialized\\n        // - construction: the contract is initialized at version 1 (no reininitialization) and the\\n        //                 current contract is just being deployed\\n        bool initialSetup = initialized == 0 && isTopLevelCall;\\n        bool construction = initialized == 1 && address(this).code.length == 0;\\n\\n        if (!initialSetup && !construction) {\\n            revert InvalidInitialization();\\n        }\\n        $._initialized = 1;\\n        if (isTopLevelCall) {\\n            $._initializing = true;\\n        }\\n        _;\\n        if (isTopLevelCall) {\\n            $._initializing = false;\\n            emit Initialized(1);\\n        }\\n    }\\n\\n    /**\\n     * @dev A modifier that defines a protected reinitializer function that can be invoked at most once, and only if the\\n     * contract hasn't been initialized to a greater version before. In its scope, `onlyInitializing` functions can be\\n     * used to initialize parent contracts.\\n     *\\n     * A reinitializer may be used after the original initialization step. This is essential to configure modules that\\n     * are added through upgrades and that require initialization.\\n     *\\n     * When `version` is 1, this modifier is similar to `initializer`, except that functions marked with `reinitializer`\\n     * cannot be nested. If one is invoked in the context of another, execution will revert.\\n     *\\n     * Note that versions can jump in increments greater than 1; this implies that if multiple reinitializers coexist in\\n     * a contract, executing them in the right order is up to the developer or operator.\\n     *\\n     * WARNING: Setting the version to 2**64 - 1 will prevent any future reinitialization.\\n     *\\n     * Emits an {Initialized} event.\\n     */\\n    modifier reinitializer(uint64 version) {\\n        // solhint-disable-next-line var-name-mixedcase\\n        InitializableStorage storage $ = _getInitializableStorage();\\n\\n        if ($._initializing || $._initialized >= version) {\\n            revert InvalidInitialization();\\n        }\\n        $._initialized = version;\\n        $._initializing = true;\\n        _;\\n        $._initializing = false;\\n        emit Initialized(version);\\n    }\\n\\n    /**\\n     * @dev Modifier to protect an initialization function so that it can only be invoked by functions with the\\n     * {initializer} and {reinitializer} modifiers, directly or indirectly.\\n     */\\n    modifier onlyInitializing() {\\n        _checkInitializing();\\n        _;\\n    }\\n\\n    /**\\n     * @dev Reverts if the contract is not in an initializing state. See {onlyInitializing}.\\n     */\\n    function _checkInitializing() internal view virtual {\\n        if (!_isInitializing()) {\\n            revert NotInitializing();\\n        }\\n    }\\n\\n    /**\\n     * @dev Locks the contract, preventing any future reinitialization. This cannot be part of an initializer call.\\n     * Calling this in the constructor of a contract will prevent that contract from being initialized or reinitialized\\n     * to any version. It is recommended to use this to lock implementation contracts that are designed to be called\\n     * through proxies.\\n     *\\n     * Emits an {Initialized} event the first time it is successfully executed.\\n     */\\n    function _disableInitializers() internal virtual {\\n        // solhint-disable-next-line var-name-mixedcase\\n        InitializableStorage storage $ = _getInitializableStorage();\\n\\n        if ($._initializing) {\\n            revert InvalidInitialization();\\n        }\\n        if ($._initialized != type(uint64).max) {\\n            $._initialized = type(uint64).max;\\n            emit Initialized(type(uint64).max);\\n        }\\n    }\\n\\n    /**\\n     * @dev Returns the highest version that has been initialized. See {reinitializer}.\\n     */\\n    function _getInitializedVersion() internal view returns (uint64) {\\n        return _getInitializableStorage()._initialized;\\n    }\\n\\n    /**\\n     * @dev Returns `true` if the contract is currently initializing. See {onlyInitializing}.\\n     */\\n    function _isInitializing() internal view returns (bool) {\\n        return _getInitializableStorage()._initializing;\\n    }\\n\\n    /**\\n     * @dev Returns a pointer to the storage namespace.\\n     */\\n    // solhint-disable-next-line var-name-mixedcase\\n    function _getInitializableStorage() private pure returns (InitializableStorage storage $) {\\n        assembly {\\n            $.slot := INITIALIZABLE_STORAGE\\n        }\\n    }\\n}\\n\",\"keccak256\":\"0x631188737069917d2f909d29ce62c4d48611d326686ba6683e26b72a23bfac0b\",\"license\":\"MIT\"},\"@openzeppelin/contracts-upgradeable/utils/ContextUpgradeable.sol\":{\"content\":\"// SPDX-License-Identifier: MIT\\n// OpenZeppelin Contracts (last updated v5.0.1) (utils/Context.sol)\\n\\npragma solidity ^0.8.20;\\nimport {Initializable} from \\\"../proxy/utils/Initializable.sol\\\";\\n\\n/**\\n * @dev Provides information about the current execution context, including the\\n * sender of the transaction and its data. While these are generally available\\n * via msg.sender and msg.data, they should not be accessed in such a direct\\n * manner, since when dealing with meta-transactions the account sending and\\n * paying for execution may not be the actual sender (as far as an application\\n * is concerned).\\n *\\n * This contract is only required for intermediate, library-like contracts.\\n */\\nabstract contract ContextUpgradeable is Initializable {\\n    function __Context_init() internal onlyInitializing {\\n    }\\n\\n    function __Context_init_unchained() internal onlyInitializing {\\n    }\\n    function _msgSender() internal view virtual returns (address) {\\n        return msg.sender;\\n    }\\n\\n    function _msgData() internal view virtual returns (bytes calldata) {\\n        return msg.data;\\n    }\\n\\n    function _contextSuffixLength() internal view virtual returns (uint256) {\\n        return 0;\\n    }\\n}\\n\",\"keccak256\":\"0xdbef5f0c787055227243a7318ef74c8a5a1108ca3a07f2b3a00ef67769e1e397\",\"license\":\"MIT\"},\"@openzeppelin/contracts/proxy/ERC1967/ERC1967Proxy.sol\":{\"content\":\"// SPDX-License-Identifier: MIT\\n// OpenZeppelin Contracts (last updated v5.0.0) (proxy/ERC1967/ERC1967Proxy.sol)\\n\\npragma solidity ^0.8.20;\\n\\nimport {Proxy} from \\\"../Proxy.sol\\\";\\nimport {ERC1967Utils} from \\\"./ERC1967Utils.sol\\\";\\n\\n/**\\n * @dev This contract implements an upgradeable proxy. It is upgradeable because calls are delegated to an\\n * implementation address that can be changed. This address is stored in storage in the location specified by\\n * https://eips.ethereum.org/EIPS/eip-1967[ERC-1967], so that it doesn't conflict with the storage layout of the\\n * implementation behind the proxy.\\n */\\ncontract ERC1967Proxy is Proxy {\\n    /**\\n     * @dev Initializes the upgradeable proxy with an initial implementation specified by `implementation`.\\n     *\\n     * If `_data` is nonempty, it's used as data in a delegate call to `implementation`. This will typically be an\\n     * encoded function call, and allows initializing the storage of the proxy like a Solidity constructor.\\n     *\\n     * Requirements:\\n     *\\n     * - If `data` is empty, `msg.value` must be zero.\\n     */\\n    constructor(address implementation, bytes memory _data) payable {\\n        ERC1967Utils.upgradeToAndCall(implementation, _data);\\n    }\\n\\n    /**\\n     * @dev Returns the current implementation address.\\n     *\\n     * TIP: To get this value clients can read directly from the storage slot shown below (specified by ERC-1967) using\\n     * the https://eth.wiki/json-rpc/API#eth_getstorageat[`eth_getStorageAt`] RPC call.\\n     * `0x360894a13ba1a3210667c828492db98dca3e2076cc3735a920a3ca505d382bbc`\\n     */\\n    function _implementation() internal view virtual override returns (address) {\\n        return ERC1967Utils.getImplementation();\\n    }\\n}\\n\",\"keccak256\":\"0x31b7f755099238afdf101d132e356ca59a2f5aa3c9d6957bc320c3a89c6b29a8\",\"license\":\"MIT\"},\"@openzeppelin/contracts/proxy/ERC1967/ERC1967Utils.sol\":{\"content\":\"// SPDX-License-Identifier: MIT\\n// OpenZeppelin Contracts (last updated v5.0.0) (proxy/ERC1967/ERC1967Utils.sol)\\n\\npragma solidity ^0.8.20;\\n\\nimport {IBeacon} from \\\"../beacon/IBeacon.sol\\\";\\nimport {Address} from \\\"../../utils/Address.sol\\\";\\nimport {StorageSlot} from \\\"../../utils/StorageSlot.sol\\\";\\n\\n/**\\n * @dev This abstract contract provides getters and event emitting update functions for\\n * https://eips.ethereum.org/EIPS/eip-1967[ERC-1967] slots.\\n */\\nlibrary ERC1967Utils {\\n    // We re-declare ERC-1967 events here because they can't be used directly from IERC1967.\\n    // This will be fixed in Solidity 0.8.21. At that point we should remove these events.\\n    /**\\n     * @dev Emitted when the implementation is upgraded.\\n     */\\n    event Upgraded(address indexed implementation);\\n\\n    /**\\n     * @dev Emitted when the admin account has changed.\\n     */\\n    event AdminChanged(address previousAdmin, address newAdmin);\\n\\n    /**\\n     * @dev Emitted when the beacon is changed.\\n     */\\n    event BeaconUpgraded(address indexed beacon);\\n\\n    /**\\n     * @dev Storage slot with the address of the current implementation.\\n     * This is the keccak-256 hash of \\\"eip1967.proxy.implementation\\\" subtracted by 1.\\n     */\\n    // solhint-disable-next-line private-vars-leading-underscore\\n    bytes32 internal constant IMPLEMENTATION_SLOT = 0x360894a13ba1a3210667c828492db98dca3e2076cc3735a920a3ca505d382bbc;\\n\\n    /**\\n     * @dev The `implementation` of the proxy is invalid.\\n     */\\n    error ERC1967InvalidImplementation(address implementation);\\n\\n    /**\\n     * @dev The `admin` of the proxy is invalid.\\n     */\\n    error ERC1967InvalidAdmin(address admin);\\n\\n    /**\\n     * @dev The `beacon` of the proxy is invalid.\\n     */\\n    error ERC1967InvalidBeacon(address beacon);\\n\\n    /**\\n     * @dev An upgrade function sees `msg.value > 0` that may be lost.\\n     */\\n    error ERC1967NonPayable();\\n\\n    /**\\n     * @dev Returns the current implementation address.\\n     */\\n    function getImplementation() internal view returns (address) {\\n        return StorageSlot.getAddressSlot(IMPLEMENTATION_SLOT).value;\\n    }\\n\\n    /**\\n     * @dev Stores a new address in the ERC-1967 implementation slot.\\n     */\\n    function _setImplementation(address newImplementation) private {\\n        if (newImplementation.code.length == 0) {\\n            revert ERC1967InvalidImplementation(newImplementation);\\n        }\\n        StorageSlot.getAddressSlot(IMPLEMENTATION_SLOT).value = newImplementation;\\n    }\\n\\n    /**\\n     * @dev Performs implementation upgrade with additional setup call if data is nonempty.\\n     * This function is payable only if the setup call is performed, otherwise `msg.value` is rejected\\n     * to avoid stuck value in the contract.\\n     *\\n     * Emits an {IERC1967-Upgraded} event.\\n     */\\n    function upgradeToAndCall(address newImplementation, bytes memory data) internal {\\n        _setImplementation(newImplementation);\\n        emit Upgraded(newImplementation);\\n\\n        if (data.length > 0) {\\n            Address.functionDelegateCall(newImplementation, data);\\n        } else {\\n            _checkNonPayable();\\n        }\\n    }\\n\\n    /**\\n     * @dev Storage slot with the admin of the contract.\\n     * This is the keccak-256 hash of \\\"eip1967.proxy.admin\\\" subtracted by 1.\\n     */\\n    // solhint-disable-next-line private-vars-leading-underscore\\n    bytes32 internal constant ADMIN_SLOT = 0xb53127684a568b3173ae13b9f8a6016e243e63b6e8ee1178d6a717850b5d6103;\\n\\n    /**\\n     * @dev Returns the current admin.\\n     *\\n     * TIP: To get this value clients can read directly from the storage slot shown below (specified by ERC-1967) using\\n     * the https://eth.wiki/json-rpc/API#eth_getstorageat[`eth_getStorageAt`] RPC call.\\n     * `0xb53127684a568b3173ae13b9f8a6016e243e63b6e8ee1178d6a717850b5d6103`\\n     */\\n    function getAdmin() internal view returns (address) {\\n        return StorageSlot.getAddressSlot(ADMIN_SLOT).value;\\n    }\\n\\n    /**\\n     * @dev Stores a new address in the ERC-1967 admin slot.\\n     */\\n    function _setAdmin(address newAdmin) private {\\n        if (newAdmin == address(0)) {\\n            revert ERC1967InvalidAdmin(address(0));\\n        }\\n        StorageSlot.getAddressSlot(ADMIN_SLOT).value = newAdmin;\\n    }\\n\\n    /**\\n     * @dev Changes the admin of the proxy.\\n     *\\n     * Emits an {IERC1967-AdminChanged} event.\\n     */\\n    function changeAdmin(address newAdmin) internal {\\n        emit AdminChanged(getAdmin(), newAdmin);\\n        _setAdmin(newAdmin);\\n    }\\n\\n    /**\\n     * @dev The storage slot of the UpgradeableBeacon contract which defines the implementation for this proxy.\\n     * This is the keccak-256 hash of \\\"eip1967.proxy.beacon\\\" subtracted by 1.\\n     */\\n    // solhint-disable-next-line private-vars-leading-underscore\\n    bytes32 internal constant BEACON_SLOT = 0xa3f0ad74e5423aebfd80d3ef4346578335a9a72aeaee59ff6cb3582b35133d50;\\n\\n    /**\\n     * @dev Returns the current beacon.\\n     */\\n    function getBeacon() internal view returns (address) {\\n        return StorageSlot.getAddressSlot(BEACON_SLOT).value;\\n    }\\n\\n    /**\\n     * @dev Stores a new beacon in the ERC-1967 beacon slot.\\n     */\\n    function _setBeacon(address newBeacon) private {\\n        if (newBeacon.code.length == 0) {\\n            revert ERC1967InvalidBeacon(newBeacon);\\n        }\\n\\n        StorageSlot.getAddressSlot(BEACON_SLOT).value = newBeacon;\\n\\n        address beaconImplementation = IBeacon(newBeacon).implementation();\\n        if (beaconImplementation.code.length == 0) {\\n            revert ERC1967InvalidImplementation(beaconImplementation);\\n        }\\n    }\\n\\n    /**\\n     * @dev Change the beacon and trigger a setup call if data is nonempty.\\n     * This function is payable only if the setup call is performed, otherwise `msg.value` is rejected\\n     * to avoid stuck value in the contract.\\n     *\\n     * Emits an {IERC1967-BeaconUpgraded} event.\\n     *\\n     * CAUTION: Invoking this function has no effect on an instance of {BeaconProxy} since v5, since\\n     * it uses an immutable beacon without looking at the value of the ERC-1967 beacon slot for\\n     * efficiency.\\n     */\\n    function upgradeBeaconToAndCall(address newBeacon, bytes memory data) internal {\\n        _setBeacon(newBeacon);\\n        emit BeaconUpgraded(newBeacon);\\n\\n        if (data.length > 0) {\\n            Address.functionDelegateCall(IBeacon(newBeacon).implementation(), data);\\n        } else {\\n            _checkNonPayable();\\n        }\\n    }\\n\\n    /**\\n     * @dev Reverts if `msg.value` is not zero. It can be used to avoid `msg.value` stuck in the contract\\n     * if an upgrade doesn't perform an initialization call.\\n     */\\n    function _checkNonPayable() private {\\n        if (msg.value > 0) {\\n            revert ERC1967NonPayable();\\n        }\\n    }\\n}\\n\",\"keccak256\":\"0xf5769456c75195b708e2b006c58f7f349b79752ad13d7c70ec1db05739972b22\",\"license\":\"MIT\"},\"@openzeppelin/contracts/proxy/Proxy.sol\":{\"content\":\"// SPDX-License-Identifier: MIT\\n// OpenZeppelin Contracts (last updated v5.0.0) (proxy/Proxy.sol)\\n\\npragma solidity ^0.8.20;\\n\\n/**\\n * @dev This abstract contract provides a fallback function that delegates all calls to another contract using the EVM\\n * instruction `delegatecall`. We refer to the second contract as the _implementation_ behind the proxy, and it has to\\n * be specified by overriding the virtual {_implementation} function.\\n *\\n * Additionally, delegation to the implementation can be triggered manually through the {_fallback} function, or to a\\n * different contract through the {_delegate} function.\\n *\\n * The success and return data of the delegated call will be returned back to the caller of the proxy.\\n */\\nabstract contract Proxy {\\n    /**\\n     * @dev Delegates the current call to `implementation`.\\n     *\\n     * This function does not return to its internal call site, it will return directly to the external caller.\\n     */\\n    function _delegate(address implementation) internal virtual {\\n        assembly {\\n            // Copy msg.data. We take full control of memory in this inline assembly\\n            // block because it will not return to Solidity code. We overwrite the\\n            // Solidity scratch pad at memory position 0.\\n            calldatacopy(0, 0, calldatasize())\\n\\n            // Call the implementation.\\n            // out and outsize are 0 because we don't know the size yet.\\n            let result := delegatecall(gas(), implementation, 0, calldatasize(), 0, 0)\\n\\n            // Copy the returned data.\\n            returndatacopy(0, 0, returndatasize())\\n\\n            switch result\\n            // delegatecall returns 0 on error.\\n            case 0 {\\n                revert(0, returndatasize())\\n            }\\n            default {\\n                return(0, returndatasize())\\n            }\\n        }\\n    }\\n\\n    /**\\n     * @dev This is a virtual function that should be overridden so it returns the address to which the fallback\\n     * function and {_fallback} should delegate.\\n     */\\n    function _implementation() internal view virtual returns (address);\\n\\n    /**\\n     * @dev Delegates the current call to the address returned by `_implementation()`.\\n     *\\n     * This function does not return to its internal call site, it will return directly to the external caller.\\n     */\\n    function _fallback() internal virtual {\\n        _delegate(_implementation());\\n    }\\n\\n    /**\\n     * @dev Fallback function that delegates calls to the address returned by `_implementation()`. Will run if no other\\n     * function in the contract matches the call data.\\n     */\\n    fallback() external payable virtual {\\n        _fallback();\\n    }\\n}\\n\",\"keccak256\":\"0xc3f2ec76a3de8ed7a7007c46166f5550c72c7709e3fc7e8bb3111a7191cdedbd\",\"license\":\"MIT\"},\"@openzeppelin/contracts/proxy/beacon/IBeacon.sol\":{\"content\":\"// SPDX-License-Identifier: MIT\\n// OpenZeppelin Contracts (last updated v5.0.0) (proxy/beacon/IBeacon.sol)\\n\\npragma solidity ^0.8.20;\\n\\n/**\\n * @dev This is the interface that {BeaconProxy} expects of its beacon.\\n */\\ninterface IBeacon {\\n    /**\\n     * @dev Must return an address that can be used as a delegate call target.\\n     *\\n     * {UpgradeableBeacon} will check that this address is a contract.\\n     */\\n    function implementation() external view returns (address);\\n}\\n\",\"keccak256\":\"0xc59a78b07b44b2cf2e8ab4175fca91e8eca1eee2df7357b8d2a8833e5ea1f64c\",\"license\":\"MIT\"},\"@openzeppelin/contracts/utils/Address.sol\":{\"content\":\"// SPDX-License-Identifier: MIT\\n// OpenZeppelin Contracts (last updated v5.0.0) (utils/Address.sol)\\n\\npragma solidity ^0.8.20;\\n\\n/**\\n * @dev Collection of functions related to the address type\\n */\\nlibrary Address {\\n    /**\\n     * @dev The ETH balance of the account is not enough to perform the operation.\\n     */\\n    error AddressInsufficientBalance(address account);\\n\\n    /**\\n     * @dev There's no code at `target` (it is not a contract).\\n     */\\n    error AddressEmptyCode(address target);\\n\\n    /**\\n     * @dev A call to an address target failed. The target may have reverted.\\n     */\\n    error FailedInnerCall();\\n\\n    /**\\n     * @dev Replacement for Solidity's `transfer`: sends `amount` wei to\\n     * `recipient`, forwarding all available gas and reverting on errors.\\n     *\\n     * https://eips.ethereum.org/EIPS/eip-1884[EIP1884] increases the gas cost\\n     * of certain opcodes, possibly making contracts go over the 2300 gas limit\\n     * imposed by `transfer`, making them unable to receive funds via\\n     * `transfer`. {sendValue} removes this limitation.\\n     *\\n     * https://consensys.net/diligence/blog/2019/09/stop-using-soliditys-transfer-now/[Learn more].\\n     *\\n     * IMPORTANT: because control is transferred to `recipient`, care must be\\n     * taken to not create reentrancy vulnerabilities. Consider using\\n     * {ReentrancyGuard} or the\\n     * https://solidity.readthedocs.io/en/v0.8.20/security-considerations.html#use-the-checks-effects-interactions-pattern[checks-effects-interactions pattern].\\n     */\\n    function sendValue(address payable recipient, uint256 amount) internal {\\n        if (address(this).balance < amount) {\\n            revert AddressInsufficientBalance(address(this));\\n        }\\n\\n        (bool success, ) = recipient.call{value: amount}(\\\"\\\");\\n        if (!success) {\\n            revert FailedInnerCall();\\n        }\\n    }\\n\\n    /**\\n     * @dev Performs a Solidity function call using a low level `call`. A\\n     * plain `call` is an unsafe replacement for a function call: use this\\n     * function instead.\\n     *\\n     * If `target` reverts with a revert reason or custom error, it is bubbled\\n     * up by this function (like regular Solidity function calls). However, if\\n     * the call reverted with no returned reason, this function reverts with a\\n     * {FailedInnerCall} error.\\n     *\\n     * Returns the raw returned data. To convert to the expected return value,\\n     * use https://solidity.readthedocs.io/en/latest/units-and-global-variables.html?highlight=abi.decode#abi-encoding-and-decoding-functions[`abi.decode`].\\n     *\\n     * Requirements:\\n     *\\n     * - `target` must be a contract.\\n     * - calling `target` with `data` must not revert.\\n     */\\n    function functionCall(address target, bytes memory data) internal returns (bytes memory) {\\n        return functionCallWithValue(target, data, 0);\\n    }\\n\\n    /**\\n     * @dev Same as {xref-Address-functionCall-address-bytes-}[`functionCall`],\\n     * but also transferring `value` wei to `target`.\\n     *\\n     * Requirements:\\n     *\\n     * - the calling contract must have an ETH balance of at least `value`.\\n     * - the called Solidity function must be `payable`.\\n     */\\n    function functionCallWithValue(address target, bytes memory data, uint256 value) internal returns (bytes memory) {\\n        if (address(this).balance < value) {\\n            revert AddressInsufficientBalance(address(this));\\n        }\\n        (bool success, bytes memory returndata) = target.call{value: value}(data);\\n        return verifyCallResultFromTarget(target, success, returndata);\\n    }\\n\\n    /**\\n     * @dev Same as {xref-Address-functionCall-address-bytes-}[`functionCall`],\\n     * but performing a static call.\\n     */\\n    function functionStaticCall(address target, bytes memory data) internal view returns (bytes memory) {\\n        (bool success, bytes memory returndata) = target.staticcall(data);\\n        return verifyCallResultFromTarget(target, success, returndata);\\n    }\\n\\n    /**\\n     * @dev Same as {xref-Address-functionCall-address-bytes-}[`functionCall`],\\n     * but performing a delegate call.\\n     */\\n    function functionDelegateCall(address target, bytes memory data) internal returns (bytes memory) {\\n        (bool success, bytes memory returndata) = target.delegatecall(data);\\n        return verifyCallResultFromTarget(target, success, returndata);\\n    }\\n\\n    /**\\n     * @dev Tool to verify that a low level call to smart-contract was successful, and reverts if the target\\n     * was not a contract or bubbling up the revert reason (falling back to {FailedInnerCall}) in case of an\\n     * unsuccessful call.\\n     */\\n    function verifyCallResultFromTarget(\\n        address target,\\n        bool success,\\n        bytes memory returndata\\n    ) internal view returns (bytes memory) {\\n        if (!success) {\\n            _revert(returndata);\\n        } else {\\n            // only check if target is a contract if the call was successful and the return data is empty\\n            // otherwise we already know that it was a contract\\n            if (returndata.length == 0 && target.code.length == 0) {\\n                revert AddressEmptyCode(target);\\n            }\\n            return returndata;\\n        }\\n    }\\n\\n    /**\\n     * @dev Tool to verify that a low level call was successful, and reverts if it wasn't, either by bubbling the\\n     * revert reason or with a default {FailedInnerCall} error.\\n     */\\n    function verifyCallResult(bool success, bytes memory returndata) internal pure returns (bytes memory) {\\n        if (!success) {\\n            _revert(returndata);\\n        } else {\\n            return returndata;\\n        }\\n    }\\n\\n    /**\\n     * @dev Reverts with returndata if present. Otherwise reverts with {FailedInnerCall}.\\n     */\\n    function _revert(bytes memory returndata) private pure {\\n        // Look for revert reason and bubble it up if present\\n        if (returndata.length > 0) {\\n            // The easiest way to bubble the revert reason is using memory via assembly\\n            /// @solidity memory-safe-assembly\\n            assembly {\\n                let returndata_size := mload(returndata)\\n                revert(add(32, returndata), returndata_size)\\n            }\\n        } else {\\n            revert FailedInnerCall();\\n        }\\n    }\\n}\\n\",\"keccak256\":\"0xaf28a975a78550e45f65e559a3ad6a5ad43b9b8a37366999abd1b7084eb70721\",\"license\":\"MIT\"},\"@openzeppelin/contracts/utils/Create2.sol\":{\"content\":\"// SPDX-License-Identifier: MIT\\n// OpenZeppelin Contracts (last updated v5.0.0) (utils/Create2.sol)\\n\\npragma solidity ^0.8.20;\\n\\n/**\\n * @dev Helper to make usage of the `CREATE2` EVM opcode easier and safer.\\n * `CREATE2` can be used to compute in advance the address where a smart\\n * contract will be deployed, which allows for interesting new mechanisms known\\n * as 'counterfactual interactions'.\\n *\\n * See the https://eips.ethereum.org/EIPS/eip-1014#motivation[EIP] for more\\n * information.\\n */\\nlibrary Create2 {\\n    /**\\n     * @dev Not enough balance for performing a CREATE2 deploy.\\n     */\\n    error Create2InsufficientBalance(uint256 balance, uint256 needed);\\n\\n    /**\\n     * @dev There's no code to deploy.\\n     */\\n    error Create2EmptyBytecode();\\n\\n    /**\\n     * @dev The deployment failed.\\n     */\\n    error Create2FailedDeployment();\\n\\n    /**\\n     * @dev Deploys a contract using `CREATE2`. The address where the contract\\n     * will be deployed can be known in advance via {computeAddress}.\\n     *\\n     * The bytecode for a contract can be obtained from Solidity with\\n     * `type(contractName).creationCode`.\\n     *\\n     * Requirements:\\n     *\\n     * - `bytecode` must not be empty.\\n     * - `salt` must have not been used for `bytecode` already.\\n     * - the factory must have a balance of at least `amount`.\\n     * - if `amount` is non-zero, `bytecode` must have a `payable` constructor.\\n     */\\n    function deploy(uint256 amount, bytes32 salt, bytes memory bytecode) internal returns (address addr) {\\n        if (address(this).balance < amount) {\\n            revert Create2InsufficientBalance(address(this).balance, amount);\\n        }\\n        if (bytecode.length == 0) {\\n            revert Create2EmptyBytecode();\\n        }\\n        /// @solidity memory-safe-assembly\\n        assembly {\\n            addr := create2(amount, add(bytecode, 0x20), mload(bytecode), salt)\\n        }\\n        if (addr == address(0)) {\\n            revert Create2FailedDeployment();\\n        }\\n    }\\n\\n    /**\\n     * @dev Returns the address where a contract will be stored if deployed via {deploy}. Any change in the\\n     * `bytecodeHash` or `salt` will result in a new destination address.\\n     */\\n    function computeAddress(bytes32 salt, bytes32 bytecodeHash) internal view returns (address) {\\n        return computeAddress(salt, bytecodeHash, address(this));\\n    }\\n\\n    /**\\n     * @dev Returns the address where a contract will be stored if deployed via {deploy} from a contract located at\\n     * `deployer`. If `deployer` is this contract's address, returns the same value as {computeAddress}.\\n     */\\n    function computeAddress(bytes32 salt, bytes32 bytecodeHash, address deployer) internal pure returns (address addr) {\\n        /// @solidity memory-safe-assembly\\n        assembly {\\n            let ptr := mload(0x40) // Get free memory pointer\\n\\n            // |                   | \\u2193 ptr ...  \\u2193 ptr + 0x0B (start) ...  \\u2193 ptr + 0x20 ...  \\u2193 ptr + 0x40 ...   |\\n            // |-------------------|---------------------------------------------------------------------------|\\n            // | bytecodeHash      |                                                        CCCCCCCCCCCCC...CC |\\n            // | salt              |                                      BBBBBBBBBBBBB...BB                   |\\n            // | deployer          | 000000...0000AAAAAAAAAAAAAAAAAAA...AA                                     |\\n            // | 0xFF              |            FF                                                             |\\n            // |-------------------|---------------------------------------------------------------------------|\\n            // | memory            | 000000...00FFAAAAAAAAAAAAAAAAAAA...AABBBBBBBBBBBBB...BBCCCCCCCCCCCCC...CC |\\n            // | keccak(start, 85) |            \\u2191\\u2191\\u2191\\u2191\\u2191\\u2191\\u2191\\u2191\\u2191\\u2191\\u2191\\u2191\\u2191\\u2191\\u2191\\u2191\\u2191\\u2191\\u2191\\u2191\\u2191\\u2191\\u2191\\u2191\\u2191\\u2191\\u2191\\u2191\\u2191\\u2191\\u2191\\u2191\\u2191\\u2191\\u2191\\u2191\\u2191\\u2191\\u2191\\u2191\\u2191\\u2191\\u2191\\u2191\\u2191\\u2191\\u2191\\u2191\\u2191\\u2191\\u2191\\u2191\\u2191\\u2191\\u2191\\u2191\\u2191\\u2191\\u2191\\u2191\\u2191\\u2191 |\\n\\n            mstore(add(ptr, 0x40), bytecodeHash)\\n            mstore(add(ptr, 0x20), salt)\\n            mstore(ptr, deployer) // Right-aligned with 12 preceding garbage bytes\\n            let start := add(ptr, 0x0b) // The hashed data starts at the final garbage byte which we will set to 0xff\\n            mstore8(start, 0xff)\\n            addr := keccak256(start, 85)\\n        }\\n    }\\n}\\n\",\"keccak256\":\"0x2b9807d194b92f1068d868e9587d27037264a9a067c778486f86ae21c61cbd5e\",\"license\":\"MIT\"},\"@openzeppelin/contracts/utils/StorageSlot.sol\":{\"content\":\"// SPDX-License-Identifier: MIT\\n// OpenZeppelin Contracts (last updated v5.0.0) (utils/StorageSlot.sol)\\n// This file was procedurally generated from scripts/generate/templates/StorageSlot.js.\\n\\npragma solidity ^0.8.20;\\n\\n/**\\n * @dev Library for reading and writing primitive types to specific storage slots.\\n *\\n * Storage slots are often used to avoid storage conflict when dealing with upgradeable contracts.\\n * This library helps with reading and writing to such slots without the need for inline assembly.\\n *\\n * The functions in this library return Slot structs that contain a `value` member that can be used to read or write.\\n *\\n * Example usage to set ERC-1967 implementation slot:\\n * ```solidity\\n * contract ERC1967 {\\n *     bytes32 internal constant _IMPLEMENTATION_SLOT = 0x360894a13ba1a3210667c828492db98dca3e2076cc3735a920a3ca505d382bbc;\\n *\\n *     function _getImplementation() internal view returns (address) {\\n *         return StorageSlot.getAddressSlot(_IMPLEMENTATION_SLOT).value;\\n *     }\\n *\\n *     function _setImplementation(address newImplementation) internal {\\n *         require(newImplementation.code.length > 0);\\n *         StorageSlot.getAddressSlot(_IMPLEMENTATION_SLOT).value = newImplementation;\\n *     }\\n * }\\n * ```\\n */\\nlibrary StorageSlot {\\n    struct AddressSlot {\\n        address value;\\n    }\\n\\n    struct BooleanSlot {\\n        bool value;\\n    }\\n\\n    struct Bytes32Slot {\\n        bytes32 value;\\n    }\\n\\n    struct Uint256Slot {\\n        uint256 value;\\n    }\\n\\n    struct StringSlot {\\n        string value;\\n    }\\n\\n    struct BytesSlot {\\n        bytes value;\\n    }\\n\\n    /**\\n     * @dev Returns an `AddressSlot` with member `value` located at `slot`.\\n     */\\n    function getAddressSlot(bytes32 slot) internal pure returns (AddressSlot storage r) {\\n        /// @solidity memory-safe-assembly\\n        assembly {\\n            r.slot := slot\\n        }\\n    }\\n\\n    /**\\n     * @dev Returns an `BooleanSlot` with member `value` located at `slot`.\\n     */\\n    function getBooleanSlot(bytes32 slot) internal pure returns (BooleanSlot storage r) {\\n        /// @solidity memory-safe-assembly\\n        assembly {\\n            r.slot := slot\\n        }\\n    }\\n\\n    /**\\n     * @dev Returns an `Bytes32Slot` with member `value` located at `slot`.\\n     */\\n    function getBytes32Slot(bytes32 slot) internal pure returns (Bytes32Slot storage r) {\\n        /// @solidity memory-safe-assembly\\n        assembly {\\n            r.slot := slot\\n        }\\n    }\\n\\n    /**\\n     * @dev Returns an `Uint256Slot` with member `value` located at `slot`.\\n     */\\n    function getUint256Slot(bytes32 slot) internal pure returns (Uint256Slot storage r) {\\n        /// @solidity memory-safe-assembly\\n        assembly {\\n            r.slot := slot\\n        }\\n    }\\n\\n    /**\\n     * @dev Returns an `StringSlot` with member `value` located at `slot`.\\n     */\\n    function getStringSlot(bytes32 slot) internal pure returns (StringSlot storage r) {\\n        /// @solidity memory-safe-assembly\\n        assembly {\\n            r.slot := slot\\n        }\\n    }\\n\\n    /**\\n     * @dev Returns an `StringSlot` representation of the string storage pointer `store`.\\n     */\\n    function getStringSlot(string storage store) internal pure returns (StringSlot storage r) {\\n        /// @solidity memory-safe-assembly\\n        assembly {\\n            r.slot := store.slot\\n        }\\n    }\\n\\n    /**\\n     * @dev Returns an `BytesSlot` with member `value` located at `slot`.\\n     */\\n    function getBytesSlot(bytes32 slot) internal pure returns (BytesSlot storage r) {\\n        /// @solidity memory-safe-assembly\\n        assembly {\\n            r.slot := slot\\n        }\\n    }\\n\\n    /**\\n     * @dev Returns an `BytesSlot` representation of the bytes storage pointer `store`.\\n     */\\n    function getBytesSlot(bytes storage store) internal pure returns (BytesSlot storage r) {\\n        /// @solidity memory-safe-assembly\\n        assembly {\\n            r.slot := store.slot\\n        }\\n    }\\n}\\n\",\"keccak256\":\"0x70d9a9cf8d5cc830d7396505ef8eb9686bd0c60a29c6644bd6cc278f9bab8ebe\",\"license\":\"MIT\"},\"@openzeppelin/contracts/utils/structs/EnumerableSet.sol\":{\"content\":\"// SPDX-License-Identifier: MIT\\n// OpenZeppelin Contracts (last updated v5.0.0) (utils/structs/EnumerableSet.sol)\\n// This file was procedurally generated from scripts/generate/templates/EnumerableSet.js.\\n\\npragma solidity ^0.8.20;\\n\\n/**\\n * @dev Library for managing\\n * https://en.wikipedia.org/wiki/Set_(abstract_data_type)[sets] of primitive\\n * types.\\n *\\n * Sets have the following properties:\\n *\\n * - Elements are added, removed, and checked for existence in constant time\\n * (O(1)).\\n * - Elements are enumerated in O(n). No guarantees are made on the ordering.\\n *\\n * ```solidity\\n * contract Example {\\n *     // Add the library methods\\n *     using EnumerableSet for EnumerableSet.AddressSet;\\n *\\n *     // Declare a set state variable\\n *     EnumerableSet.AddressSet private mySet;\\n * }\\n * ```\\n *\\n * As of v3.3.0, sets of type `bytes32` (`Bytes32Set`), `address` (`AddressSet`)\\n * and `uint256` (`UintSet`) are supported.\\n *\\n * [WARNING]\\n * ====\\n * Trying to delete such a structure from storage will likely result in data corruption, rendering the structure\\n * unusable.\\n * See https://github.com/ethereum/solidity/pull/11843[ethereum/solidity#11843] for more info.\\n *\\n * In order to clean an EnumerableSet, you can either remove all elements one by one or create a fresh instance using an\\n * array of EnumerableSet.\\n * ====\\n */\\nlibrary EnumerableSet {\\n    // To implement this library for multiple types with as little code\\n    // repetition as possible, we write it in terms of a generic Set type with\\n    // bytes32 values.\\n    // The Set implementation uses private functions, and user-facing\\n    // implementations (such as AddressSet) are just wrappers around the\\n    // underlying Set.\\n    // This means that we can only create new EnumerableSets for types that fit\\n    // in bytes32.\\n\\n    struct Set {\\n        // Storage of set values\\n        bytes32[] _values;\\n        // Position is the index of the value in the `values` array plus 1.\\n        // Position 0 is used to mean a value is not in the set.\\n        mapping(bytes32 value => uint256) _positions;\\n    }\\n\\n    /**\\n     * @dev Add a value to a set. O(1).\\n     *\\n     * Returns true if the value was added to the set, that is if it was not\\n     * already present.\\n     */\\n    function _add(Set storage set, bytes32 value) private returns (bool) {\\n        if (!_contains(set, value)) {\\n            set._values.push(value);\\n            // The value is stored at length-1, but we add 1 to all indexes\\n            // and use 0 as a sentinel value\\n            set._positions[value] = set._values.length;\\n            return true;\\n        } else {\\n            return false;\\n        }\\n    }\\n\\n    /**\\n     * @dev Removes a value from a set. O(1).\\n     *\\n     * Returns true if the value was removed from the set, that is if it was\\n     * present.\\n     */\\n    function _remove(Set storage set, bytes32 value) private returns (bool) {\\n        // We cache the value's position to prevent multiple reads from the same storage slot\\n        uint256 position = set._positions[value];\\n\\n        if (position != 0) {\\n            // Equivalent to contains(set, value)\\n            // To delete an element from the _values array in O(1), we swap the element to delete with the last one in\\n            // the array, and then remove the last element (sometimes called as 'swap and pop').\\n            // This modifies the order of the array, as noted in {at}.\\n\\n            uint256 valueIndex = position - 1;\\n            uint256 lastIndex = set._values.length - 1;\\n\\n            if (valueIndex != lastIndex) {\\n                bytes32 lastValue = set._values[lastIndex];\\n\\n                // Move the lastValue to the index where the value to delete is\\n                set._values[valueIndex] = lastValue;\\n                // Update the tracked position of the lastValue (that was just moved)\\n                set._positions[lastValue] = position;\\n            }\\n\\n            // Delete the slot where the moved value was stored\\n            set._values.pop();\\n\\n            // Delete the tracked position for the deleted slot\\n            delete set._positions[value];\\n\\n            return true;\\n        } else {\\n            return false;\\n        }\\n    }\\n\\n    /**\\n     * @dev Returns true if the value is in the set. O(1).\\n     */\\n    function _contains(Set storage set, bytes32 value) private view returns (bool) {\\n        return set._positions[value] != 0;\\n    }\\n\\n    /**\\n     * @dev Returns the number of values on the set. O(1).\\n     */\\n    function _length(Set storage set) private view returns (uint256) {\\n        return set._values.length;\\n    }\\n\\n    /**\\n     * @dev Returns the value stored at position `index` in the set. O(1).\\n     *\\n     * Note that there are no guarantees on the ordering of values inside the\\n     * array, and it may change when more values are added or removed.\\n     *\\n     * Requirements:\\n     *\\n     * - `index` must be strictly less than {length}.\\n     */\\n    function _at(Set storage set, uint256 index) private view returns (bytes32) {\\n        return set._values[index];\\n    }\\n\\n    /**\\n     * @dev Return the entire set in an array\\n     *\\n     * WARNING: This operation will copy the entire storage to memory, which can be quite expensive. This is designed\\n     * to mostly be used by view accessors that are queried without any gas fees. Developers should keep in mind that\\n     * this function has an unbounded cost, and using it as part of a state-changing function may render the function\\n     * uncallable if the set grows to a point where copying to memory consumes too much gas to fit in a block.\\n     */\\n    function _values(Set storage set) private view returns (bytes32[] memory) {\\n        return set._values;\\n    }\\n\\n    // Bytes32Set\\n\\n    struct Bytes32Set {\\n        Set _inner;\\n    }\\n\\n    /**\\n     * @dev Add a value to a set. O(1).\\n     *\\n     * Returns true if the value was added to the set, that is if it was not\\n     * already present.\\n     */\\n    function add(Bytes32Set storage set, bytes32 value) internal returns (bool) {\\n        return _add(set._inner, value);\\n    }\\n\\n    /**\\n     * @dev Removes a value from a set. O(1).\\n     *\\n     * Returns true if the value was removed from the set, that is if it was\\n     * present.\\n     */\\n    function remove(Bytes32Set storage set, bytes32 value) internal returns (bool) {\\n        return _remove(set._inner, value);\\n    }\\n\\n    /**\\n     * @dev Returns true if the value is in the set. O(1).\\n     */\\n    function contains(Bytes32Set storage set, bytes32 value) internal view returns (bool) {\\n        return _contains(set._inner, value);\\n    }\\n\\n    /**\\n     * @dev Returns the number of values in the set. O(1).\\n     */\\n    function length(Bytes32Set storage set) internal view returns (uint256) {\\n        return _length(set._inner);\\n    }\\n\\n    /**\\n     * @dev Returns the value stored at position `index` in the set. O(1).\\n     *\\n     * Note that there are no guarantees on the ordering of values inside the\\n     * array, and it may change when more values are added or removed.\\n     *\\n     * Requirements:\\n     *\\n     * - `index` must be strictly less than {length}.\\n     */\\n    function at(Bytes32Set storage set, uint256 index) internal view returns (bytes32) {\\n        return _at(set._inner, index);\\n    }\\n\\n    /**\\n     * @dev Return the entire set in an array\\n     *\\n     * WARNING: This operation will copy the entire storage to memory, which can be quite expensive. This is designed\\n     * to mostly be used by view accessors that are queried without any gas fees. Developers should keep in mind that\\n     * this function has an unbounded cost, and using it as part of a state-changing function may render the function\\n     * uncallable if the set grows to a point where copying to memory consumes too much gas to fit in a block.\\n     */\\n    function values(Bytes32Set storage set) internal view returns (bytes32[] memory) {\\n        bytes32[] memory store = _values(set._inner);\\n        bytes32[] memory result;\\n\\n        /// @solidity memory-safe-assembly\\n        assembly {\\n            result := store\\n        }\\n\\n        return result;\\n    }\\n\\n    // AddressSet\\n\\n    struct AddressSet {\\n        Set _inner;\\n    }\\n\\n    /**\\n     * @dev Add a value to a set. O(1).\\n     *\\n     * Returns true if the value was added to the set, that is if it was not\\n     * already present.\\n     */\\n    function add(AddressSet storage set, address value) internal returns (bool) {\\n        return _add(set._inner, bytes32(uint256(uint160(value))));\\n    }\\n\\n    /**\\n     * @dev Removes a value from a set. O(1).\\n     *\\n     * Returns true if the value was removed from the set, that is if it was\\n     * present.\\n     */\\n    function remove(AddressSet storage set, address value) internal returns (bool) {\\n        return _remove(set._inner, bytes32(uint256(uint160(value))));\\n    }\\n\\n    /**\\n     * @dev Returns true if the value is in the set. O(1).\\n     */\\n    function contains(AddressSet storage set, address value) internal view returns (bool) {\\n        return _contains(set._inner, bytes32(uint256(uint160(value))));\\n    }\\n\\n    /**\\n     * @dev Returns the number of values in the set. O(1).\\n     */\\n    function length(AddressSet storage set) internal view returns (uint256) {\\n        return _length(set._inner);\\n    }\\n\\n    /**\\n     * @dev Returns the value stored at position `index` in the set. O(1).\\n     *\\n     * Note that there are no guarantees on the ordering of values inside the\\n     * array, and it may change when more values are added or removed.\\n     *\\n     * Requirements:\\n     *\\n     * - `index` must be strictly less than {length}.\\n     */\\n    function at(AddressSet storage set, uint256 index) internal view returns (address) {\\n        return address(uint160(uint256(_at(set._inner, index))));\\n    }\\n\\n    /**\\n     * @dev Return the entire set in an array\\n     *\\n     * WARNING: This operation will copy the entire storage to memory, which can be quite expensive. This is designed\\n     * to mostly be used by view accessors that are queried without any gas fees. Developers should keep in mind that\\n     * this function has an unbounded cost, and using it as part of a state-changing function may render the function\\n     * uncallable if the set grows to a point where copying to memory consumes too much gas to fit in a block.\\n     */\\n    function values(AddressSet storage set) internal view returns (address[] memory) {\\n        bytes32[] memory store = _values(set._inner);\\n        address[] memory result;\\n\\n        /// @solidity memory-safe-assembly\\n        assembly {\\n            result := store\\n        }\\n\\n        return result;\\n    }\\n\\n    // UintSet\\n\\n    struct UintSet {\\n        Set _inner;\\n    }\\n\\n    /**\\n     * @dev Add a value to a set. O(1).\\n     *\\n     * Returns true if the value was added to the set, that is if it was not\\n     * already present.\\n     */\\n    function add(UintSet storage set, uint256 value) internal returns (bool) {\\n        return _add(set._inner, bytes32(value));\\n    }\\n\\n    /**\\n     * @dev Removes a value from a set. O(1).\\n     *\\n     * Returns true if the value was removed from the set, that is if it was\\n     * present.\\n     */\\n    function remove(UintSet storage set, uint256 value) internal returns (bool) {\\n        return _remove(set._inner, bytes32(value));\\n    }\\n\\n    /**\\n     * @dev Returns true if the value is in the set. O(1).\\n     */\\n    function contains(UintSet storage set, uint256 value) internal view returns (bool) {\\n        return _contains(set._inner, bytes32(value));\\n    }\\n\\n    /**\\n     * @dev Returns the number of values in the set. O(1).\\n     */\\n    function length(UintSet storage set) internal view returns (uint256) {\\n        return _length(set._inner);\\n    }\\n\\n    /**\\n     * @dev Returns the value stored at position `index` in the set. O(1).\\n     *\\n     * Note that there are no guarantees on the ordering of values inside the\\n     * array, and it may change when more values are added or removed.\\n     *\\n     * Requirements:\\n     *\\n     * - `index` must be strictly less than {length}.\\n     */\\n    function at(UintSet storage set, uint256 index) internal view returns (uint256) {\\n        return uint256(_at(set._inner, index));\\n    }\\n\\n    /**\\n     * @dev Return the entire set in an array\\n     *\\n     * WARNING: This operation will copy the entire storage to memory, which can be quite expensive. This is designed\\n     * to mostly be used by view accessors that are queried without any gas fees. Developers should keep in mind that\\n     * this function has an unbounded cost, and using it as part of a state-changing function may render the function\\n     * uncallable if the set grows to a point where copying to memory consumes too much gas to fit in a block.\\n     */\\n    function values(UintSet storage set) internal view returns (uint256[] memory) {\\n        bytes32[] memory store = _values(set._inner);\\n        uint256[] memory result;\\n\\n        /// @solidity memory-safe-assembly\\n        assembly {\\n            result := store\\n        }\\n\\n        return result;\\n    }\\n}\\n\",\"keccak256\":\"0x86c1470cbfd878491e5de030072b647352d36bd27122cffb928970b1945282aa\",\"license\":\"MIT\"},\"src/PositionRegistry.sol\":{\"content\":\"// SPDX-License-Identifier: MIT\\npragma solidity 0.8.29;\\n\\nimport {OwnableUpgradeable} from \\\"@openzeppelin/contracts-upgradeable/access/OwnableUpgradeable.sol\\\";\\nimport {Create2} from \\\"@openzeppelin/contracts/utils/Create2.sol\\\";\\nimport {ERC1967Proxy} from \\\"@openzeppelin/contracts/proxy/ERC1967/ERC1967Proxy.sol\\\";\\nimport {EnumerableSet} from \\\"@openzeppelin/contracts/utils/structs/EnumerableSet.sol\\\";\\n\\n/// @title Odyssey positions' registry\\n/// @notice Allow users to deploy new positions from a set of strategies\\ncontract PositionRegistry is OwnableUpgradeable {\\n    using EnumerableSet for EnumerableSet.AddressSet;\\n\\n    /// @notice Emitted when a strategy is added\\n    event StrategyAdded(uint256 indexed strategyId, address indexed implementation, address indexed feePolicy);\\n\\n    /// @notice Emitted when a position is deployed\\n    event PositionDeployed(address indexed owner, uint256 indexed strategyId, address indexed position);\\n\\n    /// @notice Emitted when the strategy's fee policy is updated\\n    event FeePolicyUpdated(uint256 indexed strategyId, address newFeePolicy);\\n\\n    /// @notice Emitted when the strategy's implementation is updated\\n    event ImplementationUpdated(uint256 indexed strategyId, address newImplementation);\\n\\n    /// @notice Emitted when the strategy's active flag is updated\\n    event IsActiveUpdated(uint256 indexed strategyId, bool isActive);\\n\\n    /// @notice Emitted when the fee collector is updated\\n    event FeeCollectorUpdated(address indexed oldFeeCollector, address indexed newFeeCollector);\\n\\n    /// @notice Emitted when the position's owner is updated\\n    event PositionOwnerUpdated(address indexed position, address indexed oldOwner, address indexed newOwner);\\n\\n    /// @notice Emitted when a keeper is added\\n    event KeeperAdded(address indexed keeper);\\n\\n    /// @notice Emitted when a keeper is removed\\n    event KeeperRemoved(address indexed keeper);\\n\\n    /// @notice Emitted when calldata is added to whitelist\\n    event CalldataAddedToWhitelist(address indexed target, bytes callData);\\n\\n    /// @notice Emitted when calldata is removed from whitelist\\n    event CalldataRemovedFromWhitelist(address indexed target, bytes callData);\\n\\n    error AddressIsNull();\\n    error StrategyAlreadyExists();\\n    error StrategyDoesNotExist();\\n    error StrategyIsNotActive();\\n    error SenderIsNotAValidPosition();\\n    error PositionAlreadyCreated(address position);\\n    error CouldNotSetNewOwner();\\n    error CouldNotUnsetCurrentOwner();\\n    error CouldNotAddNewPosition();\\n    error CouldNotAddKeeper();\\n    error CouldNotRemoveKeeper();\\n    error ImplementationAlreadyExists(uint256 at);\\n    error ImplementationDoesNotExist();\\n\\n    struct Strategy {\\n        address[] implementations;\\n        address feePolicy;\\n        bool isActive;\\n    }\\n\\n    /// @custom:storage-location erc7201:odyssey.storage.PositionRegistry\\n    struct PositionRegistryStorage {\\n        address _feeCollector;\\n        uint256 _nextStrategyId;\\n        mapping(address latestImplementation => mapping(address feePolicy => uint256 strategyId)) _strategyIds;\\n        mapping(uint256 strategyId => Strategy strategy) _strategies;\\n        mapping(uint256 strategyId => mapping(address implementation => uint256 index)) _implementationIndexes;\\n        EnumerableSet.AddressSet _positions;\\n        mapping(address owner => EnumerableSet.AddressSet positions) _positionsOf;\\n        EnumerableSet.AddressSet _keepers;\\n        // target => selector => calldataHash => isWhitelisted\\n        mapping(address => mapping(bytes4 => mapping(bytes32 => bool))) _allowedCalldata;\\n    }\\n\\n    bytes32 private constant PositionRegistryStorageLocation =\\n        keccak256(abi.encode(uint256(keccak256(\\\"odyssey.storage.PositionRegistry\\\")) - 1)) & ~bytes32(uint256(0xff));\\n\\n    function _getPositionRegistryStorage() private pure returns (PositionRegistryStorage storage $) {\\n        bytes32 location = PositionRegistryStorageLocation;\\n        assembly {\\n            $.slot := location\\n        }\\n    }\\n\\n    constructor() {\\n        _disableInitializers();\\n    }\\n\\n    function initialize(address owner_, address feeCollector_) external initializer {\\n        if (address(owner_) == address(0)) revert AddressIsNull();\\n        if (address(feeCollector_) == address(0)) revert AddressIsNull();\\n\\n        __Ownable_init_unchained(owner_);\\n\\n        PositionRegistryStorage storage $ = _getPositionRegistryStorage();\\n        $._nextStrategyId = 1;\\n        $._feeCollector = feeCollector_;\\n    }\\n\\n    /// @notice Add new strategy to the set\\n    /// @param implementation_ The strategy implementation\\n    /// @param feePolicy_ The fee policy\\n    function addStrategy(address implementation_, address feePolicy_) external onlyOwner returns (uint256 _strategyId) {\\n        if (implementation_ == address(0)) revert AddressIsNull();\\n        if (feePolicy_ == address(0)) revert AddressIsNull();\\n        if (strategyExists(implementation_, feePolicy_)) revert StrategyAlreadyExists();\\n\\n        PositionRegistryStorage storage $ = _getPositionRegistryStorage();\\n        _strategyId = $._nextStrategyId++;\\n        $._strategies[_strategyId] = Strategy({\\n            feePolicy: feePolicy_,\\n            isActive: true,\\n            implementations: new address[](0)\\n        });\\n        $._strategies[_strategyId].implementations.push(implementation_);\\n        $._strategyIds[implementation_][feePolicy_] = _strategyId;\\n\\n        emit StrategyAdded(_strategyId, implementation_, feePolicy_);\\n    }\\n\\n    /// @notice Deploy new position\\n    /// @param owner_ The position's owner (i.e. smart account)\\n    /// @param strategyId_ The strategy's id\\n    /// @param salt_ The create2 salt (allows user to have many positions for the same strategy)\\n    function deployPosition(address owner_, uint256 strategyId_, uint256 salt_) external returns (address _position) {\\n        if (owner_ == address(0)) revert AddressIsNull();\\n        if (!isStrategyActive(strategyId_)) revert StrategyIsNotActive();\\n\\n        _position = getPositionAddress(owner_, strategyId_, salt_);\\n        if (_position.code.length > 0) revert PositionAlreadyCreated(_position);\\n\\n        PositionRegistryStorage storage $ = _getPositionRegistryStorage();\\n        if (!$._positions.add(_position)) revert CouldNotAddNewPosition();\\n        if (!$._positionsOf[owner_].add(_position)) revert CouldNotSetNewOwner();\\n\\n        new ERC1967Proxy{salt: bytes32(salt_)}(\\n            implementationOf(strategyId_),\\n            abi.encodeWithSignature(\\\"initialize(uint256,address,address)\\\", strategyId_, owner_, address(this))\\n        );\\n\\n        emit PositionDeployed(owner_, strategyId_, _position);\\n    }\\n\\n    /// @notice Get position's deterministic address\\n    /// @param owner_ The position's owner (i.e. smart account)\\n    /// @param strategyId_ The strategy's id\\n    /// @param salt_ The create2 salt (allows user to have many positions for the same strategy)\\n    /// @return The deterministic address for the position params\\n    function getPositionAddress(address owner_, uint256 strategyId_, uint256 salt_) public view returns (address) {\\n        return\\n            Create2.computeAddress(\\n                bytes32(salt_),\\n                keccak256(\\n                    abi.encodePacked(\\n                        type(ERC1967Proxy).creationCode,\\n                        abi.encode(\\n                            implementationOf(strategyId_),\\n                            abi.encodeWithSignature(\\n                                \\\"initialize(uint256,address,address)\\\",\\n                                strategyId_,\\n                                owner_,\\n                                address(this)\\n                            )\\n                        )\\n                    )\\n                )\\n            );\\n    }\\n\\n    /// @notice Get the strategy's fee policy\\n    /// @param strategyId_ The strategy's id\\n    /// @return The fee policy's contract\\n    function feePolicyOf(uint256 strategyId_) external view returns (address) {\\n        PositionRegistryStorage storage $ = _getPositionRegistryStorage();\\n        return $._strategies[strategyId_].feePolicy;\\n    }\\n\\n    /// @notice Get the strategy's implementation versions\\n    /// @param strategyId_ The strategy's id\\n    /// @return All the strategy's implementation versions\\n    function implementationsOf(uint256 strategyId_) external view returns (address[] memory) {\\n        PositionRegistryStorage storage $ = _getPositionRegistryStorage();\\n        return $._strategies[strategyId_].implementations;\\n    }\\n\\n    /// @notice Get the strategy's latest implementation\\n    /// @param strategyId_ The strategy's id\\n    /// @return The latest strategy's implementation\\n    function implementationOf(uint256 strategyId_) public view returns (address) {\\n        PositionRegistryStorage storage $ = _getPositionRegistryStorage();\\n        address[] memory _implementations = $._strategies[strategyId_].implementations;\\n        return _implementations[_implementations.length - 1];\\n    }\\n\\n    /// @notice Get the implementation's index\\n    /// @param strategyId_ The strategy's id\\n    /// @param implementation_ A strategy's implementation contract\\n    /// @return _index The implementation's versions array index (where `index == length - 1` is the latest version)\\n    function implementationIndexOf(\\n        uint256 strategyId_,\\n        address implementation_\\n    ) external view returns (uint256 _index) {\\n        PositionRegistryStorage storage $ = _getPositionRegistryStorage();\\n        Strategy memory _strategy = $._strategies[strategyId_];\\n\\n        if (_strategy.implementations.length == 0) revert StrategyDoesNotExist();\\n\\n        _index = $._implementationIndexes[strategyId_][implementation_];\\n\\n        if (_strategy.implementations[_index] != implementation_) revert ImplementationDoesNotExist();\\n    }\\n\\n    /// @notice Check if calldata is whitelisted for execution.\\n    /// @param target_ The target contract address\\n    /// @param callData_ The calldata to execute\\n    /// @return true if the calldata is whitelisted, false otherwise\\n    function isCalldataWhitelisted(address target_, bytes calldata callData_) external view returns (bool) {\\n        PositionRegistryStorage storage $ = _getPositionRegistryStorage();\\n\\n        // Extract the 4-byte function selector from calldata\\n        bytes4 selector_ = callData_.length >= 4 ? bytes4(callData_) : bytes4(0);\\n\\n        // Hash the calldata parameters (excluding selector) for mapping key\\n        bytes32 dataHash = callData_.length > 4 ? keccak256(callData_[4:]) : keccak256(\\\"\\\");\\n        bytes32 emptyHash = keccak256(\\\"\\\");\\n\\n        // Check if target + selector + calldata is whitelisted\\n        if ($._allowedCalldata[target_][selector_][dataHash]) {\\n            return true;\\n        }\\n\\n        // Check if target + selector is whitelisted (ignoring calldata params)\\n        if ($._allowedCalldata[target_][selector_][emptyHash]) {\\n            return true;\\n        }\\n\\n        // Check if target is whitelisted for any calldata (empty calldata case)\\n        if ($._allowedCalldata[target_][bytes4(0)][emptyHash]) {\\n            return true;\\n        }\\n\\n        return false;\\n    }\\n\\n    /// @notice Get the positions of an account\\n    /// @dev This function is gas-intensive and should be used off-chain only\\n    /// @param account_ The position(s) owner\\n    /// @return The account's positions\\n    function positionsOf(address account_) external view returns (address[] memory) {\\n        PositionRegistryStorage storage $ = _getPositionRegistryStorage();\\n        return $._positionsOf[account_].values();\\n    }\\n\\n    /// @notice Get all positions\\n    /// @dev This function is gas-intensive and should be used off-chain only\\n    /// @return All the positions\\n    function getPositions() external view returns (address[] memory) {\\n        PositionRegistryStorage storage $ = _getPositionRegistryStorage();\\n        return $._positions.values();\\n    }\\n\\n    /// @notice Get fee collector\\n    /// @return _feeCollector The fee collector\\n    function feeCollector() public view returns (address _feeCollector) {\\n        PositionRegistryStorage storage $ = _getPositionRegistryStorage();\\n        return $._feeCollector;\\n    }\\n\\n    /// @notice Check if a position exists\\n    /// @return `true` if the address is a valid position\\n    function positionExists(address position_) public view returns (bool) {\\n        PositionRegistryStorage storage $ = _getPositionRegistryStorage();\\n        return $._positions.contains(position_);\\n    }\\n\\n    /// @notice Check if a strategy is active\\n    /// @param strategyId_ The strategy's id\\n    /// @return `true` if the strategy is active\\n    function isStrategyActive(uint256 strategyId_) public view returns (bool) {\\n        PositionRegistryStorage storage $ = _getPositionRegistryStorage();\\n        return $._strategies[strategyId_].isActive;\\n    }\\n\\n    /// @notice Check if a strategy exists\\n    /// @param implementation_ The strategy's implementation contract\\n    /// @param feePolicy_ The fee policy contract\\n    /// @return `true` if there is a `implementation:feePolicy` strategy pair\\n    function strategyExists(address implementation_, address feePolicy_) public view returns (bool) {\\n        return getStrategyId(implementation_, feePolicy_) != 0;\\n    }\\n\\n    /// @notice Get strategy's id\\n    /// @param implementation_ The strategy's implementation contract\\n    /// @param feePolicy_ The fee policy\\n    /// @return The strategy's id\\n    function getStrategyId(address implementation_, address feePolicy_) public view returns (uint256) {\\n        PositionRegistryStorage storage $ = _getPositionRegistryStorage();\\n        return $._strategyIds[implementation_][feePolicy_];\\n    }\\n\\n    /// @notice Get all keepers\\n    /// @return All keepers\\n    function getKeepers() external view returns (address[] memory) {\\n        return _getPositionRegistryStorage()._keepers.values();\\n    }\\n\\n    /// @notice Check if an address is a keeper\\n    /// @param keeper_ The keeper address\\n    /// @return `true` if the address is a keeper\\n    function isKeeper(address keeper_) external view returns (bool) {\\n        return _getPositionRegistryStorage()._keepers.contains(keeper_);\\n    }\\n\\n    /// @notice Check if a strategy exists\\n    /// @param strategyId_ The strategy's id\\n    /// @return `true` if the id corresponds to a valid strategy\\n    function strategyExists(uint256 strategyId_) public view returns (bool) {\\n        PositionRegistryStorage storage $ = _getPositionRegistryStorage();\\n        return $._strategies[strategyId_].feePolicy != address(0);\\n    }\\n\\n    /// @notice Update a position's owner\\n    /// @dev This function is called from the position itself and can be only initiated by the owner\\n    function updateOwnerOf(address owner_, address newOwner_) external {\\n        if (owner_ == address(0) || newOwner_ == address(0)) revert AddressIsNull();\\n        address _position = msg.sender;\\n        if (!positionExists(_position)) revert SenderIsNotAValidPosition();\\n\\n        PositionRegistryStorage storage $ = _getPositionRegistryStorage();\\n        if (!$._positionsOf[owner_].remove(_position)) revert CouldNotUnsetCurrentOwner();\\n        if (!$._positionsOf[newOwner_].add(_position)) revert CouldNotSetNewOwner();\\n\\n        emit PositionOwnerUpdated(_position, owner_, newOwner_);\\n    }\\n\\n    /// @notice Add a keeper\\n    function addKeeper(address keeper_) external onlyOwner {\\n        if (keeper_ == address(0)) revert AddressIsNull();\\n\\n        PositionRegistryStorage storage $ = _getPositionRegistryStorage();\\n        if (!$._keepers.add(keeper_)) revert CouldNotAddKeeper();\\n\\n        emit KeeperAdded(keeper_);\\n    }\\n\\n    /// @notice Remove a keeper\\n    function removeKeeper(address keeper_) external onlyOwner {\\n        if (keeper_ == address(0)) revert AddressIsNull();\\n\\n        PositionRegistryStorage storage $ = _getPositionRegistryStorage();\\n        if (!$._keepers.remove(keeper_)) revert CouldNotRemoveKeeper();\\n\\n        emit KeeperRemoved(keeper_);\\n    }\\n\\n    /// @notice Update a strategy's fee policy\\n    function updateFeePolicy(uint256 strategyId_, address newFeePolicy_) external onlyOwner {\\n        if (!isStrategyActive(strategyId_)) revert StrategyIsNotActive();\\n        if (newFeePolicy_ == address(0)) revert AddressIsNull();\\n\\n        PositionRegistryStorage storage $ = _getPositionRegistryStorage();\\n        address _currentImpl = implementationOf(strategyId_);\\n        address _currentFeePolicy = $._strategies[strategyId_].feePolicy;\\n\\n        if (strategyExists(_currentImpl, newFeePolicy_)) revert StrategyAlreadyExists();\\n\\n        $._strategies[strategyId_].feePolicy = newFeePolicy_;\\n        $._strategyIds[_currentImpl][newFeePolicy_] = strategyId_;\\n        delete $._strategyIds[_currentImpl][_currentFeePolicy];\\n\\n        emit FeePolicyUpdated(strategyId_, newFeePolicy_);\\n    }\\n\\n    /// @notice Update a strategy's implementation\\n    function updateImplementation(uint256 strategyId_, address newImplementation_) external onlyOwner {\\n        if (!strategyExists(strategyId_)) revert StrategyDoesNotExist();\\n        if (newImplementation_ == address(0)) revert AddressIsNull();\\n\\n        PositionRegistryStorage storage $ = _getPositionRegistryStorage();\\n        Strategy memory _strategy = $._strategies[strategyId_];\\n        uint256 _length = _strategy.implementations.length;\\n\\n        for (uint256 i; i < _length; ++i) {\\n            if (newImplementation_ == _strategy.implementations[i]) revert ImplementationAlreadyExists(i);\\n        }\\n\\n        address _currentFeePolicy = _strategy.feePolicy;\\n\\n        if (strategyExists(newImplementation_, _currentFeePolicy)) revert StrategyAlreadyExists();\\n\\n        $._strategies[strategyId_].implementations.push(newImplementation_);\\n        $._implementationIndexes[strategyId_][newImplementation_] = _length;\\n        $._strategyIds[newImplementation_][_currentFeePolicy] = strategyId_;\\n\\n        address _currentImpl = _strategy.implementations[_length - 1];\\n        delete $._strategyIds[_currentImpl][_currentFeePolicy];\\n\\n        emit ImplementationUpdated(strategyId_, newImplementation_);\\n    }\\n\\n    /// @notice Update active flag for a strategy\\n    function updateIsActive(uint256 strategyId_, bool isActive_) external onlyOwner {\\n        if (!strategyExists(strategyId_)) revert StrategyDoesNotExist();\\n\\n        PositionRegistryStorage storage $ = _getPositionRegistryStorage();\\n\\n        $._strategies[strategyId_].isActive = isActive_;\\n\\n        emit IsActiveUpdated(strategyId_, isActive_);\\n    }\\n\\n    /// @notice Update fee collector\\n    function updateFeeCollector(address newFeeCollector_) external onlyOwner {\\n        if (newFeeCollector_ == address(0)) revert AddressIsNull();\\n\\n        PositionRegistryStorage storage $ = _getPositionRegistryStorage();\\n        address _current = $._feeCollector;\\n        $._feeCollector = newFeeCollector_;\\n\\n        emit FeeCollectorUpdated(_current, newFeeCollector_);\\n    }\\n\\n    /// @notice Add calldata to whitelist\\n    /// Allows to call any function of given target contract or allows to call specific target and selector only.\\n    /// For more strict control, add function arguments in whitelist\\n    /// @param target_ The target contract address\\n    /// @param calldata_ The calldata (empty means any calldata)\\n    function addCalldataToWhitelist(address target_, bytes calldata calldata_) external onlyOwner {\\n        PositionRegistryStorage storage $ = _getPositionRegistryStorage();\\n        bytes4 selector_ = calldata_.length >= 4 ? bytes4(calldata_) : bytes4(0);\\n        bytes32 calldataHash = calldata_.length > 4 ? keccak256(calldata_[4:]) : keccak256(\\\"\\\");\\n        $._allowedCalldata[target_][selector_][calldataHash] = true;\\n        emit CalldataAddedToWhitelist(target_, calldata_);\\n    }\\n\\n    /// @notice Remove calldata from whitelist\\n    /// @param target_ The target contract address\\n    /// @param calldata_ The calldata\\n    function removeCalldataFromWhitelist(address target_, bytes calldata calldata_) external onlyOwner {\\n        PositionRegistryStorage storage $ = _getPositionRegistryStorage();\\n        bytes4 selector_ = calldata_.length >= 4 ? bytes4(calldata_) : bytes4(0);\\n        bytes32 calldataHash = calldata_.length > 4 ? keccak256(calldata_[4:]) : keccak256(\\\"\\\");\\n        $._allowedCalldata[target_][selector_][calldataHash] = false;\\n\\n        emit CalldataRemovedFromWhitelist(target_, calldata_);\\n    }\\n}\\n\",\"keccak256\":\"0x8204ae661b2c7990f45c78c95354428486fe7caa1878c805c8515d0633102094\",\"license\":\"MIT\"}},\"version\":1}",
+  "bytecode": "0x6080604052348015600f57600080fd5b506016601a565b60ca565b7ff0c57e16840df040f15088dc2f81fe391c3923bec73e23a9662efc9c229c6a00805468010000000000000000900460ff161560695760405163f92ee8a960e01b815260040160405180910390fd5b80546001600160401b039081161460c75780546001600160401b0319166001600160401b0390811782556040519081527fc7f505b2f371ae2175ee4913f4499e1f2633a7b5936321eed1cdaeb6115181d29060200160405180910390a15b50565b612573806100d96000396000f3fe608060405234801561001057600080fd5b50600436106101e55760003560e01c8063802758601161010f578063b105e39f116100a2578063d22b0e8811610071578063d22b0e88146103fe578063d2c35ce814610411578063f2fde38b14610424578063f867d46b1461043757600080fd5b8063b105e39f146103c8578063c415b95c146103d0578063c847c301146103d8578063cefb1b45146103eb57600080fd5b80639a13f93d116100de5780639a13f93d1461037c578063a24209761461038f578063a8e8283c146103a2578063b07defc8146103b557600080fd5b806380275860146103465780638636f07e1461034e5780638da5cb5b14610361578063902a92481461036957600080fd5b80634032b72b116101875780636ba42aaa116101565780636ba42aaa146102f55780636ce68a3414610318578063715018a61461032b5780637f84e7a11461033357600080fd5b80634032b72b146102a9578063485cc955146102bc5780634caa12dd146102cf578063559d4398146102e257600080fd5b806318066943116101c357806318066943146102385780631a5efd3f1461024b578063324fe18114610276578063394bfcd01461028957600080fd5b806311a51abf146101ea57806314ae9f2e146101ff57806315268c6d14610212575b600080fd5b6101fd6101f8366004611da8565b61044a565b005b6101fd61020d366004611dd4565b6106e1565b610225610220366004611def565b61077e565b6040519081526020015b60405180910390f35b610225610246366004611def565b6107bd565b61025e610259366004611e19565b61096a565b6040516001600160a01b03909116815260200161022f565b6101fd610284366004611e32565b610996565b61029c610297366004611e19565b610a8f565b60405161022f9190611eb7565b6101fd6102b7366004611dd4565b610b0c565b6101fd6102ca366004611def565b610ba9565b61025e6102dd366004611f03565b610d32565b6102256102f0366004611da8565b610e05565b610308610303366004611dd4565b610f48565b604051901515815260200161022f565b610308610326366004611e19565b610f5f565b6101fd610f8d565b610308610341366004611def565b610fa1565b61029c610fb6565b61025e61035c366004611e19565b610fd6565b61025e61107d565b610308610377366004611e19565b6110b2565b6101fd61038a366004611def565b6110df565b61025e61039d366004611f03565b611220565b6103086103b0366004611e32565b6113fd565b6103086103c3366004611dd4565b611568565b61029c611582565b61025e61159c565b6101fd6103e6366004611f36565b6115a7565b6101fd6103f9366004611da8565b61164f565b6101fd61040c366004611e32565b611793565b6101fd61041f366004611dd4565b61187f565b6101fd610432366004611dd4565b61190a565b61029c610445366004611dd4565b611948565b61045261197a565b61045b82610f5f565b61047857604051635737b5dd60e01b815260040160405180910390fd5b6001600160a01b03811661049f5760405163fb7566d760e01b815260040160405180910390fd5b60006104a96119ac565b600084815260038201602090815260408083208151815460809481028201850190935260608101838152959650939490928492849184018282801561051757602002820191906000526020600020905b81546001600160a01b031681526001909101906020018083116104f9575b5050509183525050600191909101546001600160a01b0381166020830152600160a01b900460ff16151560409091015280515190915060005b818110156105b557825180518290811061056c5761056c611f6b565b60200260200101516001600160a01b0316856001600160a01b0316036105ad5760405163a9617d1b60e01b8152600481018290526024015b60405180910390fd5b600101610550565b5060208201516105c58582610fa1565b156105e35760405163c45546f760e01b815260040160405180910390fd5b600086815260038501602090815260408083208054600180820183559185528385200180546001600160a01b0319166001600160a01b038b81169182179092558b865260048a01855283862090865284528285208790556002890184528285209086168552909252822088905584519061065d9085611f97565b8151811061066d5761066d611f6b565b6020908102919091018101516001600160a01b0380821660009081526002890184526040808220878416835285528082209190915551908916815290925088917f9e1e0824a947e0ba18052c291bda7255ef6f22e3ba61685c0aea987223e3ad78910160405180910390a250505050505050565b6106e961197a565b6001600160a01b0381166107105760405163fb7566d760e01b815260040160405180910390fd5b600061071a6119ac565b90506107296008820183611a0e565b61074657604051633e3fff7960e21b815260040160405180910390fd5b6040516001600160a01b038316907fa7a775c2c8141f7985c111748ec31c11e5e44b83528e105c8d1d4e8e6b81cf8090600090a25050565b6000806107896119ac565b6001600160a01b03808616600090815260029092016020908152604080842092871684529190529020549150505b92915050565b60006107c761197a565b6001600160a01b0383166107ee5760405163fb7566d760e01b815260040160405180910390fd5b6001600160a01b0382166108155760405163fb7566d760e01b815260040160405180910390fd5b61081f8383610fa1565b1561083d5760405163c45546f760e01b815260040160405180910390fd5b60006108476119ac565b600181018054919250600061085b83611faa565b909155506040805160006060820181815260808301845282526001600160a01b03871660208084019190915260018385015284825260038601815292902081518051949650919390926108b2928492910190611d05565b50602082810151600192830180546040958601511515600160a01b026001600160a81b03199091166001600160a01b0393841617179055600086815260038601835284812080549485018155815282812090930180548983166001600160a01b0319919091168117909155808452600286018352848420918816808552919092528383208690559251909185917f561a4157dc3fa8232093210128e37cf66a9ab7c98d22ed52f341d09c214da3649190a45092915050565b6000806109756119ac565b6000938452600301602052505060409020600101546001600160a01b031690565b61099e61197a565b60006109a86119ac565b9050600060048310156109bc5760006109c6565b6109c68385611fc3565b90506000600484116109e65760008051602061251e833981519152610a0a565b6109f38460048188611ff9565b604051610a01929190612023565b60405180910390205b6001600160a01b0387166000818152600a8601602090815260408083206001600160e01b031988168452825280832085845290915290819020805460ff1916905551919250907fb33d2b997f534cc3d1db1fb4428900eb8a074975637b05dc25f927faf90c462690610a7f9088908890612033565b60405180910390a2505050505050565b60606000610a9b6119ac565b60008481526003820160209081526040918290208054835181840281018401909452808452939450919290830182828015610aff57602002820191906000526020600020905b81546001600160a01b03168152600190910190602001808311610ae1575b5050505050915050919050565b610b1461197a565b6001600160a01b038116610b3b5760405163fb7566d760e01b815260040160405180910390fd5b6000610b456119ac565b9050610b546008820183611a23565b610b7157604051635febf51b60e11b815260040160405180910390fd5b6040516001600160a01b038316907f1584773458d98c71b34a270ee1100b3a42889bf91e3b7a858563b684c24d838e90600090a25050565b7ff0c57e16840df040f15088dc2f81fe391c3923bec73e23a9662efc9c229c6a008054600160401b810460ff16159067ffffffffffffffff16600081158015610bef5750825b905060008267ffffffffffffffff166001148015610c0c5750303b155b905081158015610c1a575080155b15610c385760405163f92ee8a960e01b815260040160405180910390fd5b845467ffffffffffffffff191660011785558315610c6257845460ff60401b1916600160401b1785555b6001600160a01b038716610c895760405163fb7566d760e01b815260040160405180910390fd5b6001600160a01b038616610cb05760405163fb7566d760e01b815260040160405180910390fd5b610cb987611a38565b6000610cc36119ac565b60018181015580546001600160a01b0319166001600160a01b038916179055508315610d2957845460ff60401b19168555604051600181527fc7f505b2f371ae2175ee4913f4499e1f2633a7b5936321eed1cdaeb6115181d29060200160405180910390a15b50505050505050565b6000610dfb8260001b60405180602001610d4b90611d6a565b601f1982820381018352601f90910116604052610d6786610fd6565b604051602481018890526001600160a01b038916604482015230606482015260840160408051601f19818403018152918152602080830180516001600160e01b0316630b4988fd60e41b1790529051610dc293929101612086565b60408051601f1981840301815290829052610de092916020016120c8565b60405160208183030381529060405280519060200120611a40565b90505b9392505050565b600080610e106119ac565b6000858152600382016020908152604080832081518154608094810282018501909352606081018381529596509394909284928491840182828015610e7e57602002820191906000526020600020905b81546001600160a01b03168152600190910190602001808311610e60575b5050509183525050600191909101546001600160a01b0381166020830152600160a01b900460ff161515604090910152805151909150600003610ed457604051635737b5dd60e01b815260040160405180910390fd5b600085815260048301602090815260408083206001600160a01b038816808552925290912054825180519195509085908110610f1257610f12611f6b565b60200260200101516001600160a01b031614610f405760405162218f8560e61b815260040160405180910390fd5b505092915050565b60006107b782610f566119ac565b60080190611a4d565b600080610f6a6119ac565b6000938452600301602052505060409020600101546001600160a01b0316151590565b610f9561197a565b610f9f6000611a6f565b565b6000610fad838361077e565b15159392505050565b60606000610fc26119ac565b9050610fd081600501611ae0565b91505090565b600080610fe16119ac565b600084815260038201602090815260408083208054825181850281018501909352808352949550929390929183018282801561104657602002820191906000526020600020905b81546001600160a01b03168152600190910190602001808311611028575b50505050509050806001825161105c9190611f97565b8151811061106c5761106c611f6b565b602002602001015192505050919050565b6000807f9016d09d72d40fdae2fd8ceac6b6234c7706214fd39c1cd1e609a0528c1993005b546001600160a01b031692915050565b6000806110bd6119ac565b600093845260030160205250506040902060010154600160a01b900460ff1690565b6001600160a01b03821615806110fc57506001600160a01b038116155b1561111a5760405163fb7566d760e01b815260040160405180910390fd5b3361112481611568565b6111415760405163461b524360e11b815260040160405180910390fd5b600061114b6119ac565b6001600160a01b038516600090815260078201602052604090209091506111729083611a0e565b61118f57604051633eb96ce960e11b815260040160405180910390fd5b6001600160a01b038316600090815260078201602052604090206111b39083611a23565b6111d057604051631610e07d60e21b815260040160405180910390fd5b826001600160a01b0316846001600160a01b0316836001600160a01b03167f41a965df16ac7ef7d973b4b923cc38199813acd25a37f4c86251cbae68b80fa560405160405180910390a450505050565b60006001600160a01b0384166112495760405163fb7566d760e01b815260040160405180910390fd5b611252836110b2565b61126f5760405163432aa98d60e11b815260040160405180910390fd5b61127a848484610d32565b90506001600160a01b0381163b156112b0576040516316545ce760e21b81526001600160a01b03821660048201526024016105a4565b60006112ba6119ac565b90506112c96005820183611a23565b6112e6576040516389b66a9360e01b815260040160405180910390fd5b6001600160a01b0385166000908152600782016020526040902061130a9083611a23565b61132757604051631610e07d60e21b815260040160405180910390fd5b8261133185610fd6565b604051602481018790526001600160a01b038816604482015230606482015260840160408051601f198184030181529181526020820180516001600160e01b0316630b4988fd60e41b1790525161138790611d6a565b611392929190612086565b8190604051809103906000f59050801580156113b2573d6000803e3d6000fd5b5050816001600160a01b031684866001600160a01b03167f345dc600434fa0c80d61b338893826e451f045ffaf9e427626e734962c09fef660405160405180910390a4509392505050565b6000806114086119ac565b90506000600484101561141c576000611426565b6114268486611fc3565b90506000600485116114465760008051602061251e83398151915261146a565b6114538560048189611ff9565b604051611461929190612023565b60405180910390205b6001600160a01b0388166000908152600a8501602090815260408083206001600160e01b031987168452825280832084845290915290205490915060008051602061251e8339815191529060ff16156114ca576001945050505050610dfe565b6001600160a01b0388166000908152600a8501602090815260408083206001600160e01b031987168452825280832084845290915290205460ff1615611517576001945050505050610dfe565b6001600160a01b0388166000908152600a850160209081526040808320838052825280832084845290915290205460ff161561155a576001945050505050610dfe565b506000979650505050505050565b6000806115736119ac565b9050610dfe6005820184611a4d565b606061159761158f6119ac565b600801611ae0565b905090565b6000806110a26119ac565b6115af61197a565b6115b882610f5f565b6115d557604051635737b5dd60e01b815260040160405180910390fd5b60006115df6119ac565b6000848152600382016020526040908190206001018054851515600160a01b0260ff60a01b199091161790555190915083907f50737735a7b77dd799bc4f8c7ad312507df2b6d0f97c49c755732561b0c06ee49061164290851515815260200190565b60405180910390a2505050565b61165761197a565b611660826110b2565b61167d5760405163432aa98d60e11b815260040160405180910390fd5b6001600160a01b0381166116a45760405163fb7566d760e01b815260040160405180910390fd5b60006116ae6119ac565b905060006116bb84610fd6565b60008581526003840160205260409020600101549091506001600160a01b03166116e58285610fa1565b156117035760405163c45546f760e01b815260040160405180910390fd5b6000858152600384016020908152604080832060010180546001600160a01b0319166001600160a01b03898116918217909255868216855260028801845282852081865284528285208a90559085168452818420939093555191825286917f116f33a76f853ea020222cab71216252a550f64ccf8dac884879290340ac7150910160405180910390a25050505050565b61179b61197a565b60006117a56119ac565b9050600060048310156117b95760006117c3565b6117c38385611fc3565b90506000600484116117e35760008051602061251e833981519152611807565b6117f08460048188611ff9565b6040516117fe929190612023565b60405180910390205b6001600160a01b0387166000818152600a8601602090815260408083206001600160e01b031988168452825280832085845290915290819020805460ff1916600117905551919250907f174f856c63aba72f464c38d1fd07ae31eacab832272a5accc1dcc9a80a2e4c1f90610a7f9088908890612033565b61188761197a565b6001600160a01b0381166118ae5760405163fb7566d760e01b815260040160405180910390fd5b60006118b86119ac565b80546001600160a01b038481166001600160a01b031983168117845560405193945091169182907f5d16ad41baeb009cd23eb8f6c7cde5c2e0cd5acf4a33926ab488875c37c37f3890600090a3505050565b61191261197a565b6001600160a01b03811661193c57604051631e4fbdf760e01b8152600060048201526024016105a4565b61194581611a6f565b50565b606060006119546119ac565b6001600160a01b03841660009081526007820160205260409020909150610dfe90611ae0565b3361198361107d565b6001600160a01b031614610f9f5760405163118cdaa760e01b81523360048201526024016105a4565b60008060ff196119dd60017f5a11c2c4a2fa7ba042d1b6db404c9e81cecf2324892b1d8d1e2749d9e7e5cf1d611f97565b6040516020016119ef91815260200190565b60408051601f1981840301815291905280516020909101201692915050565b6000610dfe836001600160a01b038416611aed565b6000610dfe836001600160a01b038416611be7565b611912611c36565b6000610dfe838330611c7f565b6001600160a01b03811660009081526001830160205260408120541515610dfe565b7f9016d09d72d40fdae2fd8ceac6b6234c7706214fd39c1cd1e609a0528c19930080546001600160a01b031981166001600160a01b03848116918217845560405192169182907f8be0079c531659141344cd1fd0a4f28419497f9722a3daafe3b4186f6b6457e090600090a3505050565b60606000610dfe83611ca9565b60008181526001830160205260408120548015611bd6576000611b11600183611f97565b8554909150600090611b2590600190611f97565b9050808214611b8a576000866000018281548110611b4557611b45611f6b565b9060005260206000200154905080876000018481548110611b6857611b68611f6b565b6000918252602080832090910192909255918252600188019052604090208390555b8554869080611b9b57611b9b6120f7565b6001900381819060005260206000200160009055905585600101600086815260200190815260200160002060009055600193505050506107b7565b60009150506107b7565b5092915050565b6000818152600183016020526040812054611c2e575081546001818101845560008481526020808220909301849055845484825282860190935260409020919091556107b7565b5060006107b7565b7ff0c57e16840df040f15088dc2f81fe391c3923bec73e23a9662efc9c229c6a0054600160401b900460ff16610f9f57604051631afcd79f60e31b815260040160405180910390fd5b6000604051836040820152846020820152828152600b8101905060ff815360559020949350505050565b606081600001805480602002602001604051908101604052809291908181526020018280548015611cf957602002820191906000526020600020905b815481526020019060010190808311611ce5575b50505050509050919050565b828054828255906000526020600020908101928215611d5a579160200282015b82811115611d5a57825182546001600160a01b0319166001600160a01b03909116178255602090920191600190910190611d25565b50611d66929150611d77565b5090565b6104108061210e83390190565b5b80821115611d665760008155600101611d78565b80356001600160a01b0381168114611da357600080fd5b919050565b60008060408385031215611dbb57600080fd5b82359150611dcb60208401611d8c565b90509250929050565b600060208284031215611de657600080fd5b610dfe82611d8c565b60008060408385031215611e0257600080fd5b611e0b83611d8c565b9150611dcb60208401611d8c565b600060208284031215611e2b57600080fd5b5035919050565b600080600060408486031215611e4757600080fd5b611e5084611d8c565b9250602084013567ffffffffffffffff811115611e6c57600080fd5b8401601f81018613611e7d57600080fd5b803567ffffffffffffffff811115611e9457600080fd5b866020828401011115611ea657600080fd5b939660209190910195509293505050565b602080825282518282018190526000918401906040840190835b81811015611ef85783516001600160a01b0316835260209384019390920191600101611ed1565b509095945050505050565b600080600060608486031215611f1857600080fd5b611f2184611d8c565b95602085013595506040909401359392505050565b60008060408385031215611f4957600080fd5b8235915060208301358015158114611f6057600080fd5b809150509250929050565b634e487b7160e01b600052603260045260246000fd5b634e487b7160e01b600052601160045260246000fd5b818103818111156107b7576107b7611f81565b600060018201611fbc57611fbc611f81565b5060010190565b80356001600160e01b03198116906004841015611be0576001600160e01b031960049490940360031b84901b1690921692915050565b6000808585111561200957600080fd5b8386111561201657600080fd5b5050820193919092039150565b8183823760009101908152919050565b60208152816020820152818360408301376000818301604090810191909152601f909201601f19160101919050565b60005b8381101561207d578181015183820152602001612065565b50506000910152565b60018060a01b038316815260406020820152600082518060408401526120b3816060850160208701612062565b601f01601f1916919091016060019392505050565b600083516120da818460208801612062565b8351908301906120ee818360208801612062565b01949350505050565b634e487b7160e01b600052603160045260246000fdfe608060405260405161041038038061041083398101604081905261002291610268565b61002c8282610033565b5050610358565b61003c82610092565b6040516001600160a01b038316907fbc7cd75a20ee27fd9adebab32041f755214dbc6bffa90cc0225b39da2e5c2d3b90600090a280511561008657610081828261010e565b505050565b61008e610185565b5050565b806001600160a01b03163b6000036100cd57604051634c9c8ce360e01b81526001600160a01b03821660048201526024015b60405180910390fd5b7f360894a13ba1a3210667c828492db98dca3e2076cc3735a920a3ca505d382bbc80546001600160a01b0319166001600160a01b0392909216919091179055565b6060600080846001600160a01b03168460405161012b919061033c565b600060405180830381855af49150503d8060008114610166576040519150601f19603f3d011682016040523d82523d6000602084013e61016b565b606091505b50909250905061017c8583836101a6565b95945050505050565b34156101a45760405163b398979f60e01b815260040160405180910390fd5b565b6060826101bb576101b682610205565b6101fe565b81511580156101d257506001600160a01b0384163b155b156101fb57604051639996b31560e01b81526001600160a01b03851660048201526024016100c4565b50805b9392505050565b8051156102155780518082602001fd5b604051630a12f52160e11b815260040160405180910390fd5b634e487b7160e01b600052604160045260246000fd5b60005b8381101561025f578181015183820152602001610247565b50506000910152565b6000806040838503121561027b57600080fd5b82516001600160a01b038116811461029257600080fd5b60208401519092506001600160401b038111156102ae57600080fd5b8301601f810185136102bf57600080fd5b80516001600160401b038111156102d8576102d861022e565b604051601f8201601f19908116603f011681016001600160401b03811182821017156103065761030661022e565b60405281815282820160200187101561031e57600080fd5b61032f826020830160208601610244565b8093505050509250929050565b6000825161034e818460208701610244565b9190910192915050565b60aa806103666000396000f3fe6080604052600a600c565b005b60186014601a565b6051565b565b6000604c7f360894a13ba1a3210667c828492db98dca3e2076cc3735a920a3ca505d382bbc546001600160a01b031690565b905090565b3660008037600080366000845af43d6000803e808015606f573d6000f35b3d6000fdfea2646970667358221220abcb33ad80e16c63240df164840d982240a92ea644afa0981c46595926823ad164736f6c634300081d0033c5d2460186f7233c927e7db2dcc703c0e500b653ca82273b7bfad8045d85a470a2646970667358221220def083db6ff7382ba0d8edb1b4af8eab63edeba7471bdcb1bee289d74562f64064736f6c634300081d0033",
+  "deployedBytecode": "0x608060405234801561001057600080fd5b50600436106101e55760003560e01c8063802758601161010f578063b105e39f116100a2578063d22b0e8811610071578063d22b0e88146103fe578063d2c35ce814610411578063f2fde38b14610424578063f867d46b1461043757600080fd5b8063b105e39f146103c8578063c415b95c146103d0578063c847c301146103d8578063cefb1b45146103eb57600080fd5b80639a13f93d116100de5780639a13f93d1461037c578063a24209761461038f578063a8e8283c146103a2578063b07defc8146103b557600080fd5b806380275860146103465780638636f07e1461034e5780638da5cb5b14610361578063902a92481461036957600080fd5b80634032b72b116101875780636ba42aaa116101565780636ba42aaa146102f55780636ce68a3414610318578063715018a61461032b5780637f84e7a11461033357600080fd5b80634032b72b146102a9578063485cc955146102bc5780634caa12dd146102cf578063559d4398146102e257600080fd5b806318066943116101c357806318066943146102385780631a5efd3f1461024b578063324fe18114610276578063394bfcd01461028957600080fd5b806311a51abf146101ea57806314ae9f2e146101ff57806315268c6d14610212575b600080fd5b6101fd6101f8366004611da8565b61044a565b005b6101fd61020d366004611dd4565b6106e1565b610225610220366004611def565b61077e565b6040519081526020015b60405180910390f35b610225610246366004611def565b6107bd565b61025e610259366004611e19565b61096a565b6040516001600160a01b03909116815260200161022f565b6101fd610284366004611e32565b610996565b61029c610297366004611e19565b610a8f565b60405161022f9190611eb7565b6101fd6102b7366004611dd4565b610b0c565b6101fd6102ca366004611def565b610ba9565b61025e6102dd366004611f03565b610d32565b6102256102f0366004611da8565b610e05565b610308610303366004611dd4565b610f48565b604051901515815260200161022f565b610308610326366004611e19565b610f5f565b6101fd610f8d565b610308610341366004611def565b610fa1565b61029c610fb6565b61025e61035c366004611e19565b610fd6565b61025e61107d565b610308610377366004611e19565b6110b2565b6101fd61038a366004611def565b6110df565b61025e61039d366004611f03565b611220565b6103086103b0366004611e32565b6113fd565b6103086103c3366004611dd4565b611568565b61029c611582565b61025e61159c565b6101fd6103e6366004611f36565b6115a7565b6101fd6103f9366004611da8565b61164f565b6101fd61040c366004611e32565b611793565b6101fd61041f366004611dd4565b61187f565b6101fd610432366004611dd4565b61190a565b61029c610445366004611dd4565b611948565b61045261197a565b61045b82610f5f565b61047857604051635737b5dd60e01b815260040160405180910390fd5b6001600160a01b03811661049f5760405163fb7566d760e01b815260040160405180910390fd5b60006104a96119ac565b600084815260038201602090815260408083208151815460809481028201850190935260608101838152959650939490928492849184018282801561051757602002820191906000526020600020905b81546001600160a01b031681526001909101906020018083116104f9575b5050509183525050600191909101546001600160a01b0381166020830152600160a01b900460ff16151560409091015280515190915060005b818110156105b557825180518290811061056c5761056c611f6b565b60200260200101516001600160a01b0316856001600160a01b0316036105ad5760405163a9617d1b60e01b8152600481018290526024015b60405180910390fd5b600101610550565b5060208201516105c58582610fa1565b156105e35760405163c45546f760e01b815260040160405180910390fd5b600086815260038501602090815260408083208054600180820183559185528385200180546001600160a01b0319166001600160a01b038b81169182179092558b865260048a01855283862090865284528285208790556002890184528285209086168552909252822088905584519061065d9085611f97565b8151811061066d5761066d611f6b565b6020908102919091018101516001600160a01b0380821660009081526002890184526040808220878416835285528082209190915551908916815290925088917f9e1e0824a947e0ba18052c291bda7255ef6f22e3ba61685c0aea987223e3ad78910160405180910390a250505050505050565b6106e961197a565b6001600160a01b0381166107105760405163fb7566d760e01b815260040160405180910390fd5b600061071a6119ac565b90506107296008820183611a0e565b61074657604051633e3fff7960e21b815260040160405180910390fd5b6040516001600160a01b038316907fa7a775c2c8141f7985c111748ec31c11e5e44b83528e105c8d1d4e8e6b81cf8090600090a25050565b6000806107896119ac565b6001600160a01b03808616600090815260029092016020908152604080842092871684529190529020549150505b92915050565b60006107c761197a565b6001600160a01b0383166107ee5760405163fb7566d760e01b815260040160405180910390fd5b6001600160a01b0382166108155760405163fb7566d760e01b815260040160405180910390fd5b61081f8383610fa1565b1561083d5760405163c45546f760e01b815260040160405180910390fd5b60006108476119ac565b600181018054919250600061085b83611faa565b909155506040805160006060820181815260808301845282526001600160a01b03871660208084019190915260018385015284825260038601815292902081518051949650919390926108b2928492910190611d05565b50602082810151600192830180546040958601511515600160a01b026001600160a81b03199091166001600160a01b0393841617179055600086815260038601835284812080549485018155815282812090930180548983166001600160a01b0319919091168117909155808452600286018352848420918816808552919092528383208690559251909185917f561a4157dc3fa8232093210128e37cf66a9ab7c98d22ed52f341d09c214da3649190a45092915050565b6000806109756119ac565b6000938452600301602052505060409020600101546001600160a01b031690565b61099e61197a565b60006109a86119ac565b9050600060048310156109bc5760006109c6565b6109c68385611fc3565b90506000600484116109e65760008051602061251e833981519152610a0a565b6109f38460048188611ff9565b604051610a01929190612023565b60405180910390205b6001600160a01b0387166000818152600a8601602090815260408083206001600160e01b031988168452825280832085845290915290819020805460ff1916905551919250907fb33d2b997f534cc3d1db1fb4428900eb8a074975637b05dc25f927faf90c462690610a7f9088908890612033565b60405180910390a2505050505050565b60606000610a9b6119ac565b60008481526003820160209081526040918290208054835181840281018401909452808452939450919290830182828015610aff57602002820191906000526020600020905b81546001600160a01b03168152600190910190602001808311610ae1575b5050505050915050919050565b610b1461197a565b6001600160a01b038116610b3b5760405163fb7566d760e01b815260040160405180910390fd5b6000610b456119ac565b9050610b546008820183611a23565b610b7157604051635febf51b60e11b815260040160405180910390fd5b6040516001600160a01b038316907f1584773458d98c71b34a270ee1100b3a42889bf91e3b7a858563b684c24d838e90600090a25050565b7ff0c57e16840df040f15088dc2f81fe391c3923bec73e23a9662efc9c229c6a008054600160401b810460ff16159067ffffffffffffffff16600081158015610bef5750825b905060008267ffffffffffffffff166001148015610c0c5750303b155b905081158015610c1a575080155b15610c385760405163f92ee8a960e01b815260040160405180910390fd5b845467ffffffffffffffff191660011785558315610c6257845460ff60401b1916600160401b1785555b6001600160a01b038716610c895760405163fb7566d760e01b815260040160405180910390fd5b6001600160a01b038616610cb05760405163fb7566d760e01b815260040160405180910390fd5b610cb987611a38565b6000610cc36119ac565b60018181015580546001600160a01b0319166001600160a01b038916179055508315610d2957845460ff60401b19168555604051600181527fc7f505b2f371ae2175ee4913f4499e1f2633a7b5936321eed1cdaeb6115181d29060200160405180910390a15b50505050505050565b6000610dfb8260001b60405180602001610d4b90611d6a565b601f1982820381018352601f90910116604052610d6786610fd6565b604051602481018890526001600160a01b038916604482015230606482015260840160408051601f19818403018152918152602080830180516001600160e01b0316630b4988fd60e41b1790529051610dc293929101612086565b60408051601f1981840301815290829052610de092916020016120c8565b60405160208183030381529060405280519060200120611a40565b90505b9392505050565b600080610e106119ac565b6000858152600382016020908152604080832081518154608094810282018501909352606081018381529596509394909284928491840182828015610e7e57602002820191906000526020600020905b81546001600160a01b03168152600190910190602001808311610e60575b5050509183525050600191909101546001600160a01b0381166020830152600160a01b900460ff161515604090910152805151909150600003610ed457604051635737b5dd60e01b815260040160405180910390fd5b600085815260048301602090815260408083206001600160a01b038816808552925290912054825180519195509085908110610f1257610f12611f6b565b60200260200101516001600160a01b031614610f405760405162218f8560e61b815260040160405180910390fd5b505092915050565b60006107b782610f566119ac565b60080190611a4d565b600080610f6a6119ac565b6000938452600301602052505060409020600101546001600160a01b0316151590565b610f9561197a565b610f9f6000611a6f565b565b6000610fad838361077e565b15159392505050565b60606000610fc26119ac565b9050610fd081600501611ae0565b91505090565b600080610fe16119ac565b600084815260038201602090815260408083208054825181850281018501909352808352949550929390929183018282801561104657602002820191906000526020600020905b81546001600160a01b03168152600190910190602001808311611028575b50505050509050806001825161105c9190611f97565b8151811061106c5761106c611f6b565b602002602001015192505050919050565b6000807f9016d09d72d40fdae2fd8ceac6b6234c7706214fd39c1cd1e609a0528c1993005b546001600160a01b031692915050565b6000806110bd6119ac565b600093845260030160205250506040902060010154600160a01b900460ff1690565b6001600160a01b03821615806110fc57506001600160a01b038116155b1561111a5760405163fb7566d760e01b815260040160405180910390fd5b3361112481611568565b6111415760405163461b524360e11b815260040160405180910390fd5b600061114b6119ac565b6001600160a01b038516600090815260078201602052604090209091506111729083611a0e565b61118f57604051633eb96ce960e11b815260040160405180910390fd5b6001600160a01b038316600090815260078201602052604090206111b39083611a23565b6111d057604051631610e07d60e21b815260040160405180910390fd5b826001600160a01b0316846001600160a01b0316836001600160a01b03167f41a965df16ac7ef7d973b4b923cc38199813acd25a37f4c86251cbae68b80fa560405160405180910390a450505050565b60006001600160a01b0384166112495760405163fb7566d760e01b815260040160405180910390fd5b611252836110b2565b61126f5760405163432aa98d60e11b815260040160405180910390fd5b61127a848484610d32565b90506001600160a01b0381163b156112b0576040516316545ce760e21b81526001600160a01b03821660048201526024016105a4565b60006112ba6119ac565b90506112c96005820183611a23565b6112e6576040516389b66a9360e01b815260040160405180910390fd5b6001600160a01b0385166000908152600782016020526040902061130a9083611a23565b61132757604051631610e07d60e21b815260040160405180910390fd5b8261133185610fd6565b604051602481018790526001600160a01b038816604482015230606482015260840160408051601f198184030181529181526020820180516001600160e01b0316630b4988fd60e41b1790525161138790611d6a565b611392929190612086565b8190604051809103906000f59050801580156113b2573d6000803e3d6000fd5b5050816001600160a01b031684866001600160a01b03167f345dc600434fa0c80d61b338893826e451f045ffaf9e427626e734962c09fef660405160405180910390a4509392505050565b6000806114086119ac565b90506000600484101561141c576000611426565b6114268486611fc3565b90506000600485116114465760008051602061251e83398151915261146a565b6114538560048189611ff9565b604051611461929190612023565b60405180910390205b6001600160a01b0388166000908152600a8501602090815260408083206001600160e01b031987168452825280832084845290915290205490915060008051602061251e8339815191529060ff16156114ca576001945050505050610dfe565b6001600160a01b0388166000908152600a8501602090815260408083206001600160e01b031987168452825280832084845290915290205460ff1615611517576001945050505050610dfe565b6001600160a01b0388166000908152600a850160209081526040808320838052825280832084845290915290205460ff161561155a576001945050505050610dfe565b506000979650505050505050565b6000806115736119ac565b9050610dfe6005820184611a4d565b606061159761158f6119ac565b600801611ae0565b905090565b6000806110a26119ac565b6115af61197a565b6115b882610f5f565b6115d557604051635737b5dd60e01b815260040160405180910390fd5b60006115df6119ac565b6000848152600382016020526040908190206001018054851515600160a01b0260ff60a01b199091161790555190915083907f50737735a7b77dd799bc4f8c7ad312507df2b6d0f97c49c755732561b0c06ee49061164290851515815260200190565b60405180910390a2505050565b61165761197a565b611660826110b2565b61167d5760405163432aa98d60e11b815260040160405180910390fd5b6001600160a01b0381166116a45760405163fb7566d760e01b815260040160405180910390fd5b60006116ae6119ac565b905060006116bb84610fd6565b60008581526003840160205260409020600101549091506001600160a01b03166116e58285610fa1565b156117035760405163c45546f760e01b815260040160405180910390fd5b6000858152600384016020908152604080832060010180546001600160a01b0319166001600160a01b03898116918217909255868216855260028801845282852081865284528285208a90559085168452818420939093555191825286917f116f33a76f853ea020222cab71216252a550f64ccf8dac884879290340ac7150910160405180910390a25050505050565b61179b61197a565b60006117a56119ac565b9050600060048310156117b95760006117c3565b6117c38385611fc3565b90506000600484116117e35760008051602061251e833981519152611807565b6117f08460048188611ff9565b6040516117fe929190612023565b60405180910390205b6001600160a01b0387166000818152600a8601602090815260408083206001600160e01b031988168452825280832085845290915290819020805460ff1916600117905551919250907f174f856c63aba72f464c38d1fd07ae31eacab832272a5accc1dcc9a80a2e4c1f90610a7f9088908890612033565b61188761197a565b6001600160a01b0381166118ae5760405163fb7566d760e01b815260040160405180910390fd5b60006118b86119ac565b80546001600160a01b038481166001600160a01b031983168117845560405193945091169182907f5d16ad41baeb009cd23eb8f6c7cde5c2e0cd5acf4a33926ab488875c37c37f3890600090a3505050565b61191261197a565b6001600160a01b03811661193c57604051631e4fbdf760e01b8152600060048201526024016105a4565b61194581611a6f565b50565b606060006119546119ac565b6001600160a01b03841660009081526007820160205260409020909150610dfe90611ae0565b3361198361107d565b6001600160a01b031614610f9f5760405163118cdaa760e01b81523360048201526024016105a4565b60008060ff196119dd60017f5a11c2c4a2fa7ba042d1b6db404c9e81cecf2324892b1d8d1e2749d9e7e5cf1d611f97565b6040516020016119ef91815260200190565b60408051601f1981840301815291905280516020909101201692915050565b6000610dfe836001600160a01b038416611aed565b6000610dfe836001600160a01b038416611be7565b611912611c36565b6000610dfe838330611c7f565b6001600160a01b03811660009081526001830160205260408120541515610dfe565b7f9016d09d72d40fdae2fd8ceac6b6234c7706214fd39c1cd1e609a0528c19930080546001600160a01b031981166001600160a01b03848116918217845560405192169182907f8be0079c531659141344cd1fd0a4f28419497f9722a3daafe3b4186f6b6457e090600090a3505050565b60606000610dfe83611ca9565b60008181526001830160205260408120548015611bd6576000611b11600183611f97565b8554909150600090611b2590600190611f97565b9050808214611b8a576000866000018281548110611b4557611b45611f6b565b9060005260206000200154905080876000018481548110611b6857611b68611f6b565b6000918252602080832090910192909255918252600188019052604090208390555b8554869080611b9b57611b9b6120f7565b6001900381819060005260206000200160009055905585600101600086815260200190815260200160002060009055600193505050506107b7565b60009150506107b7565b5092915050565b6000818152600183016020526040812054611c2e575081546001818101845560008481526020808220909301849055845484825282860190935260409020919091556107b7565b5060006107b7565b7ff0c57e16840df040f15088dc2f81fe391c3923bec73e23a9662efc9c229c6a0054600160401b900460ff16610f9f57604051631afcd79f60e31b815260040160405180910390fd5b6000604051836040820152846020820152828152600b8101905060ff815360559020949350505050565b606081600001805480602002602001604051908101604052809291908181526020018280548015611cf957602002820191906000526020600020905b815481526020019060010190808311611ce5575b50505050509050919050565b828054828255906000526020600020908101928215611d5a579160200282015b82811115611d5a57825182546001600160a01b0319166001600160a01b03909116178255602090920191600190910190611d25565b50611d66929150611d77565b5090565b6104108061210e83390190565b5b80821115611d665760008155600101611d78565b80356001600160a01b0381168114611da357600080fd5b919050565b60008060408385031215611dbb57600080fd5b82359150611dcb60208401611d8c565b90509250929050565b600060208284031215611de657600080fd5b610dfe82611d8c565b60008060408385031215611e0257600080fd5b611e0b83611d8c565b9150611dcb60208401611d8c565b600060208284031215611e2b57600080fd5b5035919050565b600080600060408486031215611e4757600080fd5b611e5084611d8c565b9250602084013567ffffffffffffffff811115611e6c57600080fd5b8401601f81018613611e7d57600080fd5b803567ffffffffffffffff811115611e9457600080fd5b866020828401011115611ea657600080fd5b939660209190910195509293505050565b602080825282518282018190526000918401906040840190835b81811015611ef85783516001600160a01b0316835260209384019390920191600101611ed1565b509095945050505050565b600080600060608486031215611f1857600080fd5b611f2184611d8c565b95602085013595506040909401359392505050565b60008060408385031215611f4957600080fd5b8235915060208301358015158114611f6057600080fd5b809150509250929050565b634e487b7160e01b600052603260045260246000fd5b634e487b7160e01b600052601160045260246000fd5b818103818111156107b7576107b7611f81565b600060018201611fbc57611fbc611f81565b5060010190565b80356001600160e01b03198116906004841015611be0576001600160e01b031960049490940360031b84901b1690921692915050565b6000808585111561200957600080fd5b8386111561201657600080fd5b5050820193919092039150565b8183823760009101908152919050565b60208152816020820152818360408301376000818301604090810191909152601f909201601f19160101919050565b60005b8381101561207d578181015183820152602001612065565b50506000910152565b60018060a01b038316815260406020820152600082518060408401526120b3816060850160208701612062565b601f01601f1916919091016060019392505050565b600083516120da818460208801612062565b8351908301906120ee818360208801612062565b01949350505050565b634e487b7160e01b600052603160045260246000fdfe608060405260405161041038038061041083398101604081905261002291610268565b61002c8282610033565b5050610358565b61003c82610092565b6040516001600160a01b038316907fbc7cd75a20ee27fd9adebab32041f755214dbc6bffa90cc0225b39da2e5c2d3b90600090a280511561008657610081828261010e565b505050565b61008e610185565b5050565b806001600160a01b03163b6000036100cd57604051634c9c8ce360e01b81526001600160a01b03821660048201526024015b60405180910390fd5b7f360894a13ba1a3210667c828492db98dca3e2076cc3735a920a3ca505d382bbc80546001600160a01b0319166001600160a01b0392909216919091179055565b6060600080846001600160a01b03168460405161012b919061033c565b600060405180830381855af49150503d8060008114610166576040519150601f19603f3d011682016040523d82523d6000602084013e61016b565b606091505b50909250905061017c8583836101a6565b95945050505050565b34156101a45760405163b398979f60e01b815260040160405180910390fd5b565b6060826101bb576101b682610205565b6101fe565b81511580156101d257506001600160a01b0384163b155b156101fb57604051639996b31560e01b81526001600160a01b03851660048201526024016100c4565b50805b9392505050565b8051156102155780518082602001fd5b604051630a12f52160e11b815260040160405180910390fd5b634e487b7160e01b600052604160045260246000fd5b60005b8381101561025f578181015183820152602001610247565b50506000910152565b6000806040838503121561027b57600080fd5b82516001600160a01b038116811461029257600080fd5b60208401519092506001600160401b038111156102ae57600080fd5b8301601f810185136102bf57600080fd5b80516001600160401b038111156102d8576102d861022e565b604051601f8201601f19908116603f011681016001600160401b03811182821017156103065761030661022e565b60405281815282820160200187101561031e57600080fd5b61032f826020830160208601610244565b8093505050509250929050565b6000825161034e818460208701610244565b9190910192915050565b60aa806103666000396000f3fe6080604052600a600c565b005b60186014601a565b6051565b565b6000604c7f360894a13ba1a3210667c828492db98dca3e2076cc3735a920a3ca505d382bbc546001600160a01b031690565b905090565b3660008037600080366000845af43d6000803e808015606f573d6000f35b3d6000fdfea2646970667358221220abcb33ad80e16c63240df164840d982240a92ea644afa0981c46595926823ad164736f6c634300081d0033c5d2460186f7233c927e7db2dcc703c0e500b653ca82273b7bfad8045d85a470a2646970667358221220def083db6ff7382ba0d8edb1b4af8eab63edeba7471bdcb1bee289d74562f64064736f6c634300081d0033",
+  "devdoc": {
+    "errors": {
+      "InvalidInitialization()": [
+        {
+          "details": "The contract is already initialized."
+        }
+      ],
+      "NotInitializing()": [
+        {
+          "details": "The contract is not initializing."
+        }
+      ],
+      "OwnableInvalidOwner(address)": [
+        {
+          "details": "The owner is not a valid owner account. (eg. `address(0)`)"
+        }
+      ],
+      "OwnableUnauthorizedAccount(address)": [
+        {
+          "details": "The caller account is not authorized to perform an operation."
+        }
+      ]
+    },
+    "events": {
+      "Initialized(uint64)": {
+        "details": "Triggered when the contract has been initialized or reinitialized."
+      }
+    },
+    "kind": "dev",
+    "methods": {
+      "addCalldataToWhitelist(address,bytes)": {
+        "params": {
+          "calldata_": "The calldata (empty means any calldata)",
+          "target_": "The target contract address"
+        }
+      },
+      "addStrategy(address,address)": {
+        "params": {
+          "feePolicy_": "The fee policy",
+          "implementation_": "The strategy implementation"
+        }
+      },
+      "deployPosition(address,uint256,uint256)": {
+        "params": {
+          "owner_": "The position's owner (i.e. smart account)",
+          "salt_": "The create2 salt (allows user to have many positions for the same strategy)",
+          "strategyId_": "The strategy's id"
+        }
+      },
+      "feeCollector()": {
+        "returns": {
+          "_feeCollector": "The fee collector"
+        }
+      },
+      "feePolicyOf(uint256)": {
+        "params": {
+          "strategyId_": "The strategy's id"
+        },
+        "returns": {
+          "_0": "The fee policy's contract"
+        }
+      },
+      "getKeepers()": {
+        "returns": {
+          "_0": "All keepers"
+        }
+      },
+      "getPositionAddress(address,uint256,uint256)": {
+        "params": {
+          "owner_": "The position's owner (i.e. smart account)",
+          "salt_": "The create2 salt (allows user to have many positions for the same strategy)",
+          "strategyId_": "The strategy's id"
+        },
+        "returns": {
+          "_0": "The deterministic address for the position params"
+        }
+      },
+      "getPositions()": {
+        "details": "This function is gas-intensive and should be used off-chain only",
+        "returns": {
+          "_0": "All the positions"
+        }
+      },
+      "getStrategyId(address,address)": {
+        "params": {
+          "feePolicy_": "The fee policy",
+          "implementation_": "The strategy's implementation contract"
+        },
+        "returns": {
+          "_0": "The strategy's id"
+        }
+      },
+      "implementationIndexOf(uint256,address)": {
+        "params": {
+          "implementation_": "A strategy's implementation contract",
+          "strategyId_": "The strategy's id"
+        },
+        "returns": {
+          "_index": "The implementation's versions array index (where `index == length - 1` is the latest version)"
+        }
+      },
+      "implementationOf(uint256)": {
+        "params": {
+          "strategyId_": "The strategy's id"
+        },
+        "returns": {
+          "_0": "The latest strategy's implementation"
+        }
+      },
+      "implementationsOf(uint256)": {
+        "params": {
+          "strategyId_": "The strategy's id"
+        },
+        "returns": {
+          "_0": "All the strategy's implementation versions"
+        }
+      },
+      "isCalldataWhitelisted(address,bytes)": {
+        "params": {
+          "callData_": "The calldata to execute",
+          "target_": "The target contract address"
+        },
+        "returns": {
+          "_0": "true if the calldata is whitelisted, false otherwise"
+        }
+      },
+      "isKeeper(address)": {
+        "params": {
+          "keeper_": "The keeper address"
+        },
+        "returns": {
+          "_0": "`true` if the address is a keeper"
+        }
+      },
+      "isStrategyActive(uint256)": {
+        "params": {
+          "strategyId_": "The strategy's id"
+        },
+        "returns": {
+          "_0": "`true` if the strategy is active"
+        }
+      },
+      "owner()": {
+        "details": "Returns the address of the current owner."
+      },
+      "positionExists(address)": {
+        "returns": {
+          "_0": "`true` if the address is a valid position"
+        }
+      },
+      "positionsOf(address)": {
+        "details": "This function is gas-intensive and should be used off-chain only",
+        "params": {
+          "account_": "The position(s) owner"
+        },
+        "returns": {
+          "_0": "The account's positions"
+        }
+      },
+      "removeCalldataFromWhitelist(address,bytes)": {
+        "params": {
+          "calldata_": "The calldata",
+          "target_": "The target contract address"
+        }
+      },
+      "renounceOwnership()": {
+        "details": "Leaves the contract without owner. It will not be possible to call `onlyOwner` functions. Can only be called by the current owner. NOTE: Renouncing ownership will leave the contract without an owner, thereby disabling any functionality that is only available to the owner."
+      },
+      "strategyExists(address,address)": {
+        "params": {
+          "feePolicy_": "The fee policy contract",
+          "implementation_": "The strategy's implementation contract"
+        },
+        "returns": {
+          "_0": "`true` if there is a `implementation:feePolicy` strategy pair"
+        }
+      },
+      "strategyExists(uint256)": {
+        "params": {
+          "strategyId_": "The strategy's id"
+        },
+        "returns": {
+          "_0": "`true` if the id corresponds to a valid strategy"
+        }
+      },
+      "transferOwnership(address)": {
+        "details": "Transfers ownership of the contract to a new account (`newOwner`). Can only be called by the current owner."
+      },
+      "updateOwnerOf(address,address)": {
+        "details": "This function is called from the position itself and can be only initiated by the owner"
+      }
+    },
+    "title": "Odyssey positions' registry",
+    "version": 1
+  },
+  "userdoc": {
+    "events": {
+      "CalldataAddedToWhitelist(address,bytes)": {
+        "notice": "Emitted when calldata is added to whitelist"
+      },
+      "CalldataRemovedFromWhitelist(address,bytes)": {
+        "notice": "Emitted when calldata is removed from whitelist"
+      },
+      "FeeCollectorUpdated(address,address)": {
+        "notice": "Emitted when the fee collector is updated"
+      },
+      "FeePolicyUpdated(uint256,address)": {
+        "notice": "Emitted when the strategy's fee policy is updated"
+      },
+      "ImplementationUpdated(uint256,address)": {
+        "notice": "Emitted when the strategy's implementation is updated"
+      },
+      "IsActiveUpdated(uint256,bool)": {
+        "notice": "Emitted when the strategy's active flag is updated"
+      },
+      "KeeperAdded(address)": {
+        "notice": "Emitted when a keeper is added"
+      },
+      "KeeperRemoved(address)": {
+        "notice": "Emitted when a keeper is removed"
+      },
+      "PositionDeployed(address,uint256,address)": {
+        "notice": "Emitted when a position is deployed"
+      },
+      "PositionOwnerUpdated(address,address,address)": {
+        "notice": "Emitted when the position's owner is updated"
+      },
+      "StrategyAdded(uint256,address,address)": {
+        "notice": "Emitted when a strategy is added"
+      }
+    },
+    "kind": "user",
+    "methods": {
+      "addCalldataToWhitelist(address,bytes)": {
+        "notice": "Add calldata to whitelist Allows to call any function of given target contract or allows to call specific target and selector only. For more strict control, add function arguments in whitelist"
+      },
+      "addKeeper(address)": {
+        "notice": "Add a keeper"
+      },
+      "addStrategy(address,address)": {
+        "notice": "Add new strategy to the set"
+      },
+      "deployPosition(address,uint256,uint256)": {
+        "notice": "Deploy new position"
+      },
+      "feeCollector()": {
+        "notice": "Get fee collector"
+      },
+      "feePolicyOf(uint256)": {
+        "notice": "Get the strategy's fee policy"
+      },
+      "getKeepers()": {
+        "notice": "Get all keepers"
+      },
+      "getPositionAddress(address,uint256,uint256)": {
+        "notice": "Get position's deterministic address"
+      },
+      "getPositions()": {
+        "notice": "Get all positions"
+      },
+      "getStrategyId(address,address)": {
+        "notice": "Get strategy's id"
+      },
+      "implementationIndexOf(uint256,address)": {
+        "notice": "Get the implementation's index"
+      },
+      "implementationOf(uint256)": {
+        "notice": "Get the strategy's latest implementation"
+      },
+      "implementationsOf(uint256)": {
+        "notice": "Get the strategy's implementation versions"
+      },
+      "isCalldataWhitelisted(address,bytes)": {
+        "notice": "Check if calldata is whitelisted for execution."
+      },
+      "isKeeper(address)": {
+        "notice": "Check if an address is a keeper"
+      },
+      "isStrategyActive(uint256)": {
+        "notice": "Check if a strategy is active"
+      },
+      "positionExists(address)": {
+        "notice": "Check if a position exists"
+      },
+      "positionsOf(address)": {
+        "notice": "Get the positions of an account"
+      },
+      "removeCalldataFromWhitelist(address,bytes)": {
+        "notice": "Remove calldata from whitelist"
+      },
+      "removeKeeper(address)": {
+        "notice": "Remove a keeper"
+      },
+      "strategyExists(address,address)": {
+        "notice": "Check if a strategy exists"
+      },
+      "strategyExists(uint256)": {
+        "notice": "Check if a strategy exists"
+      },
+      "updateFeeCollector(address)": {
+        "notice": "Update fee collector"
+      },
+      "updateFeePolicy(uint256,address)": {
+        "notice": "Update a strategy's fee policy"
+      },
+      "updateImplementation(uint256,address)": {
+        "notice": "Update a strategy's implementation"
+      },
+      "updateIsActive(uint256,bool)": {
+        "notice": "Update active flag for a strategy"
+      },
+      "updateOwnerOf(address,address)": {
+        "notice": "Update a position's owner"
+      }
+    },
+    "notice": "Allow users to deploy new positions from a set of strategies",
+    "version": 1
+  },
+  "storageLayout": {
+    "storage": [],
+    "types": null
+  }
+}
