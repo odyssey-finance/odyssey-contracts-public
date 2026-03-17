@@ -48,6 +48,7 @@ contract Integration_Test is Test {
             address(Addresses.SWAPPER),
             address(0),
             address(0),
+            address(0),
             address(0)
         );
 
@@ -58,6 +59,7 @@ contract Integration_Test is Test {
         );
         positionRegistry = PositionRegistry(address(positionRegistryProxy));
         positionRegistry.updateFeeCollector(feeCollector);
+        positionRegistry.updateSwapAggregator(swapAggregator);
 
         apyTieredFeePolicy = new ApyTieredFeePolicy();
         vm.store(address(apyTieredFeePolicy), Constants.INITIALIZABLE_STORAGE, bytes32(uint256(0)));
@@ -69,18 +71,11 @@ contract Integration_Test is Test {
         apyTieredFeePolicy.initialize({tiers_: tiers, depositFee_: 0, withdrawFee_: 0});
 
         uint256 synthId = positionRegistry.addStrategy(
-            address(new SynthStrategy(swapAggregator, new Synth(Addresses.SYNTH_POOL))),
+            address(new SynthStrategy(new Synth(Addresses.SYNTH_POOL))),
             address(apyTieredFeePolicy)
         );
         uint256 compoundV2VesperId = positionRegistry.addStrategy(
-            address(
-                new CompoundV2VesperStrategy(
-                    swapAggregator,
-                    new CompoundV2(Addresses.WETH),
-                    new Vesper(),
-                    MASTER_ORACLE
-                )
-            ),
+            address(new CompoundV2VesperStrategy(new CompoundV2(Addresses.WETH), new Vesper(), MASTER_ORACLE)),
             address(apyTieredFeePolicy)
         );
 

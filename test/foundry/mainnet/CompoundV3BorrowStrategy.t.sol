@@ -19,7 +19,7 @@ contract CompoundV3BorrowStrategyTest is CompoundV3BorrowStrategyTestBase {
     function _deployStrategyImpl() internal override {
         compoundV3 = new CompoundV3(Addresses.REWARDS);
 
-        strategy = new CompoundV3BorrowStrategy(swapAggregator, compoundV3);
+        strategy = new CompoundV3BorrowStrategy(compoundV3);
     }
 
     function _customSetUp() internal override {

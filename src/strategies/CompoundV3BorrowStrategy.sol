@@ -6,13 +6,14 @@ import {SafeERC20} from "@openzeppelin/contracts/token/ERC20/utils/SafeERC20.sol
 import {Math} from "@openzeppelin/contracts/utils/math/Math.sol";
 import {IBorrowStrategy} from "src/interfaces/IBorrowStrategy.sol";
 import {IComet} from "../interfaces/external/ICompoundV3.sol";
-import {Strategy, SwapAggregator, SwapParams} from "./Strategy.sol";
+import {Strategy, SwapParams} from "./Strategy.sol";
 import {CompoundV3, CompoundV3DelegateCalls} from "src/components/CompoundV3.sol";
 
 contract CompoundV3BorrowStrategy is IBorrowStrategy, Strategy {
     using SafeERC20 for IERC20;
     using CompoundV3DelegateCalls for CompoundV3;
 
+    string public constant override NAME = "CompoundV3BorrowStrategy";
     CompoundV3 public immutable compoundV3;
 
     error InvalidCompoundDepositToken();
@@ -44,7 +45,7 @@ contract CompoundV3BorrowStrategy is IBorrowStrategy, Strategy {
                               CONSTRUCTOR
     //////////////////////////////////////////////////////////////*/
 
-    constructor(SwapAggregator swapAggregator_, CompoundV3 compoundV3_) Strategy(swapAggregator_) {
+    constructor(CompoundV3 compoundV3_) {
         if (address(compoundV3_) == address(0)) revert AddressIsNull();
 
         compoundV3 = compoundV3_;
@@ -69,10 +70,6 @@ contract CompoundV3BorrowStrategy is IBorrowStrategy, Strategy {
         $._borrowToken = _borrowToken;
     }
 
-    function _canTransferOut(IERC20 tokenOut_) internal view override returns (bool) {
-        return tokenOut_ == borrowToken();
-    }
-
     /*//////////////////////////////////////////////////////////////
                               OVERRIDES
     //////////////////////////////////////////////////////////////*/
@@ -94,6 +91,11 @@ contract CompoundV3BorrowStrategy is IBorrowStrategy, Strategy {
 
             _assets -= _debtInAssets;
         }
+    }
+
+    /// @inheritdoc Strategy
+    function _canTransferOut(IERC20 /*tokenOut_*/) internal view override returns (bool) {
+        return true;
     }
 
     /// @inheritdoc Strategy

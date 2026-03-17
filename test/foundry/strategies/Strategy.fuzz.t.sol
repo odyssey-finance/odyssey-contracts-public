@@ -14,7 +14,7 @@ import {ERC4626StrategyMock} from "src/mock/ERC4626StrategyMock.sol";
 import {SimplestStrategyMock} from "src/mock/SimplestStrategyMock.sol";
 import {Strategy, IStrategy} from "src/strategies/Strategy.sol";
 import {Constants} from "../helpers/Constants.sol";
-import {SwapAggregator, SwapParams} from "src/components/SwapAggregator.sol";
+import {SwapParams, SwapAggregator} from "src/components/SwapAggregator.sol";
 
 contract StrategyFuzz_Test is Test {
     using Address for address;
@@ -39,6 +39,7 @@ contract StrategyFuzz_Test is Test {
     address positionRegistry = address(0xB);
     address feeCollector = address(0xC);
     address feePolicy = address(0xD);
+    SwapAggregator swapAggregator;
 
     function setUp() public {
         ASSET = new ERC20Mock();
@@ -47,13 +48,15 @@ contract StrategyFuzz_Test is Test {
 
         oracle = new MasterOracleMock();
         swapper = new SwapperMock(oracle);
+        swapAggregator = new SwapAggregator(address(swapper), address(0), address(0), address(0), address(0));
 
         protocol = new ERC4626ProtocolMock(ASSET, REWARD_TOKEN);
-        strategy = new ERC4626StrategyMock(new SwapAggregator(address(swapper), address(0), address(0), address(0)));
+        strategy = new ERC4626StrategyMock();
 
         // Position Registry
         vm.mockCall(positionRegistry, abi.encodeWithSignature("oracle()"), abi.encode(oracle));
         vm.mockCall(positionRegistry, abi.encodeWithSignature("feeCollector()"), abi.encode(feeCollector));
+        vm.mockCall(positionRegistry, abi.encodeWithSignature("swapAggregator()"), abi.encode(swapAggregator));
         vm.mockCall(positionRegistry, abi.encodeWithSignature("swapper()"), abi.encode(swapper));
         vm.mockCall(
             positionRegistry,
@@ -151,9 +154,7 @@ contract StrategyFuzz_Test is Test {
         vm.assume(operations_[0] == 0);
 
         ERC4626ProtocolMock erc4626 = new ERC4626ProtocolMock(ASSET, REWARD_TOKEN);
-        SimplestStrategyMock simple = new SimplestStrategyMock(
-            new SwapAggregator(address(swapper), address(0), address(0), address(0))
-        );
+        SimplestStrategyMock simple = new SimplestStrategyMock();
         vm.store(address(simple), Constants.INITIALIZABLE_STORAGE, bytes32(uint256(0)));
         simple.initialize(STRATEGY_ID, address(this), positionRegistry);
 

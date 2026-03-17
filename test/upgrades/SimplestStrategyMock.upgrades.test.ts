@@ -24,9 +24,8 @@ describe('SimplestStrategyMock upgrades', function () {
 
   beforeEach(async function () {
     let feeCollector: SignerWithAddress
-    let swapperMock: SignerWithAddress
     let tokenMock: SignerWithAddress
-    ;[deployer, alice, feeCollector, swapperMock, tokenMock] = await ethers.getSigners()
+    ;[deployer, alice, feeCollector, tokenMock] = await ethers.getSigners()
 
     const proxyFactory = await ethers.getContractFactory('TransparentUpgradeableProxy')
 
@@ -48,9 +47,9 @@ describe('SimplestStrategyMock upgrades', function () {
     const zeroedFeePolicyFactory = await ethers.getContractFactory('ZeroedFeePolicy')
     const zeroedFeePolicy = await zeroedFeePolicyFactory.deploy()
 
-    v1 = await (await ethers.getContractFactory('SimplestStrategyMock')).deploy(swapperMock.address)
-    v2 = await (await ethers.getContractFactory('SimplestStrategyMockV2')).deploy(swapperMock.address)
-    v3 = await (await ethers.getContractFactory('SimplestStrategyMockV3')).deploy(swapperMock.address)
+    v1 = await (await ethers.getContractFactory('SimplestStrategyMock')).deploy()
+    v2 = await (await ethers.getContractFactory('SimplestStrategyMockV2')).deploy()
+    v3 = await (await ethers.getContractFactory('SimplestStrategyMockV3')).deploy()
 
     strategyId = 1n
     await positionRegistry.addStrategy(await v1.getAddress(), await zeroedFeePolicy.getAddress())

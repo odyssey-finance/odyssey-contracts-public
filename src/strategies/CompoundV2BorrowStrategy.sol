@@ -7,13 +7,14 @@ import {Math} from "@openzeppelin/contracts/utils/math/Math.sol";
 import {IBorrowStrategy} from "src/interfaces/IBorrowStrategy.sol";
 import {IMasterOracle} from "src/interfaces/external/IMasterOracle.sol";
 import {ICToken} from "../interfaces/external/ICompoundV2.sol";
-import {Strategy, SwapAggregator} from "./Strategy.sol";
+import {Strategy} from "./Strategy.sol";
 import {CompoundV2, CompoundV2DelegateCalls} from "src/components/CompoundV2.sol";
 
 contract CompoundV2BorrowStrategy is IBorrowStrategy, Strategy {
     using SafeERC20 for IERC20;
     using CompoundV2DelegateCalls for CompoundV2;
 
+    string public constant override NAME = "CompoundV2BorrowStrategy";
     IMasterOracle public immutable oracle;
     CompoundV2 public immutable compoundV2;
 
@@ -46,11 +47,7 @@ contract CompoundV2BorrowStrategy is IBorrowStrategy, Strategy {
                               CONSTRUCTOR
     //////////////////////////////////////////////////////////////*/
 
-    constructor(
-        SwapAggregator swapAggregator_,
-        CompoundV2 compoundV2_,
-        IMasterOracle oracle_
-    ) Strategy(swapAggregator_) {
+    constructor(CompoundV2 compoundV2_, IMasterOracle oracle_) {
         if (address(compoundV2_) == address(0)) revert AddressIsNull();
         if (address(oracle_) == address(0)) revert AddressIsNull();
 
@@ -112,7 +109,7 @@ contract CompoundV2BorrowStrategy is IBorrowStrategy, Strategy {
 
     /// @inheritdoc Strategy
     function _canTransferOut(IERC20 tokenOut_) internal view override returns (bool) {
-        return tokenOut_ == borrowToken();
+        return tokenOut_ != cTokenDeposit();
     }
 
     /// @inheritdoc IBorrowStrategy

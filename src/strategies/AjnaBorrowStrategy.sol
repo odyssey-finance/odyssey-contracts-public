@@ -6,7 +6,7 @@ import {SafeERC20} from "@openzeppelin/contracts/token/ERC20/utils/SafeERC20.sol
 import {Math} from "@openzeppelin/contracts/utils/math/Math.sol";
 import {IMasterOracle} from "src/interfaces/external/IMasterOracle.sol";
 import {IAjnaPool} from "../interfaces/external/ajna/erc20/IAjnaPool.sol";
-import {Strategy, SwapAggregator} from "./Strategy.sol";
+import {Strategy} from "./Strategy.sol";
 import {Ajna, AjnaDelegateCalls} from "src/components/Ajna.sol";
 import {IBorrowStrategy} from "src/interfaces/IBorrowStrategy.sol";
 import {Strategy} from "./Strategy.sol";
@@ -19,6 +19,7 @@ contract AjnaBorrowStrategy is IBorrowStrategy, Strategy {
     using SafeERC20 for IERC20;
     using AjnaDelegateCalls for Ajna;
 
+    string public constant override NAME = "AjnaBorrowStrategy";
     IMasterOracle public immutable oracle;
     Ajna public immutable ajna;
 
@@ -49,7 +50,7 @@ contract AjnaBorrowStrategy is IBorrowStrategy, Strategy {
                               CONSTRUCTOR
     //////////////////////////////////////////////////////////////*/
 
-    constructor(SwapAggregator swapAggregator_, Ajna ajna_, IMasterOracle oracle_) Strategy(swapAggregator_) {
+    constructor(Ajna ajna_, IMasterOracle oracle_) {
         if (address(ajna_) == address(0)) revert AddressIsNull();
         if (address(oracle_) == address(0)) revert AddressIsNull();
 
@@ -107,8 +108,8 @@ contract AjnaBorrowStrategy is IBorrowStrategy, Strategy {
     }
 
     /// @inheritdoc Strategy
-    function _canTransferOut(IERC20 tokenOut_) internal view override returns (bool) {
-        return address(tokenOut_) == ajnaPool().quoteTokenAddress();
+    function _canTransferOut(IERC20 /*tokenOut_*/) internal view override returns (bool) {
+        return true;
     }
 
     /// @inheritdoc Strategy

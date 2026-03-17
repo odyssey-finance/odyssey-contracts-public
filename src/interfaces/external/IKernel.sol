@@ -16,6 +16,13 @@ interface IKernel {
     ) external;
 
     function installModule(uint256 moduleType, address module, bytes calldata initData) external payable;
+
+    function changeRootValidator(
+        ValidationId _rootValidator,
+        address hook,
+        bytes calldata validatorData,
+        bytes calldata hookData
+    ) external payable;
 }
 
 /// @title Kernel V3

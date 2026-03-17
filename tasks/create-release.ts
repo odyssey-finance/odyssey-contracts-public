@@ -21,7 +21,6 @@ const getDeploymentData = async (dirName: string) => {
   // eslint-disable-next-line @typescript-eslint/ban-ts-comment
   // @ts-ignore
   const mergedData = _.merge(...data)
-  console.log(mergedData)
 
   return Object.keys(mergedData)
     .sort()
@@ -34,7 +33,7 @@ const getDeploymentData = async (dirName: string) => {
 }
 
 function getPreviousRelease() {
-  let releases = fs.readdirSync('releases')
+  let releases = fs.readdirSync('releases').filter((file) => file !== 'latest.json')
   if (releases.length) {
     if (releases[0] === '.DS_Store') {
       releases.shift() // delete first element, generally found on mac machine.
@@ -57,9 +56,11 @@ async function createReleaseFor(network: string, release: string) {
 
   const releaseDir = `releases/${release}`
   const releaseFile = `${releaseDir}/contracts.json`
+  const latestRelease = 'releases/latest.json'
 
   // Get previous release data
   const prevReleaseData = getPreviousRelease()
+  // eslint-disable-next-line @typescript-eslint/no-explicit-any
   let releaseData: any = {}
 
   // If last stored release is same as current release
@@ -89,13 +90,14 @@ async function createReleaseFor(network: string, release: string) {
   releaseData.networks[network] = deployData
   // Write release data into file
   fs.writeFileSync(releaseFile, JSON.stringify(releaseData, null, 2))
+  fs.writeFileSync(latestRelease, JSON.stringify(releaseData, null, 2))
   console.log(`${network} release ${release} is created successfully!`)
 }
 
 /* eslint-disable no-param-reassign */
 task('create-release', 'Create release file from deploy data')
   .addParam('release', 'Odyssey release semantic version, i.e 1.2.3')
-  .setAction(async function ({release}, hre) {
+  .setAction(async function ({release}) {
     const networks = fs.readdirSync(`./deployments/`).filter((n) => n != 'localhost')
 
     for (const network of networks) {

@@ -75,6 +75,14 @@ contract Onboarding_Test is Test {
         );
 
         PositionRegistry positionRegistryImpl = new PositionRegistry();
+        SwapAggregator swapAggregator = new SwapAggregator(
+            address(MainnetAddresses.SWAPPER),
+            address(0),
+            address(0),
+            address(0),
+            address(0)
+        );
+
         ERC1967Proxy positionRegistryProxy = new ERC1967Proxy{salt: bytes32(0)}(
             address(positionRegistryImpl),
             abi.encodeWithSelector(PositionRegistry.initialize.selector, address(this), feeCollector)
@@ -88,20 +96,14 @@ contract Onboarding_Test is Test {
             component: address(aaveV3FlashLoan)
         });
 
-        executor = new FlashLoanERC7579Executor(
-            new SwapAggregator(address(MainnetAddresses.SWAPPER), address(0), address(0), address(0)),
-            _lenders
-        );
+        executor = new FlashLoanERC7579Executor(swapAggregator, _lenders);
 
         zeroedFeePolicy = new ZeroedFeePolicy();
         vm.store(address(zeroedFeePolicy), Constants.INITIALIZABLE_STORAGE, bytes32(uint256(0)));
         zeroedFeePolicy.initialize();
 
         Synth synthModule = new Synth(MainnetAddresses.SYNTH_POOL);
-        strategy = new SynthStrategy(
-            new SwapAggregator(address(MainnetAddresses.SWAPPER), address(0), address(0), address(0)),
-            synthModule
-        );
+        strategy = new SynthStrategy(synthModule);
         strategyId = positionRegistry.addStrategy(address(strategy), address(zeroedFeePolicy));
 
         deal(address(MainnetAddresses.vaUSDC), alice, DEPOSIT_AMOUNT);

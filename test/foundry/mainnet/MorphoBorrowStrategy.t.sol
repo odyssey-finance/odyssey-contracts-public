@@ -12,7 +12,7 @@ import {MorphoBorrowStrategyTestBase} from "../strategies/MorphoBorrowStrategyTe
 contract MorphoBorrowStrategyTest is MorphoBorrowStrategyTestBase {
     function _deployStrategyImpl() internal override {
         Morpho morpho = new Morpho(Addresses.MORPHO);
-        strategy = new MorphoBorrowStrategy(swapAggregator, morpho);
+        strategy = new MorphoBorrowStrategy(morpho);
     }
 
     function _getFlashLenders() internal override returns (FlashLoanExecutor.FlashLender[] memory) {

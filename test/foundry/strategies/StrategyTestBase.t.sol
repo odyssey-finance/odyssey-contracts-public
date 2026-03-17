@@ -62,7 +62,7 @@ abstract contract StrategyTestBase is Test {
 
         _customSetUp();
 
-        swapAggregator = new SwapAggregator(address(swapper), address(0), address(0), address(0));
+        swapAggregator = new SwapAggregator(address(swapper), address(0), address(0), address(0), address(0));
         FlashLoanExecutor.FlashLender[] memory _lenders = _getFlashLenders();
         if (_lenders.length > 0) {
             executor = new FlashLoanERC7579Executor(swapAggregator, _lenders);
@@ -72,6 +72,7 @@ abstract contract StrategyTestBase is Test {
 
         // Position Registry
         vm.mockCall(positionRegistry, abi.encodeWithSignature("feeCollector()"), abi.encode(feeCollector));
+        vm.mockCall(positionRegistry, abi.encodeWithSignature("swapAggregator()"), abi.encode(swapAggregator));
         vm.mockCall(
             positionRegistry,
             abi.encodeWithSignature("feePolicyOf(uint256)", STRATEGY_ID),
@@ -675,7 +676,7 @@ abstract contract StrategyTestBase is Test {
                 0,
                 abi.encodeCall(
                     FlashLoanExecutor.start,
-                    (flashLoanToken_, flashLoanAmount_, address(position), _zapInParams, executions)
+                    (flashLoanToken_, flashLoanAmount_, address(position), _zapInParams, executions, alice)
                 )
             )
         );
@@ -768,7 +769,8 @@ abstract contract StrategyTestBase is Test {
                         flashLoanAmount_, // borrowAmount
                         address(position),
                         _zapInParams,
-                        executions
+                        executions,
+                        alice
                     )
                 )
             )

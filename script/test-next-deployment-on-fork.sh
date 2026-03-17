@@ -8,7 +8,7 @@ then
     exit
 fi
 
-if [[ "$network" != "mainnet"  && "$network" != "optimism" && "$network" != "base" && "$network" != "hemi" && "$network" != "plasma"  ]];
+if [ ! -d "deploy/$network" ];
 then
     echo "'$network' is invalid"
     exit

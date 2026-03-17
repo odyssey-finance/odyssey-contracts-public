@@ -12,7 +12,7 @@ import {ERC4626VaultStrategyTestBase} from "../strategies/ERC4626VaultStrategyTe
 contract ERC4626VaultStrategyTest is ERC4626VaultStrategyTestBase {
     function _deployStrategyImpl() internal override {
         ERC4626 erc4626 = new ERC4626();
-        strategy = new ERC4626Strategy(swapAggregator, erc4626);
+        strategy = new ERC4626Strategy(erc4626);
     }
 
     function _customSetUp() internal override {

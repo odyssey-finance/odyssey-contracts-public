@@ -23,7 +23,7 @@ contract AaveV3EModeTest is AaveV3BorrowStrategyTestBase {
 
     function _deployStrategyImpl() internal override {
         aaveV3 = new AaveV3(Addresses.AAVE_V3_POOL_ADDRESS_PROVIDER);
-        strategy = new AaveV3BorrowStrategy(swapAggregator, aaveV3);
+        strategy = new AaveV3BorrowStrategy(aaveV3);
     }
 
     function _customSetUp() internal override {

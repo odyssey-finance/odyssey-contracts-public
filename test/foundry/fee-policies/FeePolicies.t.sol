@@ -45,6 +45,7 @@ contract FeePolicies_Test is Test {
     ApyTieredFeePolicy apyTieredFeePolicy;
     ZeroedFeePolicy zeroedFeePolicy;
     ProtocolMockStrategy strategy;
+    SwapAggregator swapAggregator;
 
     function setUp() public {
         vm.createSelectFork(vm.envString("FORK_NODE_URL"), vm.envUint("FORK_BLOCK_NUMBER"));
@@ -52,17 +53,23 @@ contract FeePolicies_Test is Test {
         opHelper = new KernelHelper();
         protocol = new ProtocolMock();
 
-        strategy = new ProtocolMockStrategy(
-            new SwapAggregator(address(MainnetAddresses.SWAPPER), address(0), address(0), address(0))
+        swapAggregator = new SwapAggregator(
+            address(MainnetAddresses.SWAPPER),
+            address(0),
+            address(0),
+            address(0),
+            address(0)
         );
+        strategy = new ProtocolMockStrategy();
 
         PositionRegistry positionRegistryImpl = new PositionRegistry();
         ERC1967Proxy positionRegistryProxy = new ERC1967Proxy{salt: bytes32(0)}(
             address(positionRegistryImpl),
-            abi.encodeWithSelector(PositionRegistry.initialize.selector, address(this), feeCollector)
+            abi.encodeWithSelector(PositionRegistry.initialize.selector, address(this), feeCollector, swapAggregator)
         );
         positionRegistry = PositionRegistry(address(positionRegistryProxy));
         positionRegistry.updateFeeCollector(feeCollector);
+        positionRegistry.updateSwapAggregator(swapAggregator);
         positionRegistry.addKeeper(keeper);
 
         flatDepositWithdrawFeePolicy = new FlatDepositWithdrawFeePolicy();

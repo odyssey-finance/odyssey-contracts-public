@@ -6,6 +6,8 @@ import {IFeePolicy} from "./IFeePolicy.sol";
 interface IPositionRegistry {
     function feeCollector() external view returns (address);
 
+    function swapAggregator() external view returns (address);
+
     function implementationIndexOf(uint256 strategyId_, address implementation_) external view returns (uint256);
 
     function implementationsOf(uint256 strategyId_) external view returns (address[] memory);
@@ -17,4 +19,8 @@ interface IPositionRegistry {
     function isKeeper(address keeper_) external view returns (bool);
 
     function isCalldataWhitelisted(address target_, bytes calldata calldata_) external view returns (bool);
+
+    function getPositionAddress(address owner_, uint256 strategyId_, uint256 salt_) external view returns (address);
+
+    function deployPosition(address owner_, uint256 strategyId_, uint256 salt_) external returns (address _position);
 }

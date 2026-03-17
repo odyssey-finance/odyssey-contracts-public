@@ -33,8 +33,6 @@ abstract contract Strategy is
     uint256 private constant ONE_USD = 1e18;
     address private constant ETH = 0xEeeeeEeeeEeEeeEeEeEeeEEEeeeeEeeeeeeeEEeE;
 
-    SwapAggregator public immutable swapAggregator;
-
     /// @notice Emitted when a feature is called
     event FeatureCalled(uint256 allocatedBefore, uint256 allocatedAfter);
 
@@ -129,11 +127,7 @@ abstract contract Strategy is
         _;
     }
 
-    constructor(SwapAggregator swapAggregator_) {
-        if (address(swapAggregator_) == address(0)) revert AddressIsNull();
-
-        swapAggregator = swapAggregator_;
-
+    constructor() {
         _disableInitializers();
     }
 
@@ -595,7 +589,7 @@ abstract contract Strategy is
 
     /// @notice Perform a swap using swap aggregator component
     function _swap(SwapParams memory swapParams_) internal returns (uint256 _amountIn, uint256 _amountOut) {
-        return swapAggregator.delegateSwap(swapParams_);
+        return SwapAggregator(positionRegistry().swapAggregator()).delegateSwap(swapParams_);
     }
 
     /// @notice Get updated pending fee

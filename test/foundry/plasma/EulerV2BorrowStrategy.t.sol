@@ -25,7 +25,7 @@ contract EulerV2BorrowStrategy_Plasma_WETH_USDT0_Test is EulerV2BorrowStrategyTe
     function _deployStrategyImpl() internal override {
         _distributor = new DistributorMock();
         eulerV2 = new EulerV2(_distributor);
-        strategy = new EulerV2BorrowStrategy(swapAggregator, eulerV2);
+        strategy = new EulerV2BorrowStrategy(eulerV2);
     }
 
     function _customSetUp() internal override {

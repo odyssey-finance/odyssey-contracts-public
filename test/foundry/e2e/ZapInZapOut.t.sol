@@ -47,11 +47,16 @@ contract ZapInZapOut_Test is Test {
 
         opHelper = new KernelHelper();
 
-        Synth synth = new Synth(MainnetAddresses.SYNTH_POOL);
-        strategy = new SynthStrategy(
-            new SwapAggregator(address(MainnetAddresses.SWAPPER), address(0), address(0), address(0)),
-            synth
+        SwapAggregator swapAggregator = new SwapAggregator(
+            address(MainnetAddresses.SWAPPER),
+            address(0),
+            address(0),
+            address(0),
+            address(0)
         );
+
+        Synth synth = new Synth(MainnetAddresses.SYNTH_POOL);
+        strategy = new SynthStrategy(synth);
 
         PositionRegistry positionRegistryImpl = new PositionRegistry();
         ERC1967Proxy positionRegistryProxy = new ERC1967Proxy{salt: bytes32(0)}(
@@ -60,6 +65,7 @@ contract ZapInZapOut_Test is Test {
         );
         positionRegistry = PositionRegistry(address(positionRegistryProxy));
         positionRegistry.updateFeeCollector(feeCollector);
+        positionRegistry.updateSwapAggregator(swapAggregator);
 
         zeroedFeePolicy = new ZeroedFeePolicy();
         vm.store(address(zeroedFeePolicy), Constants.INITIALIZABLE_STORAGE, bytes32(uint256(0)));

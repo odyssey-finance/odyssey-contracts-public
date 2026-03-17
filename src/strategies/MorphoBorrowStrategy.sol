@@ -4,7 +4,7 @@ pragma solidity 0.8.29;
 import {IERC20} from "@openzeppelin/contracts/token/ERC20/IERC20.sol";
 import {SafeERC20} from "@openzeppelin/contracts/token/ERC20/utils/SafeERC20.sol";
 import {IBorrowStrategy} from "src/interfaces/IBorrowStrategy.sol";
-import {Strategy, SwapAggregator} from "./Strategy.sol";
+import {Strategy} from "./Strategy.sol";
 import {Morpho, MorphoDelegateCalls} from "src/components/Morpho.sol";
 import {Id} from "src/interfaces/external/IMorpho.sol";
 
@@ -12,6 +12,7 @@ contract MorphoBorrowStrategy is IBorrowStrategy, Strategy {
     using SafeERC20 for IERC20;
     using MorphoDelegateCalls for Morpho;
 
+    string public constant override NAME = "MorphoBorrowStrategy";
     Morpho public immutable morpho;
 
     error MarketIdIsNull();
@@ -41,7 +42,7 @@ contract MorphoBorrowStrategy is IBorrowStrategy, Strategy {
                               CONSTRUCTOR
     //////////////////////////////////////////////////////////////*/
 
-    constructor(SwapAggregator swapAggregator_, Morpho morpho_) Strategy(swapAggregator_) {
+    constructor(Morpho morpho_) {
         if (address(morpho_) == address(0)) revert AddressIsNull();
 
         morpho = morpho_;
@@ -72,8 +73,8 @@ contract MorphoBorrowStrategy is IBorrowStrategy, Strategy {
     //////////////////////////////////////////////////////////////*/
 
     /// @inheritdoc Strategy
-    function _canTransferOut(IERC20 tokenOut_) internal view override returns (bool) {
-        return tokenOut_ == borrowToken();
+    function _canTransferOut(IERC20 /*tokenOut_*/) internal view override returns (bool) {
+        return true;
     }
 
     /// @inheritdoc Strategy

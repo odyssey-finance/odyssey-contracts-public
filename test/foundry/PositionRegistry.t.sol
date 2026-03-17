@@ -5,6 +5,7 @@ import {Test, console2} from "forge-std/Test.sol";
 import {IERC20} from "@openzeppelin/contracts/token/ERC20/IERC20.sol";
 import {ERC1967Proxy} from "@openzeppelin/contracts/proxy/ERC1967/ERC1967Proxy.sol";
 import {SimplestStrategyMock} from "src/mock/SimplestStrategyMock.sol";
+import {SimplestStrategyMockNew} from "src/mock/SimplestStrategyMockNew.sol";
 import {PositionRegistry} from "src/PositionRegistry.sol";
 import {FeePolicyMock} from "src/mock/FeePolicyMock.sol";
 import {MainnetAddresses as Addresses} from "./helpers/MainnetAddresses.sol";
@@ -26,7 +27,7 @@ contract PositionRegistry_Test is Test {
     function setUp() public {
         vm.createSelectFork(vm.envString("FORK_NODE_URL"), vm.envUint("FORK_BLOCK_NUMBER"));
 
-        swapAggregator = new SwapAggregator(address(Addresses.SWAPPER), address(0), address(0), address(0));
+        swapAggregator = new SwapAggregator(address(Addresses.SWAPPER), address(0), address(0), address(0), address(0));
 
         // Contracts
         PositionRegistry positionRegistryImpl = new PositionRegistry();
@@ -36,6 +37,7 @@ contract PositionRegistry_Test is Test {
         );
         positionRegistry = PositionRegistry(address(positionRegistryProxy));
         positionRegistry.updateFeeCollector(feeCollector);
+        positionRegistry.updateSwapAggregator(swapAggregator);
 
         feePolicyA = new FeePolicyMock();
         feePolicyB = new FeePolicyMock();
@@ -49,7 +51,7 @@ contract PositionRegistry_Test is Test {
     function testFeePolicies() public {
         // given
         uint256 salt;
-        SimplestStrategyMock strategy = new SimplestStrategyMock(swapAggregator);
+        SimplestStrategyMock strategy = new SimplestStrategyMock();
 
         uint256 strategyId1 = positionRegistry.addStrategy(address(strategy), address(feePolicyA));
         uint256 strategyId2 = positionRegistry.addStrategy(address(strategy), address(feePolicyB));
@@ -82,15 +84,29 @@ contract PositionRegistry_Test is Test {
 
     function testStrategies() public {
         // given
-        SimplestStrategyMock strategyA = new SimplestStrategyMock(swapAggregator);
-        SimplestStrategyMock strategyB = new SimplestStrategyMock(swapAggregator);
+        SimplestStrategyMock strategyA = new SimplestStrategyMock();
+        SimplestStrategyMock strategyB = new SimplestStrategyMock();
 
-        positionRegistry.addStrategy(address(strategyA), address(feePolicyA));
+        uint256 strategyId1 = positionRegistry.addStrategy(address(strategyA), address(feePolicyA));
         uint256 strategyId2 = positionRegistry.addStrategy(address(strategyB), address(feePolicyA));
 
         // when-then
         vm.expectRevert(PositionRegistry.StrategyAlreadyExists.selector);
         positionRegistry.updateImplementation(strategyId2, address(strategyA));
+
+        // verify that can not unrelated strategy via updateImplementation
+        SimplestStrategyMockNew strategyC = new SimplestStrategyMockNew();
+        vm.expectRevert(PositionRegistry.InvalidImplementation.selector);
+        positionRegistry.updateImplementation(strategyId1, address(strategyC));
+
+        // verify that adding new impl without NAME() will fail
+        address fakeStrategy = address(feePolicyA);
+        vm.expectRevert(PositionRegistry.InvalidImplementation.selector);
+        positionRegistry.updateImplementation(strategyId2, fakeStrategy);
+
+        // verify that updateImplementation skip name check when added strategy is missing NAME().
+        uint256 strategyId3 = positionRegistry.addStrategy(fakeStrategy, address(feePolicyA));
+        positionRegistry.updateImplementation(strategyId3, address(strategyC));
     }
 
     function testKeepers() public {

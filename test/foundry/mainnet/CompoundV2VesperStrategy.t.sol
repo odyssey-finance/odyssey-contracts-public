@@ -19,7 +19,7 @@ contract CompoundV2VesperStrategyTest is CompoundV2VesperStrategyTestBase {
     function _deployStrategyImpl() internal override {
         CompoundV2 compoundV2 = new CompoundV2(Addresses.WETH);
         Vesper vesper = new Vesper();
-        strategy = new CompoundV2VesperStrategy(swapAggregator, compoundV2, vesper, oracle);
+        strategy = new CompoundV2VesperStrategy(compoundV2, vesper, oracle);
     }
 
     function _customSetUp() internal override {

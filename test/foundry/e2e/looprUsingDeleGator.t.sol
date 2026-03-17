@@ -59,6 +59,7 @@ contract LooprDeleGator_test is Test {
     function setUp() public {
         vm.createSelectFork(vm.envString("BASE_FORK_NODE_URL"), vm.envUint("BASE_FORK_BLOCK_NUMBER"));
 
+        swapAggregator = new SwapAggregator(address(swapper), address(0), address(0), address(0), address(0));
         PositionRegistry positionRegistryImpl = new PositionRegistry();
         ERC1967Proxy positionRegistryProxy = new ERC1967Proxy{salt: bytes32(0)}(
             address(positionRegistryImpl),
@@ -66,6 +67,7 @@ contract LooprDeleGator_test is Test {
         );
         positionRegistry = PositionRegistry(address(positionRegistryProxy));
         positionRegistry.updateFeeCollector(feeCollector);
+        positionRegistry.updateSwapAggregator(swapAggregator);
 
         ZeroedFeePolicy zeroedFeePolicyImpl = new ZeroedFeePolicy();
         ERC1967Proxy zeroedFeePolicyProxy = new ERC1967Proxy{salt: bytes32(0)}(
@@ -75,8 +77,7 @@ contract LooprDeleGator_test is Test {
         zeroedFeePolicy = ZeroedFeePolicy(address(zeroedFeePolicyProxy));
 
         aaveV3 = new AaveV3(Addresses.AAVE_V3_POOL_ADDRESS_PROVIDER);
-        swapAggregator = new SwapAggregator(address(swapper), address(0), address(0), address(0));
-        strategy = new AaveV3BorrowStrategy(swapAggregator, aaveV3);
+        strategy = new AaveV3BorrowStrategy(aaveV3);
 
         strategyId = positionRegistry.addStrategy(address(strategy), address(zeroedFeePolicy));
 
@@ -133,65 +134,68 @@ contract LooprDeleGator_test is Test {
     function _executeLooprCall(address smartAccount_, uint256 marginAmount_, uint256 leverageX_) internal {
         bytes memory _positionParams = abi.encode(abi.encode(DEPOSIT_TOKEN), abi.encode(BORROW_TOKEN, 0));
         uint256 _flashLoanAmount = ((leverageX_ - 1e18) * marginAmount_) / 1e18;
-        uint256 _depositAmount = marginAmount_ + _flashLoanAmount;
-        uint256 _flashLoanAmountInBorrowToken = oracle.quote(
-            address(DEPOSIT_TOKEN),
-            address(BORROW_TOKEN),
-            _flashLoanAmount
-        );
 
-        uint256 _borrowAmount = (_flashLoanAmountInBorrowToken * 1.001e18) / 1e18;
-
-        bytes memory _pushParams = abi.encode(_depositAmount, _borrowAmount);
-        bytes memory _featureCalldata = abi.encodeWithSignature("open(bytes,bytes)", _positionParams, _pushParams);
         KernelExecution[] memory _fleExecutions = new KernelExecution[](2);
-        _fleExecutions[0] = KernelExecution({target: address(position), value: 0, callData: _featureCalldata});
-        _fleExecutions[1] = KernelExecution({
-            target: address(position),
-            value: 0,
-            callData: abi.encodeWithSignature(
-                "transferOut(address,address,uint256,(uint8,address,address,uint256,address,bytes))",
-                BORROW_TOKEN,
-                address(fleExecutor),
-                _borrowAmount,
-                SwapParams({
-                    executorIndex: 0,
-                    tokenIn: BORROW_TOKEN,
-                    tokenOut: DEPOSIT_TOKEN,
-                    amountIn: _borrowAmount,
-                    receiver: address(fleExecutor),
-                    callData: abi.encodeCall(
-                        ISwapper.swapExactInput,
-                        (
-                            address(BORROW_TOKEN),
-                            address(DEPOSIT_TOKEN),
-                            _borrowAmount,
-                            0, // amountOutMin
-                            address(fleExecutor)
+        {
+            uint256 _depositAmount = marginAmount_ + _flashLoanAmount;
+            uint256 _flashLoanAmountInBorrowToken = oracle.quote(
+                address(DEPOSIT_TOKEN),
+                address(BORROW_TOKEN),
+                _flashLoanAmount
+            );
+            uint256 _borrowAmount = (_flashLoanAmountInBorrowToken * 1.005e18) / 1e18;
+            bytes memory _pushParams = abi.encode(_depositAmount, _borrowAmount);
+            bytes memory _featureCalldata = abi.encodeWithSignature("open(bytes,bytes)", _positionParams, _pushParams);
+            _fleExecutions[0] = KernelExecution({target: address(position), value: 0, callData: _featureCalldata});
+            _fleExecutions[1] = KernelExecution({
+                target: address(position),
+                value: 0,
+                callData: abi.encodeWithSignature(
+                    "transferOut(address,address,uint256,(uint8,address,address,uint256,address,bytes))",
+                    BORROW_TOKEN,
+                    address(fleExecutor),
+                    _borrowAmount,
+                    SwapParams({
+                        executorIndex: 0,
+                        tokenIn: BORROW_TOKEN,
+                        tokenOut: DEPOSIT_TOKEN,
+                        amountIn: _borrowAmount,
+                        receiver: address(fleExecutor),
+                        callData: abi.encodeCall(
+                            ISwapper.swapExactInput,
+                            (
+                                address(BORROW_TOKEN),
+                                address(DEPOSIT_TOKEN),
+                                _borrowAmount,
+                                0, // amountOutMin
+                                address(fleExecutor)
+                            )
                         )
-                    )
-                })
-            )
-        });
-        SwapParams memory _zapInParams = SwapParams({
-            executorIndex: 0,
-            tokenIn: IERC20(address(0)),
-            tokenOut: IERC20(address(0)),
-            amountIn: 0,
-            receiver: address(0),
-            callData: ""
-        });
+                    })
+                )
+            });
+        }
+        bytes memory _startCall;
+
+        {
+            SwapParams memory _zapInParams = SwapParams({
+                executorIndex: 0,
+                tokenIn: IERC20(address(0)),
+                tokenOut: IERC20(address(0)),
+                amountIn: 0,
+                receiver: address(0),
+                callData: ""
+            });
+            _startCall = abi.encodeCall(
+                FlashLoanExecutor.start,
+                (DEPOSIT_TOKEN, _flashLoanAmount, address(position), _zapInParams, _fleExecutions, alice)
+            );
+        }
+
         vm.prank(address(smartAccount_));
         IERC7579Account(smartAccount_).execute(
             ExecLib.encodeSimpleSingle(),
-            ExecLib.encodeSingle(
-                address(fleExecutor),
-                0,
-                abi.encodeCall(
-                    FlashLoanExecutor.start,
-                    (DEPOSIT_TOKEN, _flashLoanAmount, address(position), _zapInParams, _fleExecutions)
-                )
-            )
+            ExecLib.encodeSingle(address(fleExecutor), 0, _startCall)
         );
     }
 }

@@ -4,13 +4,14 @@ pragma solidity 0.8.29;
 import {IERC20} from "@openzeppelin/contracts/token/ERC20/IERC20.sol";
 import {SafeERC20} from "@openzeppelin/contracts/token/ERC20/utils/SafeERC20.sol";
 import {IERC4626} from "@openzeppelin/contracts/interfaces/IERC4626.sol";
-import {Strategy, SwapAggregator, SwapParams} from "./Strategy.sol";
+import {Strategy, SwapParams} from "./Strategy.sol";
 import {ERC4626, ERC4626DelegateCalls} from "src/components/ERC4626.sol";
 
 contract ERC4626Strategy is Strategy {
     using SafeERC20 for IERC20;
     using ERC4626DelegateCalls for ERC4626;
 
+    string public constant override NAME = "ERC4626Strategy";
     ERC4626 public immutable erc4626;
 
     error InvalidVault();
@@ -38,7 +39,7 @@ contract ERC4626Strategy is Strategy {
                               CONSTRUCTOR
     //////////////////////////////////////////////////////////////*/
 
-    constructor(SwapAggregator swapAggregator_, ERC4626 erc4626_) Strategy(swapAggregator_) {
+    constructor(ERC4626 erc4626_) {
         if (address(erc4626_) == address(0)) revert AddressIsNull();
 
         erc4626 = erc4626_;
@@ -75,6 +76,11 @@ contract ERC4626Strategy is Strategy {
     function _withdrawAsset(uint256 assets_) internal virtual override returns (uint256) {
         erc4626.delegateWithdraw(vault(), assets_);
         return assets_;
+    }
+
+    /// @inheritdoc Strategy
+    function _canTransferOut(IERC20 tokenOut_) internal view override returns (bool) {
+        return tokenOut_ != vault();
     }
 
     // @dev Assuming claim rewards will be be done from outside this call. Only swap and allocate here.

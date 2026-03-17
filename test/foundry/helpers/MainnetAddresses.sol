@@ -17,6 +17,10 @@ import {IAjnaPoolFactory} from "../interfaces/IAjnaPoolFactory.sol";
 library MainnetAddresses {
     address internal constant NATIVE_TOKEN = 0xEeeeeEeeeEeEeeEeEeEeeEEEeeeeEeeeeeeeEEeE;
 
+    address constant SWAP_AGGREGATOR = 0xC4662fC39688ec1646dEab76213ed41914C6Fac6;
+
+    address constant FLASH_LOAN_ERC7579_EXECUTOR = 0x59a9f10497856765201E51d3f7E967Ab0769a6cd;
+
     // AAVE V3
     IPoolAddressesProvider constant AAVE_V3_POOL_ADDRESS_PROVIDER =
         IPoolAddressesProvider(0x2f39d218133AFaB8F2B819B1066c7E434Ad94E9e);
@@ -64,7 +68,14 @@ library MainnetAddresses {
     address constant MORPHO_USDC_VAULT = 0xd63070114470f685b75B74D60EEc7c1113d33a3D;
     IMorpho constant MORPHO = IMorpho(0xBBBBBbbBBb9cC5e90e3b3Af64bdAF62C37EEFFCb);
 
+    // Pendle
+    address constant PENDLE_ROUTER = 0x888888888889758F76e7103c6CbF23ABbF58F946;
+
+    // LiFi
+    address constant LiFi_DIAMOND = 0x1231DEB6f5749EF6cE6943a275A1D3E7486F4EaE;
+
     // Tokens
+    IERC20 constant PT_srUSDe_15JAN2026 = IERC20(0x1Fb3C5c35D95F48e48FFC8e36bCCe5CB5f29F57c);
     IERC20 constant USDC = IERC20(0xA0b86991c6218b36c1d19D4a2e9Eb0cE3606eB48);
     IVPool constant vaUSDC = IVPool(0xa8b607Aa09B6A2E306F93e74c282Fb13f6A80452);
     IVPool constant vaETH = IVPool(0xd1C117319B3595fbc39b471AB1fd485629eb05F2);
@@ -78,6 +89,9 @@ library MainnetAddresses {
     IERC20 constant ynETHx = IERC20(0x657d9ABA1DBb59e53f9F3eCAA878447dCfC96dCb);
     IERC20 constant wstETH = IERC20(0x7f39C581F595B53c5cb19bD0b3f8dA6c935E2Ca0);
     IERC20 constant rETH = IERC20(0xae78736Cd615f374D3085123A210448E74Fc6393);
+    IERC20 constant PT_stETH_25DEC2025 = IERC20(0xf99985822fb361117FCf3768D34a6353E6022F5F);
+    IERC20 constant PT_reUSD_25JUN2026 = IERC20(0x3EAA0F0f0A5d3D595ae4e4b0D27f439d01c3E7b2);
+    
 
     // Others
     address constant UNISWAP_V2_ROUTER = 0x7a250d5630B4cF539739dF2C5dAcb4c659F2488D;

@@ -1,12 +1,13 @@
 // SPDX-License-Identifier: MIT
 pragma solidity 0.8.29;
 
-import {Strategy, SwapAggregator} from "../strategies/Strategy.sol";
+import {Strategy} from "../strategies/Strategy.sol";
 
 contract SimplestStrategyMock is Strategy {
+    string public constant override NAME = "SimplestStrategyMock";
     uint256 public balance;
 
-    constructor(SwapAggregator swapAggregator_) Strategy(swapAggregator_) {}
+    constructor() {}
 
     function _setCustomParams(bytes memory customParams_) internal override {}
 

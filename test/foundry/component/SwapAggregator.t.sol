@@ -19,7 +19,7 @@ contract SwapAggregator_Test is Test {
         // Call data fetched from Matcha at block number 21186406 of Ethereum Mainnet
         vm.createSelectFork(vm.envString("FORK_NODE_URL"), 21186406);
 
-        swapAggregator = new SwapAggregator(matchaTokenAllowanceHolder, address(0), address(0), address(0));
+        swapAggregator = new SwapAggregator(matchaTokenAllowanceHolder, address(0), address(0), address(0), address(0));
 
         // Account setup
         deal(address(Addresses.USDC), address(swapAggregator), _amountIn);

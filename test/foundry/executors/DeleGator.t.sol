@@ -93,7 +93,7 @@ contract DeleGator is Test {
 
         executor = new FlashLoanERC7710Executor(
             address(delegationManager),
-            new SwapAggregator(address(123), address(0), address(0), address(0)),
+            new SwapAggregator(address(123), address(0), address(0), address(0), address(0)),
             _lenders
         );
     }
@@ -163,7 +163,8 @@ contract DeleGator is Test {
             flashLoanAmount_,
             alice,
             SwapParams(0, IERC20(address(0)), IERC20(address(0)), 0, address(0), new bytes(0)),
-            fleExecutions
+            fleExecutions,
+            alice
         );
         vm.stopPrank();
     }

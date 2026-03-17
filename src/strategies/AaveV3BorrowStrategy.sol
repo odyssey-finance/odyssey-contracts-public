@@ -5,13 +5,14 @@ import {IERC20} from "@openzeppelin/contracts/token/ERC20/IERC20.sol";
 import {SafeERC20} from "@openzeppelin/contracts/token/ERC20/utils/SafeERC20.sol";
 import {IAToken, IVariableDebtToken} from "src/interfaces/external/IAaveV3.sol";
 import {IBorrowStrategy} from "src/interfaces/IBorrowStrategy.sol";
-import {Strategy, SwapAggregator, SwapParams} from "./Strategy.sol";
+import {Strategy, SwapParams} from "./Strategy.sol";
 import {AaveV3, AaveV3DelegateCalls} from "src/components/AaveV3.sol";
 
 contract AaveV3BorrowStrategy is IBorrowStrategy, Strategy {
     using SafeERC20 for IERC20;
     using AaveV3DelegateCalls for AaveV3;
 
+    string public constant override NAME = "AaveV3BorrowStrategy";
     AaveV3 public immutable aaveV3;
 
     /*//////////////////////////////////////////////////////////////
@@ -39,7 +40,7 @@ contract AaveV3BorrowStrategy is IBorrowStrategy, Strategy {
                               CONSTRUCTOR
     //////////////////////////////////////////////////////////////*/
 
-    constructor(SwapAggregator swapAggregator_, AaveV3 aaveV3_) Strategy(swapAggregator_) {
+    constructor(AaveV3 aaveV3_) {
         if (address(aaveV3_) == address(0)) revert AddressIsNull();
 
         aaveV3 = aaveV3_;
@@ -80,7 +81,7 @@ contract AaveV3BorrowStrategy is IBorrowStrategy, Strategy {
 
     /// @inheritdoc Strategy
     function _canTransferOut(IERC20 tokenOut_) internal view override returns (bool) {
-        return tokenOut_ == borrowToken();
+        return tokenOut_ != aTokenDeposit();
     }
 
     /// @inheritdoc Strategy

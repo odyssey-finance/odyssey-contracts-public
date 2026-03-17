@@ -7,7 +7,7 @@ import {SafeERC20} from "@openzeppelin/contracts/token/ERC20/utils/SafeERC20.sol
 import {IBorrowToYieldStrategy, IBorrowStrategy} from "src/interfaces/IBorrowToYieldStrategy.sol";
 import {IVPool} from "../interfaces/external/IVPool.sol";
 import {IComet} from "../interfaces/external/ICompoundV3.sol";
-import {Strategy, SwapAggregator, SwapParams} from "./Strategy.sol";
+import {Strategy, SwapParams} from "./Strategy.sol";
 import {CompoundV3, CompoundV3DelegateCalls} from "src/components/CompoundV3.sol";
 import {Vesper, VesperDelegateCalls} from "src/components/Vesper.sol";
 
@@ -16,6 +16,7 @@ contract CompoundV3VesperStrategy is IBorrowToYieldStrategy, Strategy {
     using CompoundV3DelegateCalls for CompoundV3;
     using VesperDelegateCalls for Vesper;
 
+    string public constant override NAME = "CompoundV3VesperStrategy";
     CompoundV3 public immutable compoundV3;
     Vesper public immutable vesper;
 
@@ -46,7 +47,7 @@ contract CompoundV3VesperStrategy is IBorrowToYieldStrategy, Strategy {
                               CONSTRUCTOR
     //////////////////////////////////////////////////////////////*/
 
-    constructor(SwapAggregator swapAggregator_, CompoundV3 compoundV3_, Vesper vesper_) Strategy(swapAggregator_) {
+    constructor(CompoundV3 compoundV3_, Vesper vesper_) {
         if (address(compoundV3_) == address(0)) revert AddressIsNull();
         if (address(vesper_) == address(0)) revert AddressIsNull();
 
@@ -97,6 +98,11 @@ contract CompoundV3VesperStrategy is IBorrowToYieldStrategy, Strategy {
         } else if (_borrowDebt < _borrowDeposit) {
             _assets += _quote(address(borrowToken()), address(_asset), _borrowDeposit - _borrowDebt);
         }
+    }
+
+    /// @inheritdoc Strategy
+    function _canTransferOut(IERC20 tokenOut_) internal view override returns (bool) {
+        return tokenOut_ != vPool();
     }
 
     /// @inheritdoc Strategy

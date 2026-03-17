@@ -26,6 +26,7 @@ contract ApyTieredFeePolicy_Test is Test {
     ApyTieredFeePolicy apyTieredFeePolicy;
     ProtocolMockStrategy strategy;
     ProtocolMockStrategy position;
+    SwapAggregator swapAggregator;
 
     uint256 strategyId;
 
@@ -35,6 +36,7 @@ contract ApyTieredFeePolicy_Test is Test {
         vm.createSelectFork(vm.envString("FORK_NODE_URL"), vm.envUint("FORK_BLOCK_NUMBER"));
 
         protocol = new ProtocolMock();
+        swapAggregator = new SwapAggregator(address(Addresses.SWAPPER), address(0), address(0), address(0), address(0));
 
         PositionRegistry positionRegistryImpl = new PositionRegistry();
         ERC1967Proxy positionRegistryProxy = new ERC1967Proxy{salt: bytes32(0)}(
@@ -43,6 +45,7 @@ contract ApyTieredFeePolicy_Test is Test {
         );
         positionRegistry = PositionRegistry(address(positionRegistryProxy));
         positionRegistry.updateFeeCollector(feeCollector);
+        positionRegistry.updateSwapAggregator(swapAggregator);
         positionRegistry.addKeeper(keeper);
 
         apyTieredFeePolicy = new ApyTieredFeePolicy();
@@ -54,9 +57,7 @@ contract ApyTieredFeePolicy_Test is Test {
 
         apyTieredFeePolicy.initialize({tiers_: tiers, depositFee_: 0, withdrawFee_: 0});
 
-        strategy = new ProtocolMockStrategy(
-            new SwapAggregator(address(Addresses.SWAPPER), address(0), address(0), address(0))
-        );
+        strategy = new ProtocolMockStrategy();
 
         strategyId = positionRegistry.addStrategy(address(strategy), address(apyTieredFeePolicy));
 

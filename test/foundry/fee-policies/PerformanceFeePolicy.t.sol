@@ -25,6 +25,7 @@ contract PerformanceFeePolicy_Test is Test {
     PerformanceFeePolicy performanceFeePolicy;
     ProtocolMockStrategy strategy;
     ProtocolMockStrategy position;
+    SwapAggregator swapAggregator;
 
     uint256 strategyId;
 
@@ -35,13 +36,16 @@ contract PerformanceFeePolicy_Test is Test {
 
         protocol = new ProtocolMock();
 
+        swapAggregator = new SwapAggregator(address(Addresses.SWAPPER), address(0), address(0), address(0), address(0));
+
         PositionRegistry positionRegistryImpl = new PositionRegistry();
         ERC1967Proxy positionRegistryProxy = new ERC1967Proxy{salt: bytes32(0)}(
             address(positionRegistryImpl),
-            abi.encodeWithSelector(PositionRegistry.initialize.selector, address(this), feeCollector)
+            abi.encodeWithSelector(PositionRegistry.initialize.selector, address(this), feeCollector, swapAggregator)
         );
         positionRegistry = PositionRegistry(address(positionRegistryProxy));
         positionRegistry.updateFeeCollector(feeCollector);
+        positionRegistry.updateSwapAggregator(swapAggregator);
         positionRegistry.addKeeper(keeper);
 
         performanceFeePolicy = new PerformanceFeePolicy();
@@ -49,9 +53,7 @@ contract PerformanceFeePolicy_Test is Test {
 
         performanceFeePolicy.initialize({performanceFee_: 0.1e18, depositFee_: 0, withdrawFee_: 0});
 
-        strategy = new ProtocolMockStrategy(
-            new SwapAggregator(address(Addresses.SWAPPER), address(0), address(0), address(0))
-        );
+        strategy = new ProtocolMockStrategy();
 
         strategyId = positionRegistry.addStrategy(address(strategy), address(performanceFeePolicy));
 

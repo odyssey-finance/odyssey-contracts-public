@@ -42,6 +42,6 @@ const func: DeployFunction = async function (hre: HardhatRuntimeEnvironment) {
   })
 }
 
-func.dependencies = [deployTag.CORE]
+func.dependencies = [SWAP_AGGREGATOR]
 func.tags = [FLASH_LOAN_ERC7710_EXECUTOR, deployTag.EXECUTORS]
 export default func

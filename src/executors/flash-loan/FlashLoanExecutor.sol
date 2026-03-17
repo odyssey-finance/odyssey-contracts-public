@@ -29,8 +29,23 @@ abstract contract FlashLoanExecutor is IERC3156FlashBorrower {
         address component;
     }
 
+    /// @dev Internal struct to store flash loan data during the execution
+    struct FlashLoanData {
+        address smartAccount;
+        address beneficiary;
+        SwapParams zapInParams;
+        Execution[] executions;
+        address refundAddress;
+    }
+
     FlashLender[] public lenders;
     mapping(address callbackSender => address component) public flashLoanComponentBySender;
+
+    /// @dev Transient storage for the refund address.
+    // Refunds might occur when
+    // 1) returned amount is higher the actual amount to repay 
+    // 2) excess from positive slippage from swaps
+    address transient refundAddress;
 
     error AddressIsNull();
     error CouldNotFillFlashLoan();
@@ -42,6 +57,7 @@ abstract contract FlashLoanExecutor is IERC3156FlashBorrower {
     error InvalidInitiator();
     error TokenNotSupported();
     error InvalidSwapParams();
+    error NativeTransferNotAllowed();
 
     /*//////////////////////////////////////////////////////////////////////////
                                      MODULE LOGIC
@@ -94,13 +110,22 @@ abstract contract FlashLoanExecutor is IERC3156FlashBorrower {
         uint256 borrowAmount_,
         address beneficiary_,
         SwapParams memory zapInParams_,
-        Execution[] memory executions_
+        Execution[] memory executions_,
+        address refundAddress_
     ) external {
         address _smartAccount = msg.sender;
 
         _revertIfNotAuthorized(_smartAccount);
 
-        bytes memory _data = abi.encode(_smartAccount, beneficiary_, zapInParams_, executions_);
+        bytes memory _data = abi.encode(
+            FlashLoanData({
+                smartAccount: _smartAccount,
+                beneficiary: beneficiary_,
+                zapInParams: zapInParams_,
+                executions: executions_,
+                refundAddress: refundAddress_
+            })
+        );
 
         // 1. Initialize flash loan
         // Go over the protocols preference (usually ordered by fee asc)
@@ -133,26 +158,23 @@ abstract contract FlashLoanExecutor is IERC3156FlashBorrower {
     ) external override returns (bytes32) {
         if (msg.sender != address(this)) revert InvalidSender();
 
-        (
-            address _smartAccount,
-            address _beneficiary,
-            SwapParams memory _zapInParams,
-            Execution[] memory _executions
-        ) = abi.decode(data_, (address, address, SwapParams, Execution[]));
+        FlashLoanData memory _data = abi.decode(data_, (FlashLoanData));
+
+        refundAddress = _data.refundAddress;
 
         // 1. Transfer flash borrowed amount
-        if (_zapInParams.callData.length == 0) {
-            IERC20(token_).safeTransfer(_beneficiary, amount_);
+        if (_data.zapInParams.callData.length == 0) {
+            IERC20(token_).safeTransfer(_data.beneficiary, amount_);
         } else {
-            if (_zapInParams.receiver != _beneficiary) revert InvalidSwapParams();
-            if (_zapInParams.amountIn != amount_) revert InvalidSwapParams();
-            if (_zapInParams.tokenIn != IERC20(token_)) revert InvalidSwapParams();
+            if (_data.zapInParams.receiver != _data.beneficiary) revert InvalidSwapParams();
+            if (_data.zapInParams.amountIn != amount_) revert InvalidSwapParams();
+            if (_data.zapInParams.tokenIn != IERC20(token_)) revert InvalidSwapParams();
 
-            swapAggregator.delegateSwap(_zapInParams);
+            swapAggregator.delegateSwap(_data.zapInParams);
         }
 
         // 2. Execute logic
-        _executeOnBehalf(_smartAccount, _executions);
+        _executeOnBehalf(_data.smartAccount, _data.executions);
 
         uint256 _repayAmount = amount_ + fee_;
         uint256 _balance = IERC20(token_).balanceOf(address(this));
@@ -162,8 +184,10 @@ abstract contract FlashLoanExecutor is IERC3156FlashBorrower {
         // 3. Transfer any excess to the smart account
         uint256 _excess = _balance - _repayAmount;
         if (_excess > 0) {
-            IERC20(token_).safeTransfer(_smartAccount, _excess);
+            IERC20(token_).safeTransfer(_data.refundAddress, _excess);
         }
+
+        delete refundAddress;
 
         return ERC3156Lib.CALLBACK_SUCCESS;
     }
@@ -181,6 +205,15 @@ abstract contract FlashLoanExecutor is IERC3156FlashBorrower {
     /*//////////////////////////////////////////////////////////////
                                 FALLBACK
     //////////////////////////////////////////////////////////////*/
+
+    /// @dev Forward native token (ETH) to the active refund address. Reverts if called outside
+    /// a flash loan execution to prevent accidentally trapping funds. This handles positive slippage
+    /// from swaps that return excess ETH.
+    receive() external payable {
+        address _refundAddress = refundAddress;
+        if (_refundAddress == address(0)) revert NativeTransferNotAllowed();
+        Address.sendValue(payable(_refundAddress), msg.value);
+    }
 
     /// @dev Redirects flash loan callback data to the initiator component
     fallback() external virtual {

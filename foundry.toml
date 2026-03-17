@@ -1,6 +1,7 @@
 [profile.default]
 src = "src"
 out = "out"
+ffi = true
 libs = ["lib", "node_modules"]
 auto_detect_solc = false
 optimizer = true
@@ -22,5 +23,7 @@ gas_reports_ignore = [
 # See: https://github.com/foundry-rs/foundry/issues/7451
 gas_limit = "18446744073709551615" # u64::MAX
 
+[profile.ci]
+verbosity = 4
 
 # See more config options https://github.com/foundry-rs/foundry/blob/master/crates/config/README.md#all-options

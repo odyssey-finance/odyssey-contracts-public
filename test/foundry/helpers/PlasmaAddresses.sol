@@ -12,6 +12,7 @@ import {FlashLoanExecutor} from "src/executors/flash-loan/FlashLoanERC7579Execut
 import {IKernelFactory} from "src/interfaces/external/IKernel.sol";
 import {ISwapper} from "src/interfaces/external/ISwapper.sol";
 import {IVaultMain} from "src/interfaces/external/balancer/vault/IVaultMain.sol";
+import {SwapAggregator} from "src/components/SwapAggregator.sol";
 
 library PlasmaAddresses {
     address internal constant NATIVE_TOKEN = 0xEeeeeEeeeEeEeeEeEeEeeEEEeeeeEeeeeeeeEEeE;
@@ -22,8 +23,10 @@ library PlasmaAddresses {
     IERC20 public constant weETH = IERC20(0xA3D68b74bF0528fdD07263c60d6488749044914b);
 
     // Odyssey
-    FlashLoanExecutor constant FLASH_LOAN_EXECUTOR = FlashLoanExecutor(0x59a9f10497856765201E51d3f7E967Ab0769a6cd);
+    FlashLoanExecutor constant FLASH_LOAN_EXECUTOR =
+        FlashLoanExecutor(payable(0x59a9f10497856765201E51d3f7E967Ab0769a6cd));
     PositionRegistry constant POSITION_REGISTRY = PositionRegistry(0xeE156D8ea7b96a5524CcC3CF9283ab85E80E9534);
+    SwapAggregator constant SWAP_AGGREGATOR = SwapAggregator(0x62B107f3327667Ee30e153a024e4000a454496A6);
 
     // AAVE V3
     IPoolAddressesProvider constant AAVE_V3_POOL_ADDRESS_PROVIDER =

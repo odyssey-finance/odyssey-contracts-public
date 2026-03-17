@@ -20,7 +20,7 @@ contract LayerBankBorrowStrategyTest is LayerBankBorrowStrategyTestBase {
 
     function _deployStrategyImpl() internal override {
         layerBank = new LayerBank(Addresses.WETH, Addresses.CORE);
-        strategy = new LayerBankBorrowStrategy(swapAggregator, layerBank);
+        strategy = new LayerBankBorrowStrategy(layerBank);
     }
 
     function _customSetUp() internal override {

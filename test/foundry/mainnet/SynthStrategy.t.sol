@@ -15,7 +15,7 @@ contract SynthStrategyTest is SynthStrategyTestBase {
 
     function _deployStrategyImpl() internal override {
         Synth synth = new Synth(Addresses.SYNTH_POOL);
-        strategy = new SynthStrategy(swapAggregator, synth);
+        strategy = new SynthStrategy(synth);
     }
 
     function _customSetUp() internal override {

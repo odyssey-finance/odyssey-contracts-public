@@ -14,6 +14,7 @@ const slots = {
 // there is no clear balanceOf storage so using whale address for adjusting balance
 const whales = {
   // [TOKEN]: 'WHALE',
+  [Address.mainnet.ynETHx]: '0xD65ed4BcE447195187f37cE7D82f56AdF1826F8F',
 }
 
 /**

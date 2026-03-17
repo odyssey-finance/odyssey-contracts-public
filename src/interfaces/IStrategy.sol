@@ -48,4 +48,6 @@ interface IStrategy {
     function positionRegistry() external view returns (IPositionRegistry);
 
     function status() external view returns (Status);
+
+    function NAME() external view returns (string memory);
 }

@@ -20,7 +20,7 @@ contract SwapAggregator_LiFi_Test is Test {
         // Swap calldata from LiFi is fetched around block number 22969434 of Ethereum Mainnet
         vm.createSelectFork(vm.envString("FORK_NODE_URL"), 22969434);
 
-        swapAggregator = new SwapAggregator(liFiDiamond, address(0), address(0), address(0));
+        swapAggregator = new SwapAggregator(liFiDiamond, address(0), address(0), address(0), address(0));
 
         // Account setup
         deal(address(Addresses.WETH), address(swapAggregator), _amountIn);

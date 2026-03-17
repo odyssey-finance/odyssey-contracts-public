@@ -20,7 +20,7 @@ contract AjnaBorrowStrategyTest is AjnaBorrowStrategyTestBase {
 
     function _deployStrategyImpl() internal override {
         ajna = new Ajna();
-        strategy = new AjnaBorrowStrategy(swapAggregator, ajna, oracle);
+        strategy = new AjnaBorrowStrategy(ajna, oracle);
     }
 
     function _customSetUp() internal override {

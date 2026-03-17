@@ -6,13 +6,14 @@ import {SafeERC20} from "@openzeppelin/contracts/token/ERC20/utils/SafeERC20.sol
 import {Math} from "@openzeppelin/contracts/utils/math/Math.sol";
 import {IEVault} from "../interfaces/external/euler/evk/IEVault.sol";
 import {IBorrowStrategy} from "src/interfaces/IBorrowStrategy.sol";
-import {Strategy, SwapAggregator, SwapParams} from "./Strategy.sol";
+import {Strategy, SwapParams} from "./Strategy.sol";
 import {EulerV2, EulerV2DelegateCalls} from "src/components/EulerV2.sol";
 
 contract EulerV2BorrowStrategy is IBorrowStrategy, Strategy {
     using SafeERC20 for IERC20;
     using EulerV2DelegateCalls for EulerV2;
 
+    string public constant override NAME = "EulerV2BorrowStrategy";
     EulerV2 public immutable eulerV2;
 
     error InvalidEulerVaultToken();
@@ -44,7 +45,7 @@ contract EulerV2BorrowStrategy is IBorrowStrategy, Strategy {
                               CONSTRUCTOR
     //////////////////////////////////////////////////////////////*/
 
-    constructor(SwapAggregator swapAggregator_, EulerV2 eulerV2_) Strategy(swapAggregator_) {
+    constructor(EulerV2 eulerV2_) {
         if (address(eulerV2_) == address(0)) revert AddressIsNull();
 
         eulerV2 = eulerV2_;
@@ -78,7 +79,7 @@ contract EulerV2BorrowStrategy is IBorrowStrategy, Strategy {
 
     /// @inheritdoc Strategy
     function _canTransferOut(IERC20 tokenOut_) internal view override returns (bool) {
-        return tokenOut_ == borrowToken();
+        return tokenOut_ != IERC20(address(eVaultDeposit()));
     }
 
     /// @inheritdoc Strategy

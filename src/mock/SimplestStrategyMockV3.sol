@@ -1,15 +1,16 @@
 // SPDX-License-Identifier: MIT
 pragma solidity 0.8.29;
 
-import {Strategy, SwapAggregator} from "../strategies/Strategy.sol";
+import {Strategy} from "../strategies/Strategy.sol";
 import {ERC20Mock} from "./ERC20Mock.sol";
 
 contract SimplestStrategyMockV3 is Strategy {
+    string public constant override NAME = "SimplestStrategyMock";
     uint256 public balance;
     ERC20Mock private rewardToken_DEPRECATED;
     ERC20Mock[] public rewardTokens;
 
-    constructor(SwapAggregator swapAggregator_) Strategy(swapAggregator_) {}
+    constructor() {}
 
     function _setCustomParams(bytes memory /*customParams_*/) internal override {}
 

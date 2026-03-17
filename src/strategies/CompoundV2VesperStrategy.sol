@@ -8,7 +8,7 @@ import {IMasterOracle} from "src/interfaces/external/IMasterOracle.sol";
 import {IBorrowStrategy, IBorrowToYieldStrategy} from "src/interfaces/IBorrowToYieldStrategy.sol";
 import {IVPool} from "../interfaces/external/IVPool.sol";
 import {ICToken} from "src/interfaces/external/ICompoundV2.sol";
-import {Strategy, SwapAggregator} from "./Strategy.sol";
+import {Strategy} from "./Strategy.sol";
 import {CompoundV2, CompoundV2DelegateCalls} from "src/components/CompoundV2.sol";
 import {Vesper, VesperDelegateCalls} from "src/components/Vesper.sol";
 
@@ -17,6 +17,7 @@ contract CompoundV2VesperStrategy is IBorrowToYieldStrategy, Strategy {
     using CompoundV2DelegateCalls for CompoundV2;
     using VesperDelegateCalls for Vesper;
 
+    string public constant override NAME = "CompoundV2VesperStrategy";
     IMasterOracle public immutable oracle;
     CompoundV2 public immutable compoundV2;
     Vesper public immutable vesper;
@@ -50,12 +51,7 @@ contract CompoundV2VesperStrategy is IBorrowToYieldStrategy, Strategy {
                               CONSTRUCTOR
     //////////////////////////////////////////////////////////////*/
 
-    constructor(
-        SwapAggregator swapAggregator_,
-        CompoundV2 compoundV2_,
-        Vesper vesper_,
-        IMasterOracle oracle_
-    ) Strategy(swapAggregator_) {
+    constructor(CompoundV2 compoundV2_, Vesper vesper_, IMasterOracle oracle_) {
         if (address(compoundV2_) == address(0)) revert AddressIsNull();
         if (address(vesper_) == address(0)) revert AddressIsNull();
         if (address(oracle_) == address(0)) revert AddressIsNull();
@@ -110,6 +106,11 @@ contract CompoundV2VesperStrategy is IBorrowToYieldStrategy, Strategy {
         } else if (_borrowDebt < _borrowDeposit) {
             _assets += _quote(address(borrowToken()), address(asset()), _borrowDeposit - _borrowDebt);
         }
+    }
+
+    /// @inheritdoc Strategy
+    function _canTransferOut(IERC20 tokenOut_) internal view override returns (bool) {
+        return tokenOut_ != cTokenDeposit() && tokenOut_ != vPool();
     }
 
     /// @inheritdoc Strategy

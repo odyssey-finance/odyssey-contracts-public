@@ -6,13 +6,14 @@ import {SafeERC20} from "@openzeppelin/contracts/token/ERC20/utils/SafeERC20.sol
 import {Math} from "@openzeppelin/contracts/utils/math/Math.sol";
 import {IBorrowStrategy} from "src/interfaces/IBorrowStrategy.sol";
 import {ILToken} from "../interfaces/external/ILayerBank.sol";
-import {Strategy, SwapAggregator, SwapParams} from "./Strategy.sol";
+import {Strategy, SwapParams} from "./Strategy.sol";
 import {LayerBank, LayerBankDelegateCalls} from "src/components/LayerBank.sol";
 
 contract LayerBankBorrowStrategy is IBorrowStrategy, Strategy {
     using SafeERC20 for IERC20;
     using LayerBankDelegateCalls for LayerBank;
 
+    string public constant override NAME = "LayerBankBorrowStrategy";
     LayerBank public immutable layerBank;
 
     error InvalidLayerBankToken();
@@ -44,7 +45,7 @@ contract LayerBankBorrowStrategy is IBorrowStrategy, Strategy {
                               CONSTRUCTOR
     //////////////////////////////////////////////////////////////*/
 
-    constructor(SwapAggregator swapAggregator_, LayerBank layerBank_) Strategy(swapAggregator_) {
+    constructor(LayerBank layerBank_) {
         if (address(layerBank_) == address(0)) revert AddressIsNull();
 
         layerBank = layerBank_;
@@ -123,7 +124,7 @@ contract LayerBankBorrowStrategy is IBorrowStrategy, Strategy {
 
     /// @inheritdoc Strategy
     function _canTransferOut(IERC20 tokenOut_) internal view override returns (bool) {
-        return tokenOut_ == borrowToken();
+        return tokenOut_ != IERC20(address(lTokenDeposit()));
     }
 
     /// @inheritdoc IBorrowStrategy

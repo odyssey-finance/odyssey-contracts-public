@@ -56,7 +56,7 @@ abstract contract BorrowToYieldStrategyTestBase is Test {
 
         _customSetUp();
 
-        swapAggregator = new SwapAggregator(address(swapper), address(0), address(0), address(0));
+        swapAggregator = new SwapAggregator(address(swapper), address(0), address(0), address(0), address(0));
 
         FlashLoanExecutor.FlashLender[] memory _lenders = _getFlashLenders();
         if (_lenders.length > 0) {
@@ -68,6 +68,7 @@ abstract contract BorrowToYieldStrategyTestBase is Test {
         // Position Registry
         vm.mockCall(positionRegistry, abi.encodeWithSignature("oracle()"), abi.encode(oracle));
         vm.mockCall(positionRegistry, abi.encodeWithSignature("feeCollector()"), abi.encode(feeCollector));
+        vm.mockCall(positionRegistry, abi.encodeWithSignature("swapAggregator()"), abi.encode(swapAggregator));
         vm.mockCall(positionRegistry, abi.encodeWithSignature("swapper()"), abi.encode(swapper));
         vm.mockCall(
             positionRegistry,

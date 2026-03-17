@@ -50,19 +50,21 @@ contract SwapAggregator {
     address public immutable EXECUTOR_1;
     address public immutable EXECUTOR_2;
     address public immutable EXECUTOR_3;
+    address public immutable EXECUTOR_4;
 
     error NoCallData();
     error SwapWasNotExecuted();
     error AddressIsNull();
     error InvalidExecutor();
 
-    constructor(address executor0_, address executor1_, address executor2_, address executor3_) {
+    constructor(address executor0_, address executor1_, address executor2_, address executor3_, address executor4_) {
         if (executor0_ == address(0)) revert AddressIsNull();
 
         EXECUTOR_0 = executor0_;
         EXECUTOR_1 = executor1_;
         EXECUTOR_2 = executor2_;
         EXECUTOR_3 = executor3_;
+        EXECUTOR_4 = executor4_;
     }
 
     /// @notice Execute a swap
@@ -95,6 +97,7 @@ contract SwapAggregator {
         else if (index_ == 1) _executor = EXECUTOR_1;
         else if (index_ == 2) _executor = EXECUTOR_2;
         else if (index_ == 3) _executor = EXECUTOR_3;
+        else if (index_ == 4) _executor = EXECUTOR_4;
 
         if (_executor == address(0)) revert InvalidExecutor();
     }

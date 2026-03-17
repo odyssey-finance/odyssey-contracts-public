@@ -3,7 +3,7 @@ pragma solidity 0.8.29;
 
 import {IERC20} from "@openzeppelin/contracts/token/ERC20/IERC20.sol";
 import {SafeERC20} from "@openzeppelin/contracts/token/ERC20/utils/SafeERC20.sol";
-import {Strategy, SwapAggregator} from "./Strategy.sol";
+import {Strategy} from "./Strategy.sol";
 import {IDepositToken, ISyntheticToken, IDebtToken, IPool} from "src/interfaces/external/ISynth.sol";
 import {IBorrowStrategy} from "src/interfaces/IBorrowStrategy.sol";
 import {Synth} from "src/components/Synth.sol";
@@ -13,6 +13,7 @@ contract SynthStrategy is IBorrowStrategy, Strategy {
     using SafeERC20 for IERC20;
     using SynthDelegateCalls for Synth;
 
+    string public constant override NAME = "SynthStrategy";
     Synth immutable synth;
 
     error AssetNotSupported();
@@ -43,7 +44,7 @@ contract SynthStrategy is IBorrowStrategy, Strategy {
                               CONSTRUCTOR
     //////////////////////////////////////////////////////////////*/
 
-    constructor(SwapAggregator swapAggregator_, Synth synth_) Strategy(swapAggregator_) {
+    constructor(Synth synth_) {
         if (address(synth_) == address(0)) revert AddressIsNull();
 
         synth = synth_;
@@ -83,7 +84,7 @@ contract SynthStrategy is IBorrowStrategy, Strategy {
 
     /// @inheritdoc Strategy
     function _canTransferOut(IERC20 tokenOut_) internal view override returns (bool) {
-        return tokenOut_ == borrowToken();
+        return tokenOut_ != depositToken();
     }
 
     /// @inheritdoc Strategy

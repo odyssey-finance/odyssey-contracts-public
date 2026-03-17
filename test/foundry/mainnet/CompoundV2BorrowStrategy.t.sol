@@ -17,7 +17,7 @@ contract CompoundV2BorrowStrategyTest is CompoundV2BorrowStrategyTestBase {
 
     function _deployStrategyImpl() internal override {
         CompoundV2 compoundV2 = new CompoundV2(Addresses.WETH);
-        strategy = new CompoundV2BorrowStrategy(swapAggregator, compoundV2, oracle);
+        strategy = new CompoundV2BorrowStrategy(compoundV2, oracle);
     }
 
     function _customSetUp() internal override {

@@ -31,7 +31,7 @@ contract StrategyUpgrade_Test is Test {
         // Note: Block just after the v1.1.1 release
         vm.createSelectFork(vm.envString("BASE_FORK_NODE_URL"), 36658450);
 
-        newVersion = new SynthStrategy(swapAggregator, synth);
+        newVersion = new SynthStrategy(synth);
     }
 
     function test_upgrade() public {

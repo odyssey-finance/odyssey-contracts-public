@@ -3,15 +3,16 @@ pragma solidity 0.8.29;
 
 import {IERC20} from "@openzeppelin/contracts/token/ERC20/IERC20.sol";
 import {SafeERC20} from "@openzeppelin/contracts/token/ERC20/utils/SafeERC20.sol";
-import {Strategy, SwapAggregator, SwapParams} from "../strategies/Strategy.sol";
+import {Strategy, SwapParams} from "../strategies/Strategy.sol";
 import {ERC4626ProtocolMock} from "./ERC4626ProtocolMock.sol";
 
 contract ERC4626StrategyMock is Strategy {
+    string public constant override NAME = "ERC4626StrategyMock";
     using SafeERC20 for IERC20;
 
     ERC4626ProtocolMock vault;
 
-    constructor(SwapAggregator swapAggregator_) Strategy(swapAggregator_) {}
+    constructor() {}
 
     function _setCustomParams(bytes memory customParams_) internal override {
         vault = abi.decode(customParams_, (ERC4626ProtocolMock));

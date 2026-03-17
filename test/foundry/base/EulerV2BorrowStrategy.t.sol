@@ -22,7 +22,7 @@ contract EulerV2BorrowStrategy_Base_WETH_USDC_Test is EulerV2BorrowStrategyTestB
     function _deployStrategyImpl() internal override {
         _distributor = new DistributorMock();
         EulerV2 eulerV2 = new EulerV2(_distributor);
-        strategy = new EulerV2BorrowStrategy(swapAggregator, eulerV2);
+        strategy = new EulerV2BorrowStrategy(eulerV2);
     }
 
     function _customSetUp() internal override {
@@ -66,7 +66,7 @@ contract EulerV2BorrowStrategy_Base_wstETH_WETH_Test is EulerV2BorrowStrategyTes
     function _deployStrategyImpl() internal override {
         _distributor = new DistributorMock();
         EulerV2 eulerV2 = new EulerV2(_distributor);
-        strategy = new EulerV2BorrowStrategy(swapAggregator, eulerV2);
+        strategy = new EulerV2BorrowStrategy(eulerV2);
     }
 
     function _customSetUp() internal override {

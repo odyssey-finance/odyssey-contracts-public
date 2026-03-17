@@ -98,7 +98,14 @@ const _deploy3ViaProxy = async (hre: HardhatRuntimeEnvironment, params: Deploy3P
 
   // Update deployment file if needed
   if (proxyDeployment.implementation != implementationAddress) {
-    await save(proxyAlias, {...proxyDeployment, implementation: implementationAddress})
+    const data = {...proxyDeployment, implementation: implementationAddress}
+
+    await save(proxyAlias, data)
+
+    await save(alias, {
+      ...data,
+      abi: mergeABIs([proxyDeployment.abi, implementationAbi], {check: false, skipSupportsInterface: true}),
+    })
   }
 
   const proxyImplementationAddress = await getImplementation(hre, proxyDeployment.address)

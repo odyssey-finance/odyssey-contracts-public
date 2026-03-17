@@ -142,6 +142,14 @@ const config: HardhatUserConfig = {
           browserURL: 'https://plasmascan.to/',
         },
       },
+      {
+        network: 'hemi',
+        chainId: 43111,
+        urls: {
+          apiURL: 'https://explorer.hemi.xyz/api',
+          browserURL: 'https://explorer.hemi.xyz/',
+        },
+      },
     ],
   },
 

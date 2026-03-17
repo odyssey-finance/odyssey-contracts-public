@@ -31,6 +31,7 @@ contract StrategyBehaviors_Test is Test {
     address feeCollector = address(9876543210);
     address alice = address(0xA);
     address bob = address(0xB);
+    SwapAggregator swapAggregator;
 
     function setUp() public {
         vm.createSelectFork(vm.envString("FORK_NODE_URL"), vm.envUint("FORK_BLOCK_NUMBER"));
@@ -38,9 +39,8 @@ contract StrategyBehaviors_Test is Test {
         oracle = new MasterOracleMock();
         protocol = new ProtocolMock();
         feePolicy = new FeePolicyMock();
-        strategy = new ProtocolMockStrategy(
-            new SwapAggregator(address(Addresses.SWAPPER), address(0), address(0), address(0))
-        );
+        swapAggregator = new SwapAggregator(address(Addresses.SWAPPER), address(0), address(0), address(0), address(0));
+        strategy = new ProtocolMockStrategy();
 
         // Contracts
         PositionRegistry positionRegistryImpl = new PositionRegistry();
@@ -50,6 +50,7 @@ contract StrategyBehaviors_Test is Test {
         );
         positionRegistry = PositionRegistry(address(positionRegistryProxy));
         positionRegistry.updateFeeCollector(feeCollector);
+        positionRegistry.updateSwapAggregator(swapAggregator);
 
         strategyId = positionRegistry.addStrategy(address(strategy), address(feePolicy));
 
@@ -251,9 +252,7 @@ contract StrategyBehaviors_Test is Test {
         assertEq(position.positionId(), 1);
 
         // when
-        ProtocolMockStrategy impl = new ProtocolMockStrategy(
-            new SwapAggregator(address(Addresses.SWAPPER), address(0), address(0), address(0))
-        );
+        ProtocolMockStrategy impl = new ProtocolMockStrategy();
         positionRegistry.updateImplementation(strategyId, address(impl));
 
         vm.expectRevert(abi.encodeWithSelector(Ownable.OwnableUnauthorizedAccount.selector, address(this)));
