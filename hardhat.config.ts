@@ -17,6 +17,7 @@ const optimismNodeUrl = process.env.OPTIMISM_NODE_URL || ''
 const baseNodeUrl = process.env.BASE_NODE_URL || ''
 const hemiNodeUrl = process.env.HEMI_NODE_URL || ''
 const plasmaNodeUrl = process.env.PLASMA_NODE_URL || ''
+const robinhoodNodeUrl = process.env.ROBINHOOD_NODE_URL || ''
 
 if (!process.env.OWNER) {
   throw Error("The OWNER env var wasn't set. Use SAFE address or the deployer EOA for new chain.")
@@ -37,6 +38,10 @@ function getChainConfig(nodeUrl: string) {
 
   if (nodeUrl.includes('plasma')) {
     return {chainId: 9745, deploy: ['deploy/plasma']}
+  }
+
+  if (nodeUrl.includes('robinhood')) {
+    return {chainId: 4663, deploy: ['deploy/robinhood']}
   }
 
   if (
@@ -65,6 +70,7 @@ function getFork() {
           8453: {hardforkHistory: {cancun: 1}},
           43111: {hardforkHistory: {cancun: 1}},
           9745: {hardforkHistory: {cancun: 1}},
+          4663: {hardforkHistory: {cancun: 1}},
         },
         ...getChainConfig(nodeUrl),
       } // eslint-disable-next-line @typescript-eslint/no-explicit-any
@@ -121,6 +127,19 @@ const config: HardhatUserConfig = {
         },
       },
     },
+    robinhood: {
+      url: robinhoodNodeUrl,
+      accounts,
+      ...getChainConfig(robinhoodNodeUrl),
+      metadata: {
+        safeApi: 'https://api.safe.global/tx-service/robinhood/api',
+      },
+      verify: {
+        etherscan: {
+          apiUrl: 'https://robinhoodchain.blockscout.com/api',
+        },
+      },
+    },
   },
 
   sourcify: {
@@ -140,6 +159,14 @@ const config: HardhatUserConfig = {
         urls: {
           apiURL: 'https://api.routescan.io/v2/network/mainnet/evm/9745/etherscan',
           browserURL: 'https://plasmascan.to/',
+        },
+      },
+      {
+        network: 'robinhood',
+        chainId: 4663,
+        urls: {
+          apiURL: 'https://robinhoodchain.blockscout.com/api',
+          browserURL: 'https://robinhoodchain.blockscout.com/',
         },
       },
       {
@@ -163,6 +190,7 @@ const config: HardhatUserConfig = {
   solidity: {
     version: '0.8.29',
     settings: {
+      evmVersion: 'prague',
       optimizer: {
         enabled: true,
         runs: 200,

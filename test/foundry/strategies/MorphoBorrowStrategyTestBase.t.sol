@@ -7,6 +7,9 @@ import {StrategyTestBase} from "./StrategyTestBase.t.sol";
 abstract contract MorphoBorrowStrategyTestBase is StrategyTestBase {
     bytes32 MARKET_ID;
 
+    /// @dev Market-specific assertions (lltv and borrow rate differ per market/chain)
+    function _assertMarketParams(uint256 collateralFactor_, uint256 interestRate_) internal view virtual;
+
     function _open(uint256 amountIn_, uint256 borrowAmount_) internal override {
         bytes memory _positionParams = abi.encode(abi.encode(address(DEPOSIT_TOKEN)), abi.encode(MARKET_ID));
         bytes memory _pushParams = abi.encode(amountIn_, borrowAmount_);
@@ -19,9 +22,9 @@ abstract contract MorphoBorrowStrategyTestBase is StrategyTestBase {
 
         assertApproxEqRel(_cf, _previewedCf, 0.05e18);
         assertApproxEqRel(_ir, _previewedIr, 0.05e18);
-        assertEq(_cf, 0.915e18);
-        assertApproxEqAbs(_ir, 0.008e18, 0.001e18);
-        assertApproxEqAbs(position.healthFactor(), 4.6e18, 0.1e18);
+        _assertMarketParams(_cf, _ir);
+        // Callers open at 20% LTV, so HF == lltv / ltv
+        assertApproxEqAbs(position.healthFactor(), (_cf * 1e18) / 0.2e18, 0.1e18);
     }
 
     function _close() internal override {

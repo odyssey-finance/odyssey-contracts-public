@@ -19,6 +19,11 @@ contract MorphoBorrowStrategyTest is MorphoBorrowStrategyTestBase {
         return MainnetTestHelper.prepareFlashLenders();
     }
 
+    function _assertMarketParams(uint256 collateralFactor_, uint256 interestRate_) internal view override {
+        assertEq(collateralFactor_, 0.915e18);
+        assertApproxEqAbs(interestRate_, 0.008e18, 0.001e18);
+    }
+
     function _customSetUp() internal override {
         MARKET_ID = 0x3c16c2d107caade490b1d513ccc54cbd06a30f20ad6a9aaad8c744413872514a;
 

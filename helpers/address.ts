@@ -172,6 +172,23 @@ const A = {
       },
     },
   },
+  robinhood: {
+    ...global,
+    // Note: no Vesper `Swapper`, no Metronome `masterOracle` and no Pendle deployment on this chain.
+    // `SwapAggregator` uses 1inch, Matcha and LI.FI.
+    // LI.FI is deployed here at a chain-specific address, not the `0x1231DEB6...` used elsewhere.
+    LIFI_DIAMOND: '0xB477751B76CF82d00a686A1232f5fCD772414Af3',
+    // Note: this Universal Router was deployed with Ethereum mainnet params (wrong WETH9, absent
+    // v2Factory/v4PoolManager, stub v3Factory) - swaps routed through it revert. Not used.
+    UNISWAP_UNIVERSAL_ROUTER: '0x66a9893cC07D91D95644AEDD05D03f95e1dBA8Af',
+    WETH: '0x0Bd7D308f8E1639FAb988df18A8011f41EAcAD73',
+    USDG: '0x5fc5360D0400a0Fd4f2af552ADD042D716F1d168',
+    USDe: '0x5d3a1Ff2b6BAb83b63cd9AD0787074081a52ef34',
+    // Note: not the canonical `0xBBBB...EEFFCb` Morpho address used on the other chains
+    MORPHO: '0x9D53d5E3bd5E8d4Cbfa6DB1ca238AEA02E651010',
+    Synth: {},
+    Vesper: {},
+  },
 }
 
 const chains = {
@@ -181,6 +198,7 @@ const chains = {
   8453: 'base',
   43111: 'hemi',
   9745: 'plasma',
+  4663: 'robinhood',
 }
 
 const getChain = (): string => {
