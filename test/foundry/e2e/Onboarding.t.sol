@@ -17,6 +17,7 @@ import {PositionRegistry} from "src/PositionRegistry.sol";
 import {ZeroedFeePolicy} from "src/fees/ZeroedFeePolicy.sol";
 import {MasterOracleMock} from "src/mock/MasterOracleMock.sol";
 import {SynthStrategy} from "src/strategies/SynthStrategy.sol";
+import {IBorrowStrategy} from "src/interfaces/IBorrowStrategy.sol";
 import {Synth} from "src/components/Synth.sol";
 import {FlashLoanExecutor, FlashLoanERC7579Executor} from "src/executors/flash-loan/FlashLoanERC7579Executor.sol";
 import {IKernel, IKernelFactory} from "src/interfaces/external/IKernel.sol";
@@ -65,7 +66,7 @@ contract Onboarding_Test is Test {
     function setUp() public {
         vm.createSelectFork(vm.envString("FORK_NODE_URL"), vm.envUint("FORK_BLOCK_NUMBER"));
 
-        (alice, alicePrivKey) = makeAddrAndKey("alice");
+        (alice, alicePrivKey) = makeAddrAndKey("alice-wallet");
         (paymasterSigner, paymasterSignerPrivKey) = makeAddrAndKey("paymasterSigner");
 
         kernelHelper = new KernelHelper();
@@ -77,6 +78,8 @@ contract Onboarding_Test is Test {
         PositionRegistry positionRegistryImpl = new PositionRegistry();
         SwapAggregator swapAggregator = new SwapAggregator(
             address(MainnetAddresses.SWAPPER),
+            address(0),
+            address(0),
             address(0),
             address(0),
             address(0),
@@ -147,10 +150,9 @@ contract Onboarding_Test is Test {
         Execution memory _openPosition = Execution({
             target: address(position),
             value: 0,
-            callData: abi.encodeWithSelector(
-                position.open.selector,
-                abi.encode(abi.encode(address(MainnetAddresses.vaUSDC)), abi.encode(MainnetAddresses.msUSD)), // opening params
-                abi.encode(DEPOSIT_AMOUNT, 2e18, 0) // push params
+            callData: abi.encodeCall(
+                IBorrowStrategy.open,
+                (address(MainnetAddresses.vaUSDC), abi.encode(MainnetAddresses.msUSD), DEPOSIT_AMOUNT, 50e18)
             )
         });
 
@@ -224,7 +226,7 @@ contract Onboarding_Test is Test {
         uint256 _opCost = _paymasterBalanceBefore - _paymasterBalanceAfter;
         assertEq(_eoaBalanceAfter, _eoaBalanceBefore + _opCost);
 
-        assertApproxEqAbs(_opCost, 0.0156e18, 0.001e18);
+        assertApproxEqAbs(_opCost, 0.002e18, 0.0005e18);
         uint256 _totalPositions = positionRegistry.positionsOf(smartAccount).length;
         assertEq(positionRegistry.positionsOf(smartAccount)[_totalPositions - 1], address(position));
     }
@@ -303,7 +305,7 @@ contract Onboarding_Test is Test {
 
         uint256 _opCost = _paymasterBalanceBefore - _paymasterBalanceAfter;
         assertEq(_eoaBalanceAfter, _eoaBalanceBefore + _opCost);
-        assertApproxEqAbs(_opCost, 0.00240e18, 0.0005e18);
+        assertApproxEqAbs(_opCost, 0.00042e18, 0.0001e18);
         assertGt(smartAccount.code.length, 0);
     }
 }

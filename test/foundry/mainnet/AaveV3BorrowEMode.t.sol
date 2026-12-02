@@ -45,7 +45,7 @@ contract AaveV3EModeTest is AaveV3BorrowStrategyTestBase {
     function _assertsAfterOpening() internal view override {
         assertEq(position.collateralFactor(), 0.93e18, "CF");
         assertApproxEqAbs(position.interestRate(), 0.025e18, 0.01e18, "IR");
-        assertApproxEqAbs(position.healthFactor(), 5e18, 0.1e18, "HF");
+        assertApproxEqAbs(position.healthFactor(), 4.6e18, 0.1e18, "HF");
     }
 
     function test_setEMode() external {

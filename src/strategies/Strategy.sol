@@ -12,6 +12,7 @@ import {SafeCast} from "@openzeppelin/contracts/utils/math/SafeCast.sol";
 import {Address} from "@openzeppelin/contracts/utils/Address.sol";
 import {ERC1967Utils} from "@openzeppelin/contracts/proxy/ERC1967/ERC1967Utils.sol";
 import {IStrategy, IFeePolicy, IPositionRegistry} from "src/interfaces/IStrategy.sol";
+import {IMasterOracle} from "src/interfaces/external/IMasterOracle.sol";
 import {SwapParams, SwapAggregator, SwapAggregatorDelegateCalls} from "src/components/SwapAggregator.sol";
 
 /// @title Abstract Strategy contract
@@ -186,7 +187,7 @@ abstract contract Strategy is
     /// and `_customParams` is protocol-related encoded params (See: `_setCustomParams` from the target strategy's implementation).
     /// @param pushParams_ The push feature's params
     /// The `pushParams_` is protocol-related encoded params (See: `_push` from the target strategy's implementation).
-    function open(bytes memory positionParams_, bytes memory pushParams_) external override onlyOwner {
+    function open(bytes memory positionParams_, bytes memory pushParams_) public override onlyOwner {
         PositionStorage storage $ = _getPositionStorage();
 
         if ($._status != Status.NONE) revert PositionWasOpenedAlready();
@@ -203,30 +204,20 @@ abstract contract Strategy is
     /// This feature will claim any pending rewards, pull assets from yield routing, and, unset position's parameters.
     /// Any pending fees will be collected during the closure process.
     /// @dev It must pull all (or almost all) assets, otherwise it'll revert if the remaining value is > $1 worth
-    /// @param claimParams_ The claim's params
-    /// The `claimParams_` is protocol-related encoded params (See: `_claimAllAndAllocate` from the target strategy's implementation).
     /// @param pullParams_ The pull feature's params
     /// The `pullParams_` is protocol-related encoded params (See: `_pull` from the target strategy's implementation).
-    /// @param withdrawParams_ To be used when the strategy requires (e.g. slippage param)
-    /// The `withdrawParams_` is protocol-related encoded params (See: `_withdrawAsset` from the target strategy's implementation).
-    function close(
-        bytes memory claimParams_,
-        bytes memory pullParams_,
-        bytes memory withdrawParams_
-    ) public override onlyOwner {
+    function close(bytes memory pullParams_) public override onlyOwner {
         if (!isOpen()) revert PositionIsNotOpen();
 
         uint256 _allocatedBefore = _totalAllocated();
 
-        (SwapParams[] memory _swapParams, bytes memory _extraParams) = abi.decode(claimParams_, (SwapParams[], bytes));
-        _claimAllAndAllocate(_swapParams, _extraParams);
         _pull(pullParams_);
 
         uint256 _allocatedAfter = _totalAllocated();
         if (_allocatedAfter > 0) revert DustTooHigh();
 
         _calculateFeeAndUpdateShares(_allocatedBefore, _allocatedAfter);
-        collectPendingFees(withdrawParams_);
+        collectPendingFees();
 
         PositionStorage storage $ = _getPositionStorage();
         $._status = Status.CLOSED;
@@ -234,48 +225,32 @@ abstract contract Strategy is
         emit PositionClosed(asset(), _allocatedAfter);
     }
 
-    /// @notice Close feature
-    /// This feature will claim any pending rewards, pull assets from yield routing, and, unset position's parameters.
-    /// Any pending fees will be collected during the closure process.
-    /// @dev It must pull all (or almost all) assets, otherwise it'll revert if the remaining value is > $1 worth
-    /// @param claimParams_ The claim's params
-    /// The `claimParams_` is protocol-related encoded params (See: `_claimAllAndAllocate` from the target strategy's implementation).
-    /// @param pullParams_ The pull feature's params
-    /// The `pullParams_` is protocol-related encoded params (See: `_pull` from the target strategy's implementation).
-    function close(bytes memory claimParams_, bytes memory pullParams_) external override onlyOwner {
-        close(claimParams_, pullParams_, "");
-    }
-
     /// @notice Claim feature
-    /// @param params_ The claim parameters
-    /// The `params_` is protocol-related encoded params (See: `_claimAllAndAllocate` from the target strategy's implementation).
-    function claim(bytes memory params_) external override onlyOwner returns (uint256 _claimed) {
+    /// @param params_ The claim parameters (optional)
+    function claim(
+        bytes memory params_
+    ) external override onlyOwner returns (IERC20[] memory _rewardTokens, uint256[] memory _claimed) {
         if (!isOpen()) revert PositionIsNotOpen();
 
-        (SwapParams[] memory _swapParams, bytes memory _extraParams) = abi.decode(params_, (SwapParams[], bytes));
-        _claimed = _claimAllAndAllocate(_swapParams, _extraParams);
+        (_rewardTokens, _claimed) = _claimAll(params_);
 
-        if (_claimed > 0) {
-            uint256 _allocated = _totalAllocated();
-            // Note: Using no delta value to not mint shares, therefore considering the claimed amount as profit
-            _calculateFeeAndUpdateShares(_allocated, _allocated);
+        uint256 _len = _rewardTokens.length;
+
+        for (uint256 i; i < _len; ++i) {
+            emit RewardsClaimed(_rewardTokens[i], _claimed[i]);
         }
-
-        emit RewardsClaimed(asset(), _claimed);
     }
 
     /// @notice Swap and allocate feature
     /// This feature will swap tokens for `asset` and allocate resulting amount. It can be useful when there is non productive tokens sitting in the position.
     /// @param swapParams_ The swap params
-    /// @param depositParams_ The extra deposit params (if any)
-    /// The `depositParams_` is protocol-related encoded params (See: `_depositAsset` from the target strategy's implementation).
-    function swapAndAllocate(SwapParams[] memory swapParams_, bytes memory depositParams_) external isFeature {
+    function swapAndAllocate(SwapParams[] memory swapParams_) external onlyOwner {
         uint256 _len = swapParams_.length;
         IERC20 _asset = asset();
         uint256 _assets;
 
         for (uint256 i; i < _len; ++i) {
-            if (swapParams_[i].amountIn == 0) revert InvalidSwapParams();
+            if (swapParams_[i].amountIn == 0) continue;
             if (swapParams_[i].tokenIn == _asset) revert InvalidSwapParams();
             if (swapParams_[i].tokenOut != _asset) revert InvalidSwapParams();
             if (swapParams_[i].receiver != address(this)) revert InvalidSwapParams();
@@ -285,78 +260,27 @@ abstract contract Strategy is
             _assets += _amountOut;
         }
 
-        _depositAsset(_assets, depositParams_);
-    }
+        if (_assets > 0) {
+            _depositAsset(_assets);
 
-    /// @notice Claim and allocate reward tokens
-    /// This function will claim any pending rewards, swap them for `asset`, and, allocate to the position.
-    /// @param swapParams_ The parameters to swap reward token for `asset`
-    /// @param extraParams_ The additional parameters for claiming (if any)
-    /// The `extraParams_` is protocol-related encoded params (See: `_claimAllAndAllocate` from the target strategy's implementation).
-    /// @return _claimed Returns total claimed amount in `asset` tokens (i.e., swap amount out)
-    function _claimAllAndAllocate(
-        SwapParams[] memory swapParams_,
-        bytes memory extraParams_
-    ) internal virtual returns (uint256 _claimed) {}
-
-    /// @notice Swap reward tokens for `asset`
-    /// @param swapParams_ The swap params array
-    /// @param tokens_ The reward tokens array
-    /// @param amounts_ The claimed amounts
-    function _swapRewardsForAssets(
-        SwapParams[] memory swapParams_,
-        IERC20[] memory tokens_,
-        uint256[] memory amounts_
-    ) internal returns (uint256 _claimedInAssets) {
-        uint256 _len = swapParams_.length;
-
-        if (_len != amounts_.length || _len != tokens_.length) revert InvalidSwapParams();
-
-        IERC20 _asset = asset();
-
-        for (uint256 i; i < _len; ++i) {
-            uint256 _claimed = amounts_[i];
-
-            if (_claimed == 0) continue;
-
-            if (swapParams_[i].amountIn == 0) revert InvalidSwapParams();
-            if (swapParams_[i].tokenIn != tokens_[i]) revert InvalidSwapParams();
-            if (swapParams_[i].tokenOut != _asset) revert InvalidSwapParams();
-            if (swapParams_[i].receiver != address(this)) revert InvalidSwapParams();
-
-            (uint256 _amountIn, uint256 _amountOut) = _swap(swapParams_[i]);
-
-            uint256 _maxDust = (_claimed * MAX_REWARDS_DUST_BPS) / MAX_BPS;
-
-            if (_amountIn < _claimed && _claimed - _amountIn > _maxDust) revert DustTooHigh();
-
-            _claimedInAssets += _amountOut;
+            uint256 _allocated = _totalAllocated();
+            // Note: Using no delta value to not mint shares, therefore considering the allocated amount as profit
+            _calculateFeeAndUpdateShares(_allocated, _allocated);
         }
     }
 
-    /// @notice Swap reward tokens for `asset`
-    /// @param swapParams_ The swap params
-    /// @param token_ The reward token
-    /// @param amount_ The claimed amount
-    function _swapRewardsForAssets(
-        SwapParams[] memory swapParams_,
-        IERC20 token_,
-        uint256 amount_
-    ) internal returns (uint256 _claimedInAssets) {
-        IERC20[] memory _tokens = new IERC20[](1);
-        _tokens[0] = token_;
-
-        uint256[] memory _amounts = new uint256[](1);
-        _amounts[0] = amount_;
-
-        return _swapRewardsForAssets(swapParams_, _tokens, _amounts);
-    }
+    /// @notice Claim reward tokens
+    /// @param params_ The claiming parameters (optional)
+    /// The `params_` has protocol-related encoded params (See: `_claimAll` from the target strategy's implementation).
+    function _claimAll(
+        bytes memory params_
+    ) internal virtual returns (IERC20[] memory _rewardTokens, uint256[] memory _claimed) {}
 
     /// @notice Push feature
     /// This function will allocate the `asset` tokens following the strategy's yield routing
     /// @param params_ The push feature's params
     /// The `params_` is protocol-related encoded params (See: `_push` from the target strategy's implementation).
-    function push(bytes memory params_) external override isFeature {
+    function push(bytes memory params_) public override isFeature {
         _push(params_);
     }
 
@@ -368,7 +292,7 @@ abstract contract Strategy is
     /// This function will deallocate assets from target protocol. It's the inversion operation of `push`.
     /// @param params_ The pull feature's params
     /// The `params_` is protocol-related encoded params (See: `_pull` from the target strategy's implementation).
-    function pull(bytes memory params_) external override isFeature {
+    function pull(bytes memory params_) public override isFeature {
         _pull(params_);
     }
 
@@ -376,22 +300,8 @@ abstract contract Strategy is
     /// @param params_ The pull params
     function _pull(bytes memory params_) internal virtual;
 
-    /// @notice Deposit assets to the strategy
-    function _depositAsset(uint256 amount_, bytes memory /*extraParams_*/) internal virtual {
-        return _depositAsset(amount_);
-    }
-
     /// @notice Deposit assets to the strategy (without `extraParams_`)
     function _depositAsset(uint256 amount_) internal virtual;
-
-    /// @notice Withdraw assets from the strategy
-    /// Mostly utilized to make assets available for fee collection
-    function _withdrawAsset(
-        uint256 amount_,
-        bytes memory /*extraParams_*/
-    ) internal virtual returns (uint256 _withdrawn) {
-        return _withdrawAsset(amount_);
-    }
 
     /// @notice Withdraw assets from the strategy (without `extraParams_`)
     function _withdrawAsset(uint256 amount_) internal virtual returns (uint256 _withdrawn);
@@ -502,7 +412,7 @@ abstract contract Strategy is
     /// @param token_ The token to transfer
     /// @param amountOut_ The amount to transfer (Use `MAX_UINT256` value to transfer the maximum amount)
     function transferOut(IERC20 token_, uint256 amountOut_) external onlyOwner {
-        _transferOut(token_, owner(), amountOut_, SwapParams(0, token_, token_, 0, address(0), ""));
+        _transferOut(token_, owner(), amountOut_, SwapParams(0, token_, token_, 0, 0, address(0), address(0), ""));
     }
 
     /// @notice Transfer tokens out (with zap-out support)
@@ -622,9 +532,7 @@ abstract contract Strategy is
 
     /// @notice Collect pending fees
     /// If the position hasn't enough assets balance, remaining amount will be withdrawn from the strategy
-    /// @param withdrawParams_ To be used when the strategy requires (e.g., slippage param)
-    /// The `withdrawParams_` is protocol-related encoded params (See: `_withdrawAsset` from the target strategy's implementation).
-    function collectPendingFees(bytes memory withdrawParams_) public onlyIfCanCollectFees {
+    function collectPendingFees() public onlyIfCanCollectFees {
         uint256 _pendingFees = getUpdatedPendingFees();
 
         if (_pendingFees == 0) return;
@@ -635,7 +543,7 @@ abstract contract Strategy is
 
         if (_balance < _pendingFees) {
             uint256 _withdrawAmount = Math.min(_pendingFees - _balance, totalAllocated());
-            _collected = Math.min(_balance + _withdrawAsset(_withdrawAmount, withdrawParams_), _pendingFees);
+            _collected = Math.min(_balance + _withdrawAsset(_withdrawAmount), _pendingFees);
         }
 
         _updateSnapshot({newPendingFees_: _pendingFees - _collected, newTotalAllocated_: totalAllocated()});
@@ -714,6 +622,17 @@ abstract contract Strategy is
 
     /// @inheritdoc UUPSUpgradeable
     function _authorizeUpgrade(address /*newImplementation_*/) internal view override onlySelf {}
+
+    /// @notice Get the master oracle to use for accounting (i.e., `totalAllocated`)
+    /// @dev Enabled by the registry's owner per collateral (`asset`) and strategy.
+    /// When set, the master oracle is trusted: if it reverts, the calling tx reverts too (no fallback).
+    /// Protocol's oracles are still used for lending operations (e.g., `ltv`, `healthFactor`).
+    /// @return The master oracle or null if disabled
+    function _masterOracle() internal view returns (IMasterOracle) {
+        IPositionRegistry _positionRegistry = positionRegistry();
+        if (!_positionRegistry.isUsingMasterOracle(address(asset()), strategyId())) return IMasterOracle(address(0));
+        return _positionRegistry.masterOracle();
+    }
 
     /// @notice Update the fee policy with the latest version (if any)
     function updateFeePolicy() external onlyOwner {

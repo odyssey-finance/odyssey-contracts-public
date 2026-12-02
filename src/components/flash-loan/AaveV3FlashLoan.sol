@@ -10,10 +10,31 @@ import {Math} from "@openzeppelin/contracts/utils/math/Math.sol";
 import {ERC3156Lib} from "src/libraries/ERC3156Lib.sol";
 import {IPoolAddressesProvider, IPool, IPoolDataProvider} from "src/interfaces/external/IAaveV3.sol";
 
+/// @dev Code extracted from Aave V3
+/// https://github.com/aave-dao/aave-v3-origin/blob/main/src/contracts/protocol/libraries/logic/FlashLoanLogic.sol#L180
+/// https://github.com/aave-dao/aave-v3-origin/blob/main/src/contracts/protocol/libraries/math/PercentageMath.sol#L41
+library AaveV3PercentageMath {
+    // Maximum percentage factor (100.00%)
+    uint256 internal constant PERCENTAGE_FACTOR = 1e4;
+
+    function percentMulCeil(uint256 value, uint256 percentage) internal pure returns (uint256 result) {
+        // to avoid overflow, value <= type(uint256).max / percentage
+        assembly {
+            if iszero(or(iszero(percentage), iszero(gt(value, div(not(0), percentage))))) {
+                revert(0, 0)
+            }
+
+            let product := mul(value, percentage)
+            result := add(div(product, PERCENTAGE_FACTOR), iszero(iszero(mod(product, PERCENTAGE_FACTOR))))
+        }
+    }
+}
+
 /// @title The Aave V3 flash-loan implementation
 /// @dev This contract is called by the `FlashLoanExecutor`
 contract AaveV3FlashLoan is IERC3156FlashLender {
     using SafeERC20 for IERC20;
+    using AaveV3PercentageMath for uint256;
 
     uint256 private constant MAX_BPS = 100_00;
 
@@ -58,7 +79,7 @@ contract AaveV3FlashLoan is IERC3156FlashLender {
 
         uint256 _feeBps = IPool(_addressesProvider.getPool()).FLASHLOAN_PREMIUM_TOTAL();
 
-        return (amount_ * _feeBps) / MAX_BPS;
+        return amount_.percentMulCeil(_feeBps);
     }
 
     /// @inheritdoc IERC3156FlashLender

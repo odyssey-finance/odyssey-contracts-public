@@ -52,7 +52,15 @@ abstract contract DepositStrategyTestBase is Test {
 
         _customSetUp();
 
-        swapAggregator = new SwapAggregator(address(swapper), address(0), address(0), address(0), address(0));
+        swapAggregator = new SwapAggregator(
+            address(swapper),
+            address(0),
+            address(0),
+            address(0),
+            address(0),
+            address(0),
+            address(0)
+        );
 
         // Position Registry
         vm.mockCall(positionRegistry, abi.encodeWithSignature("oracle()"), abi.encode(oracle));
@@ -198,7 +206,9 @@ abstract contract DepositStrategyTestBase is Test {
             tokenIn: REWARD_TOKEN,
             tokenOut: position.asset(),
             amountIn: _rewardAmount,
+            amountOutMin: 0,
             receiver: address(position),
+            refundAddress: address(position),
             callData: abi.encodeCall(
                 ISwapper.swapExactInput,
                 (address(REWARD_TOKEN), address(position.asset()), _rewardAmount, 0, address(position))
@@ -212,8 +222,10 @@ abstract contract DepositStrategyTestBase is Test {
         amounts[0] = _rewardAmount;
 
         bytes memory encodedData = abi.encode(tokens, amounts);
-        vm.prank(smartAccount);
-        position.claim(abi.encode(_swapParams, encodedData));
+        vm.startPrank(smartAccount);
+        position.claim(encodedData);
+        position.swapAndAllocate(_swapParams);
+        vm.stopPrank();
 
         // then
         uint256 _claimedInAssets = MasterOracleMock(address(oracle)).quote(

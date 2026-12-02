@@ -36,7 +36,15 @@ contract PerformanceFeePolicy_Test is Test {
 
         protocol = new ProtocolMock();
 
-        swapAggregator = new SwapAggregator(address(Addresses.SWAPPER), address(0), address(0), address(0), address(0));
+        swapAggregator = new SwapAggregator(
+            address(Addresses.SWAPPER),
+            address(0),
+            address(0),
+            address(0),
+            address(0),
+            address(0),
+            address(0)
+        );
 
         PositionRegistry positionRegistryImpl = new PositionRegistry();
         ERC1967Proxy positionRegistryProxy = new ERC1967Proxy{salt: bytes32(0)}(
@@ -75,7 +83,7 @@ contract PerformanceFeePolicy_Test is Test {
         deal(address(Addresses.vaUSDC), address(protocol), DEPOSIT_AMOUNT + 20e18);
 
         position.pull(bytes(""));
-        position.collectPendingFees("");
+        position.collectPendingFees();
         position.transferOut(Addresses.vaUSDC, type(uint256).max);
         vm.stopPrank();
 
@@ -101,7 +109,7 @@ contract PerformanceFeePolicy_Test is Test {
         // deposit 50e18
         Addresses.vaUSDC.transfer((address(position)), 50e18);
         position.deposit(abi.encode(50e18));
-        position.collectPendingFees("");
+        position.collectPendingFees();
         assertApproxEqAbs(Addresses.vaUSDC.balanceOf(feeCollector), 2e18, 0.1e18);
         assertApproxEqAbs(position.totalAllocated(), 168e18, 0.1e18);
 
@@ -112,7 +120,7 @@ contract PerformanceFeePolicy_Test is Test {
 
         // withdraw
         position.withdraw(abi.encode(20e18));
-        position.collectPendingFees("");
+        position.collectPendingFees();
         position.transferOut(Addresses.vaUSDC, type(uint256).max);
         assertApproxEqAbs(Addresses.vaUSDC.balanceOf(feeCollector), 7e18, 0.1e18);
         assertApproxEqAbs(position.totalAllocated(), 198e18, 0.1e18);
@@ -125,7 +133,7 @@ contract PerformanceFeePolicy_Test is Test {
         // deposit 100e18
         Addresses.vaUSDC.transfer((address(position)), 100e18);
         position.deposit(abi.encode(100e18));
-        position.collectPendingFees("");
+        position.collectPendingFees();
         assertApproxEqAbs(Addresses.vaUSDC.balanceOf(feeCollector), 15e18, 0.1e18);
         assertApproxEqAbs(position.totalAllocated(), 370e18, 0.1e18);
 
@@ -146,10 +154,7 @@ contract PerformanceFeePolicy_Test is Test {
         assertApproxEqAbs(position.totalAllocated(), 28.5e18, 0.1e18);
 
         // close
-
-        // Note: Sending an empty array because there is no amount to claim
-        (IERC20[] memory _tokens, ) = protocol.claimable();
-        position.close(abi.encode(new SwapParams[](_tokens.length), bytes("")), bytes(""));
+        position.close(bytes(""));
         assertApproxEqAbs(Addresses.vaUSDC.balanceOf(feeCollector), 16e18, 0.1e18);
         assertEq(position.totalAllocated(), 0);
 
@@ -212,7 +217,7 @@ contract PerformanceFeePolicy_Test is Test {
         );
 
         // collect pending fees
-        position.collectPendingFees("");
+        position.collectPendingFees();
         assertEq(position.pendingFees(), 0);
         assertEq(position.getUpdatedPendingFees(), 0);
 

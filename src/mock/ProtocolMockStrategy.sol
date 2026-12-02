@@ -68,43 +68,14 @@ contract ProtocolMockStrategy is Strategy {
         protocol.closePosition(positionId);
     }
 
-    function _claimAllAndAllocate(
-        SwapParams[] memory swapParams_,
-        bytes memory /*extraParams_*/
-    ) internal override returns (uint256 _claimedInAssets) {
+    function _claimAll(
+        bytes memory /*params_*/
+    ) internal override returns (IERC20[] memory _claimedTokens, uint256[] memory _claimedAmounts) {
         ProtocolMock _protocol = protocol;
-        (IERC20[] memory _tokens, uint256[] memory _claimable) = _protocol.claimable();
-        uint256 _len = swapParams_.length;
 
-        if (_len != _tokens.length) revert InvalidSwapParams();
+        (_claimedTokens, _claimedAmounts) = _protocol.claimable();
 
-        // 1. Claim
         _protocol.claim();
-
-        // 2. Swap for `assets`
-        IERC20 _asset = asset();
-
-        for (uint256 i; i < _len; ++i) {
-            uint256 _claimableAmount = _claimable[i];
-
-            if (_claimableAmount == 0) continue;
-
-            if (swapParams_[i].tokenIn != _tokens[i]) revert InvalidSwapParams();
-            if (swapParams_[i].tokenOut != _asset) revert InvalidSwapParams();
-
-            (uint256 _amountIn, uint256 _amountOut) = _swap(swapParams_[i]);
-
-            uint256 _maxDust = (_claimableAmount * MAX_REWARDS_DUST_BPS) / MAX_BPS;
-
-            if (_amountIn < _claimableAmount && _claimableAmount - _amountIn > _maxDust) revert DustTooHigh();
-
-            _claimedInAssets += _amountOut;
-        }
-
-        // 3. Allocate
-        if (_claimedInAssets > 0) {
-            _deposit(_claimedInAssets);
-        }
     }
 
     function _totalAllocated() internal view override returns (uint256) {

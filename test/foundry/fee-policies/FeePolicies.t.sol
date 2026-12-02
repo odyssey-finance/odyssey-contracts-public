@@ -18,6 +18,7 @@ import {FlatDepositWithdrawFeePolicy} from "src/fees/FlatDepositWithdrawFeePolic
 import {ApyTieredFeePolicy} from "src/fees/ApyTieredFeePolicy.sol";
 import {ZeroedFeePolicy} from "src/fees/ZeroedFeePolicy.sol";
 import {ISwapper} from "src/interfaces/external/ISwapper.sol";
+import {IStrategy} from "src/interfaces/IStrategy.sol";
 import {SwapAggregator, SwapParams} from "src/components/SwapAggregator.sol";
 
 contract FeePolicies_Test is Test {
@@ -55,6 +56,8 @@ contract FeePolicies_Test is Test {
 
         swapAggregator = new SwapAggregator(
             address(MainnetAddresses.SWAPPER),
+            address(0),
+            address(0),
             address(0),
             address(0),
             address(0),
@@ -176,13 +179,15 @@ contract FeePolicies_Test is Test {
                 2e18 // leverage X
             );
 
-            bytes memory _calldata = abi.encodeWithSelector(
-                IERC7579Account.execute.selector,
-                ExecLib.encodeSimpleSingle(),
-                ExecLib.encodeSingle(
-                    address(_position),
-                    0,
-                    abi.encodeWithSelector(_position.open.selector, _positionParams, _pushParams)
+            bytes memory _calldata = abi.encodeCall(
+                IERC7579Account.execute,
+                (
+                    ExecLib.encodeSimpleSingle(),
+                    ExecLib.encodeSingle(
+                        address(_position),
+                        0,
+                        abi.encodeCall(IStrategy.open, (_positionParams, _pushParams))
+                    )
                 )
             );
 
@@ -218,7 +223,9 @@ contract FeePolicies_Test is Test {
                     tokenIn: _tokens[i],
                     tokenOut: _position.asset(),
                     amountIn: _claimable[i],
+                    amountOutMin: 0,
                     receiver: address(_position),
+                    refundAddress: address(_position),
                     callData: abi.encodeCall(
                         ISwapper.swapExactInput,
                         (address(_tokens[i]), address(_position.asset()), _claimable[i], 0, address(_position))
@@ -231,16 +238,11 @@ contract FeePolicies_Test is Test {
         uint256 _nonce = opHelper.getNonce(smartAccount);
 
         {
-            bytes memory _claimParams = abi.encode(_swapParams, "");
             bytes memory _pullParams = bytes("");
             bytes memory _callData = abi.encodeWithSelector(
                 IERC7579Account.execute.selector,
                 ExecLib.encodeSimpleSingle(),
-                ExecLib.encodeSingle(
-                    address(_position),
-                    0,
-                    abi.encodeWithSignature("close(bytes,bytes)", _claimParams, _pullParams)
-                )
+                ExecLib.encodeSingle(address(_position), 0, abi.encodeWithSignature("close(bytes)", _pullParams))
             );
             PackedUserOperation memory _closeOp = opHelper.buildOperation({
                 owner_: alice,
@@ -278,7 +280,7 @@ contract FeePolicies_Test is Test {
 
         // when
         vm.prank(keeper);
-        _position.collectPendingFees("");
+        _position.collectPendingFees();
 
         // then
         assertEq(vaDAI.balanceOf(feeCollector), 1e18);

@@ -19,9 +19,6 @@ gas_reports_ignore = [
     'ERC20Mock',
     'ERC1967Proxy',
 ]
-# Try/catch code (i.e. `CompoundV2` is spending huge gas making tests to fail due to OOG
-# See: https://github.com/foundry-rs/foundry/issues/7451
-gas_limit = "18446744073709551615" # u64::MAX
 
 [profile.ci]
 verbosity = 4

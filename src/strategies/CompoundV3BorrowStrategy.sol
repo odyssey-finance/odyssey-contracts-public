@@ -6,10 +6,12 @@ import {SafeERC20} from "@openzeppelin/contracts/token/ERC20/utils/SafeERC20.sol
 import {Math} from "@openzeppelin/contracts/utils/math/Math.sol";
 import {IBorrowStrategy} from "src/interfaces/IBorrowStrategy.sol";
 import {IComet} from "../interfaces/external/ICompoundV3.sol";
-import {Strategy, SwapParams} from "./Strategy.sol";
+import {BorrowStrategy} from "./BorrowStrategy.sol";
+import {Strategy} from "./Strategy.sol";
+import {IMasterOracle} from "src/interfaces/external/IMasterOracle.sol";
 import {CompoundV3, CompoundV3DelegateCalls} from "src/components/CompoundV3.sol";
 
-contract CompoundV3BorrowStrategy is IBorrowStrategy, Strategy {
+contract CompoundV3BorrowStrategy is BorrowStrategy {
     using SafeERC20 for IERC20;
     using CompoundV3DelegateCalls for CompoundV3;
 
@@ -51,14 +53,21 @@ contract CompoundV3BorrowStrategy is IBorrowStrategy, Strategy {
         compoundV3 = compoundV3_;
     }
 
-    function _quote(address tokenIn_, address tokenOut_, uint256 amountIn_) private view returns (uint256 _amountOut) {
+    function _quoteFromLending(address tokenIn_, address tokenOut_, uint256 amountIn_) private view returns (uint256) {
         return compoundV3.quote(comet(), address(tokenIn_), address(tokenOut_), amountIn_);
+    }
+
+    function _quoteFromMarket(address tokenIn_, address tokenOut_, uint256 amountIn_) private view returns (uint256) {
+        IMasterOracle _oracle = _masterOracle();
+        if (address(_oracle) != address(0)) return _oracle.quote(tokenIn_, tokenOut_, amountIn_);
+        return _quoteFromLending(tokenIn_, tokenOut_, amountIn_);
     }
 
     /*//////////////////////////////////////////////////////////////
                                  PARAMS
     //////////////////////////////////////////////////////////////*/
 
+    /// @inheritdoc Strategy
     function _setCustomParams(bytes memory customParams_) internal override {
         (IComet _comet, IERC20 _borrowToken) = abi.decode(customParams_, (IComet, IERC20));
 
@@ -76,15 +85,15 @@ contract CompoundV3BorrowStrategy is IBorrowStrategy, Strategy {
 
     /// @inheritdoc Strategy
     function _totalAllocated() internal view override returns (uint256 _assets) {
-        IERC20 _asset = asset();
+        address _asset = address(asset());
         IComet _comet = comet();
 
-        _assets = _comet.collateralBalanceOf(address(this), address(_asset));
+        _assets = _comet.collateralBalanceOf(address(this), _asset);
 
         uint256 _debt = _comet.borrowBalanceOf(address(this));
 
         if (_debt > 0) {
-            uint256 _debtInAssets = _quote(address(borrowToken()), address(_asset), _debt);
+            uint256 _debtInAssets = _quoteFromMarket(address(borrowToken()), _asset, _debt);
             if (_debtInAssets >= _assets) {
                 return 0;
             }
@@ -94,7 +103,7 @@ contract CompoundV3BorrowStrategy is IBorrowStrategy, Strategy {
     }
 
     /// @inheritdoc Strategy
-    function _canTransferOut(IERC20 /*tokenOut_*/) internal view override returns (bool) {
+    function _canTransferOut(IERC20 /*tokenOut_*/) internal pure override returns (bool) {
         return true;
     }
 
@@ -109,36 +118,29 @@ contract CompoundV3BorrowStrategy is IBorrowStrategy, Strategy {
     }
 
     /// @inheritdoc Strategy
-    function _claimAllAndAllocate(
-        SwapParams[] memory swapParams_,
-        bytes memory /*extraParams_*/
-    ) internal override returns (uint256 _claimedInAssets) {
-        IComet _comet = comet();
+    function _claimAll(
+        bytes memory /*params_*/
+    ) internal override returns (IERC20[] memory _claimedTokens, uint256[] memory _claimedAmounts) {
+        (address _rewardToken, uint256 _claimed) = compoundV3.delegateClaimAllRewards(comet());
 
-        // 1. Claim
-        (address _rewardToken, uint256 _claimed) = compoundV3.delegateClaimAllRewards(_comet);
+        _claimedTokens = new IERC20[](1);
+        _claimedTokens[0] = IERC20(_rewardToken);
 
-        if (_claimed == 0) return 0;
-
-        // 2. Swap for `assets`
-        _claimedInAssets = _swapRewardsForAssets(swapParams_, IERC20(_rewardToken), _claimed);
-
-        // 3. Allocate
-        if (_claimedInAssets > 0) {
-            compoundV3.delegateDeposit(_comet, asset(), _claimedInAssets);
-        }
+        _claimedAmounts = new uint256[](1);
+        _claimedAmounts[0] = _claimed;
     }
 
     /// @inheritdoc IBorrowStrategy
     function previewBorrowParams(
         bytes memory positionParams_
-    ) external view returns (uint256 _collateralFactor, uint256 _interestRate) {
+    ) external view returns (uint256 _collateralFactor, uint256 _interestRate, uint256 _minBorrowAmount) {
         (bytes memory _genericParams, bytes memory _customParams) = abi.decode(positionParams_, (bytes, bytes));
         IERC20 _asset = abi.decode(_genericParams, (IERC20));
         (IComet _comet, ) = abi.decode(_customParams, (IComet, IERC20));
 
         _collateralFactor = compoundV3.collateralFactorOf(_comet, _asset);
         _interestRate = compoundV3.interestRateOf(_comet);
+        _minBorrowAmount = _comet.baseBorrowMin();
     }
 
     /// @inheritdoc IBorrowStrategy
@@ -153,7 +155,7 @@ contract CompoundV3BorrowStrategy is IBorrowStrategy, Strategy {
         if (_debt == 0) return 0;
 
         return
-            (_quote(address(borrowToken()), address(_asset), _debt) * 1e18) /
+            (_quoteFromLending(address(borrowToken()), address(_asset), _debt) * 1e18) /
             _comet.collateralBalanceOf(address(this), address(_asset));
     }
 
@@ -171,7 +173,7 @@ contract CompoundV3BorrowStrategy is IBorrowStrategy, Strategy {
     function healthFactor() external view override returns (uint256) {
         uint256 _debt = borrowedAmount();
         if (_debt == 0) return type(uint256).max;
-        uint256 _debtInAssets = _quote(address(borrowToken()), address(asset()), _debt);
+        uint256 _debtInAssets = _quoteFromLending(address(borrowToken()), address(asset()), _debt);
         return (depositedAmount() * collateralFactor()) / _debtInAssets;
     }
 
@@ -199,49 +201,37 @@ contract CompoundV3BorrowStrategy is IBorrowStrategy, Strategy {
     }
 
     /// @inheritdoc IBorrowStrategy
-    function depositAndBorrow(bytes memory params_) external isFeature {
-        (uint256 _depositAmount, uint256 _borrowAmount) = abi.decode(params_, (uint256, uint256));
-
+    function depositAndBorrow(uint256 depositAmount_, uint256 borrowAmount_) external isFeature {
         IComet _comet = comet();
-        compoundV3.delegateDeposit(_comet, asset(), _depositAmount);
-        compoundV3.delegateBorrow(_comet, borrowToken(), _borrowAmount);
+        compoundV3.delegateDeposit(_comet, asset(), depositAmount_);
+        compoundV3.delegateBorrow(_comet, borrowToken(), borrowAmount_);
     }
 
     /// @inheritdoc IBorrowStrategy
-    function repayAndWithdraw(bytes memory params_) external isFeature {
-        (uint256 _repayAmount, uint256 _withdrawAmount) = abi.decode(params_, (uint256, uint256));
-
+    function repayAndWithdraw(uint256 repayAmount_, uint256 withdrawAmount_) external isFeature {
         IComet _comet = comet();
-        compoundV3.delegateRepay(_comet, borrowToken(), _repayAmount);
-        compoundV3.delegateWithdraw(_comet, asset(), _withdrawAmount);
+        compoundV3.delegateRepay(_comet, borrowToken(), repayAmount_);
+        compoundV3.delegateWithdraw(_comet, asset(), withdrawAmount_);
     }
 
     /// @inheritdoc IBorrowStrategy
-    function deposit(bytes memory params_) external isFeature {
-        compoundV3.delegateDeposit({comet_: comet(), tokenIn_: asset(), amount_: abi.decode(params_, (uint256))});
+    function deposit(uint256 amount_) external isFeature {
+        compoundV3.delegateDeposit(comet(), asset(), amount_);
     }
 
     /// @inheritdoc IBorrowStrategy
-    function borrow(bytes memory params_) external isFeature {
-        compoundV3.delegateBorrow({
-            comet_: comet(),
-            borrowToken_: borrowToken(),
-            amount_: abi.decode(params_, (uint256))
-        });
+    function borrow(uint256 amount_) external isFeature {
+        compoundV3.delegateBorrow(comet(), borrowToken(), amount_);
     }
 
     /// @inheritdoc IBorrowStrategy
-    function repay(bytes memory params_) external isFeature {
-        compoundV3.delegateRepay({
-            comet_: comet(),
-            borrowToken_: borrowToken(),
-            amount_: abi.decode(params_, (uint256))
-        });
+    function repay(uint256 amount_) external isFeature {
+        compoundV3.delegateRepay(comet(), borrowToken(), amount_);
     }
 
     /// @inheritdoc IBorrowStrategy
-    function withdraw(bytes memory params_) external isFeature {
-        _withdrawAsset({amount_: abi.decode(params_, (uint256))});
+    function withdraw(uint256 amount_) external isFeature {
+        _withdrawAsset(amount_);
     }
 
     /*//////////////////////////////////////////////////////////////

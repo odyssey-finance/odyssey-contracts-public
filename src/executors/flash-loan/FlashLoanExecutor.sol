@@ -43,7 +43,7 @@ abstract contract FlashLoanExecutor is IERC3156FlashBorrower {
 
     /// @dev Transient storage for the refund address.
     // Refunds might occur when
-    // 1) returned amount is higher the actual amount to repay 
+    // 1) returned amount is higher the actual amount to repay
     // 2) excess from positive slippage from swaps
     address transient refundAddress;
 
@@ -89,9 +89,13 @@ abstract contract FlashLoanExecutor is IERC3156FlashBorrower {
     function getRepayAmount(address borrowToken_, uint256 borrowAmount_) external view returns (uint256) {
         uint256 _len = lenders.length;
         for (uint256 i; i < _len; ++i) {
-            try IERC3156FlashLender(lenders[i].component).flashFee(borrowToken_, borrowAmount_) returns (
-                uint256 _flashFee
-            ) {
+            IERC3156FlashLender _lender = IERC3156FlashLender(lenders[i].component);
+
+            uint256 _max = _lender.maxFlashLoan(borrowToken_);
+
+            if (_max < borrowAmount_) continue; // skip if insufficient liquidity
+
+            try _lender.flashFee(borrowToken_, borrowAmount_) returns (uint256 _flashFee) {
                 return borrowAmount_ + _flashFee;
             } catch {}
         }

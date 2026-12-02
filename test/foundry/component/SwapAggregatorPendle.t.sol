@@ -20,7 +20,15 @@ contract SwapAggregator_Pendle_Test is Test {
         // Swap calldata from Pendle is fetched around block number 23976802 of Ethereum Mainnet
         vm.createSelectFork(vm.envString("FORK_NODE_URL"), 23976802);
 
-        swapAggregator = new SwapAggregator(address(1234), address(0), address(0), address(0), pendleRouter);
+        swapAggregator = new SwapAggregator(
+            address(1234),
+            address(0),
+            address(0),
+            address(0),
+            pendleRouter,
+            address(0),
+            address(0)
+        );
 
         // Account setup
         deal(address(Addresses.WETH), address(swapAggregator), _amountIn);
@@ -54,7 +62,9 @@ contract SwapAggregator_Pendle_Test is Test {
             tokenIn: WETH,
             tokenOut: PT_stETH_25DEC2025,
             amountIn: _amountIn,
+            amountOutMin: 0,
             receiver: alice,
+            refundAddress: alice,
             callData: callData
         });
         // when

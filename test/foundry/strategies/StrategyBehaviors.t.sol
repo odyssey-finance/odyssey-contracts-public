@@ -39,7 +39,15 @@ contract StrategyBehaviors_Test is Test {
         oracle = new MasterOracleMock();
         protocol = new ProtocolMock();
         feePolicy = new FeePolicyMock();
-        swapAggregator = new SwapAggregator(address(Addresses.SWAPPER), address(0), address(0), address(0), address(0));
+        swapAggregator = new SwapAggregator(
+            address(Addresses.SWAPPER),
+            address(0),
+            address(0),
+            address(0),
+            address(0),
+            address(0),
+            address(0)
+        );
         strategy = new ProtocolMockStrategy();
 
         // Contracts
@@ -71,25 +79,7 @@ contract StrategyBehaviors_Test is Test {
             pushParams_: abi.encode(aDAI, 100e18, 2e18)
         });
 
-        (IERC20[] memory _tokens, uint256[] memory _claimable) = protocol.claimable();
-
-        SwapParams[] memory _swapParams = new SwapParams[](_tokens.length);
-
-        for (uint256 i; i < _tokens.length; ++i) {
-            _swapParams[i] = SwapParams({
-                executorIndex: 0,
-                tokenIn: _tokens[i],
-                tokenOut: position.asset(),
-                amountIn: _claimable[i],
-                receiver: address(position),
-                callData: abi.encodeCall(
-                    ISwapper.swapExactInput,
-                    (address(_tokens[i]), address(position.asset()), _claimable[i], 0, address(position))
-                )
-            });
-        }
-
-        position.close(abi.encode(_swapParams, ""), bytes(""));
+        position.close(bytes(""));
         assertEq(address(position.asset()), address(0));
 
         // when
@@ -152,7 +142,7 @@ contract StrategyBehaviors_Test is Test {
         feePolicy.updateTimeBasedFeeAmount(0);
         assertEq(position.pendingFees(), 0.6e18);
         assertEq(position.getUpdatedPendingFees() - position.pendingFees(), 0);
-        position.collectPendingFees("");
+        position.collectPendingFees();
         assertEq(position.totalAllocated(), 0.4e18);
         assertEq(position.getUpdatedPendingFees(), 0);
 

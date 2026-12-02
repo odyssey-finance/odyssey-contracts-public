@@ -28,10 +28,7 @@ contract EulerV2BorrowStrategy_Ethereum_WETH_USDC_Test is EulerV2BorrowStrategyT
         EUL = Addresses.EUL;
         DEPOSIT_TOKEN = Addresses.WETH;
         BORROW_TOKEN = Addresses.USDC;
-        positionParams = abi.encode(
-            abi.encode(address(DEPOSIT_TOKEN)),
-            abi.encode(Addresses.eWETH_prime, Addresses.eUSDC_prime)
-        );
+        customParams = abi.encode(Addresses.eWETH_prime, Addresses.eUSDC_prime);
 
         AMOUNT_IN = 10e18;
         LEVERAGE_X = 1.5e18;
@@ -52,7 +49,7 @@ contract EulerV2BorrowStrategy_Ethereum_WETH_USDC_Test is EulerV2BorrowStrategyT
 
     function _assertsAfterOpening() internal view override {
         assertEq(position.collateralFactor(), 0.83e18);
-        assertApproxEqAbs(position.interestRate(), 0.05e18, 0.001e18);
+        assertApproxEqAbs(position.interestRate(), 0.044e18, 0.001e18);
         assertApproxEqAbs(position.healthFactor(), 4.15e18, 0.001e18);
     }
 
@@ -89,10 +86,7 @@ contract EulerV2BorrowStrategy_Ethereum_wstETH_WETH_Test is EulerV2BorrowStrateg
     function _customSetUp() internal override {
         DEPOSIT_TOKEN = Addresses.wstETH;
         BORROW_TOKEN = Addresses.WETH;
-        positionParams = abi.encode(
-            abi.encode(address(DEPOSIT_TOKEN)),
-            abi.encode(Addresses.ewstETH_prime, Addresses.eWETH_prime)
-        );
+        customParams = abi.encode(Addresses.ewstETH_prime, Addresses.eWETH_prime);
 
         AMOUNT_IN = 0.1e18;
         LEVERAGE_X = 1.5e18;

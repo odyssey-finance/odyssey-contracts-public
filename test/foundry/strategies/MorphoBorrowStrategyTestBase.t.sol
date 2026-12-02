@@ -1,22 +1,25 @@
 // SPDX-License-Identifier: UNLICENSED
 pragma solidity 0.8.29;
 
-import {SwapParams} from "src/strategies/Strategy.sol";
 import {StrategyTestBase} from "./StrategyTestBase.t.sol";
+import {IBorrowStrategy} from "src/interfaces/IBorrowStrategy.sol";
+import {IMasterOracle} from "src/interfaces/external/IMasterOracle.sol";
 
 abstract contract MorphoBorrowStrategyTestBase is StrategyTestBase {
     bytes32 MARKET_ID;
 
+    function _masterOracleDebtCalldata(uint256 debt_) internal view override returns (bytes memory) {
+        return abi.encodeCall(IMasterOracle.quote, (address(BORROW_TOKEN), address(DEPOSIT_TOKEN), debt_));
+    }
     /// @dev Market-specific assertions (lltv and borrow rate differ per market/chain)
     function _assertMarketParams(uint256 collateralFactor_, uint256 interestRate_) internal view virtual;
 
     function _open(uint256 amountIn_, uint256 borrowAmount_) internal override {
         bytes memory _positionParams = abi.encode(abi.encode(address(DEPOSIT_TOKEN)), abi.encode(MARKET_ID));
-        bytes memory _pushParams = abi.encode(amountIn_, borrowAmount_);
-        (uint256 _previewedCf, uint256 _previewedIr) = strategy.previewBorrowParams(_positionParams);
+        (uint256 _previewedCf, uint256 _previewedIr, ) = strategy.previewBorrowParams(_positionParams);
 
         vm.prank(smartAccount);
-        position.open(_positionParams, _pushParams);
+        position.open(address(DEPOSIT_TOKEN), abi.encode(MARKET_ID), amountIn_, borrowAmount_);
         uint256 _cf = position.collateralFactor();
         uint256 _ir = position.interestRate();
 
@@ -32,17 +35,17 @@ abstract contract MorphoBorrowStrategyTestBase is StrategyTestBase {
         uint256 _withdrawAmount = type(uint256).max;
 
         vm.prank(smartAccount);
-        position.close(abi.encode(new SwapParams[](0), ""), abi.encode(_repayAmount, _withdrawAmount));
+        position.close(_repayAmount, _withdrawAmount);
     }
 
     function _push(uint256 amountIn_, uint256 borrowAmount_) internal override {
         vm.prank(smartAccount);
-        position.push(abi.encode(amountIn_, borrowAmount_));
+        position.push(amountIn_, borrowAmount_);
     }
 
     function _pull(uint256 repayAmount_, uint256 withdrawAmount_) internal override {
         vm.prank(smartAccount);
-        position.pull(abi.encode(repayAmount_, withdrawAmount_));
+        position.pull(repayAmount_, withdrawAmount_);
     }
 
     function _open_leveraged(uint256 amountIn_, uint256 leverageX_) internal override {
@@ -53,9 +56,11 @@ abstract contract MorphoBorrowStrategyTestBase is StrategyTestBase {
             uint256 _transferOutAmount
         ) = _calculatePushFeatureWithFlashLoan(DEPOSIT_TOKEN, DEPOSIT_TOKEN, BORROW_TOKEN, amountIn_, leverageX_);
 
-        bytes memory _positionParams = abi.encode(abi.encode(address(DEPOSIT_TOKEN)), abi.encode(MARKET_ID));
-        bytes memory _pushParams = abi.encode(_depositAmount, _borrowAmount);
-        bytes memory _featureCalldata = abi.encodeWithSignature("open(bytes,bytes)", _positionParams, _pushParams);
+        bytes memory _customParams = abi.encode(MARKET_ID);
+        bytes memory _featureCalldata = abi.encodeCall(
+            IBorrowStrategy.open,
+            (address(DEPOSIT_TOKEN), _customParams, _depositAmount, _borrowAmount)
+        );
 
         _callPushFeatureWithFlashLoan({
             flashLoanToken_: DEPOSIT_TOKEN,
@@ -78,12 +83,7 @@ abstract contract MorphoBorrowStrategyTestBase is StrategyTestBase {
             _repayAmount
         );
 
-        bytes memory _pullParams = abi.encode(_repayAmount, _withdrawAmount);
-        bytes memory _featureCalldata = abi.encodeWithSignature(
-            "close(bytes,bytes)",
-            abi.encode(new SwapParams[](0), ""),
-            _pullParams
-        );
+        bytes memory _featureCalldata = abi.encodeCall(IBorrowStrategy.close, (_repayAmount, _withdrawAmount));
 
         _callPullFeatureWithFlashLoan({
             flashLoanToken_: BORROW_TOKEN,
@@ -103,8 +103,7 @@ abstract contract MorphoBorrowStrategyTestBase is StrategyTestBase {
             uint256 _transferOutAmount
         ) = _calculatePushFeatureWithFlashLoan(DEPOSIT_TOKEN, DEPOSIT_TOKEN, BORROW_TOKEN, amountIn_, leverageX_);
 
-        bytes memory _pushParams = abi.encode(_depositAmount, _borrowAmount);
-        bytes memory _featureCalldata = abi.encodeWithSignature("push(bytes)", _pushParams);
+        bytes memory _featureCalldata = abi.encodeCall(IBorrowStrategy.push, (_depositAmount, _borrowAmount));
 
         _callPushFeatureWithFlashLoan({
             flashLoanToken_: DEPOSIT_TOKEN,
@@ -128,8 +127,10 @@ abstract contract MorphoBorrowStrategyTestBase is StrategyTestBase {
             repayAmount_
         );
 
-        bytes memory _pullParams = abi.encode(repayAmount_, _transferOutAmount + withdrawAmount_);
-        bytes memory _featureCalldata = abi.encodeWithSignature("pull(bytes)", _pullParams);
+        bytes memory _featureCalldata = abi.encodeCall(
+            IBorrowStrategy.pull,
+            (repayAmount_, _transferOutAmount + withdrawAmount_)
+        );
 
         _callPullFeatureWithFlashLoan({
             flashLoanToken_: BORROW_TOKEN,
@@ -143,31 +144,31 @@ abstract contract MorphoBorrowStrategyTestBase is StrategyTestBase {
 
     function _deposit(uint256 depositAmount_) internal override {
         vm.prank(smartAccount);
-        position.deposit(abi.encode(depositAmount_));
+        position.deposit(depositAmount_);
     }
 
     function _withdraw(uint256 withdrawAmount_) internal override {
         vm.prank(smartAccount);
-        position.withdraw(abi.encode(withdrawAmount_));
+        position.withdraw(withdrawAmount_);
     }
 
     function _borrow(uint256 borrowAmount_) internal override {
         vm.prank(smartAccount);
-        position.borrow(abi.encode(borrowAmount_));
+        position.borrow(borrowAmount_);
     }
 
     function _repay(uint256 repayAmount_) internal override {
         vm.prank(smartAccount);
-        position.repay(abi.encode(repayAmount_));
+        position.repay(repayAmount_);
     }
 
     function _repayAndWithdraw(uint256 repayAmount_, uint256 withdrawAmount_) internal override {
         vm.prank(smartAccount);
-        position.repayAndWithdraw(abi.encode(repayAmount_, withdrawAmount_));
+        position.repayAndWithdraw(repayAmount_, withdrawAmount_);
     }
 
     function _depositAndBorrow(uint256 depositAmount_, uint256 borrowAmount_) internal override {
         vm.prank(smartAccount);
-        position.depositAndBorrow(abi.encode(depositAmount_, borrowAmount_));
+        position.depositAndBorrow(depositAmount_, borrowAmount_);
     }
 }

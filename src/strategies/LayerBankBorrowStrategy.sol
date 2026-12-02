@@ -6,10 +6,12 @@ import {SafeERC20} from "@openzeppelin/contracts/token/ERC20/utils/SafeERC20.sol
 import {Math} from "@openzeppelin/contracts/utils/math/Math.sol";
 import {IBorrowStrategy} from "src/interfaces/IBorrowStrategy.sol";
 import {ILToken} from "../interfaces/external/ILayerBank.sol";
-import {Strategy, SwapParams} from "./Strategy.sol";
+import {BorrowStrategy} from "./BorrowStrategy.sol";
+import {Strategy} from "./Strategy.sol";
+import {IMasterOracle} from "src/interfaces/external/IMasterOracle.sol";
 import {LayerBank, LayerBankDelegateCalls} from "src/components/LayerBank.sol";
 
-contract LayerBankBorrowStrategy is IBorrowStrategy, Strategy {
+contract LayerBankBorrowStrategy is BorrowStrategy {
     using SafeERC20 for IERC20;
     using LayerBankDelegateCalls for LayerBank;
 
@@ -51,14 +53,23 @@ contract LayerBankBorrowStrategy is IBorrowStrategy, Strategy {
         layerBank = layerBank_;
     }
 
-    function _quote(address tokenIn_, address tokenOut_, uint256 amountIn_) private view returns (uint256 _amountOut) {
-        return layerBank.quote(address(tokenIn_), address(tokenOut_), amountIn_);
+    function _quoteFromLending(address tokenIn_, address tokenOut_, uint256 amountIn_) private view returns (uint256) {
+        return layerBank.quote(tokenIn_, tokenOut_, amountIn_);
+    }
+
+    function _quoteFromMarket(address tokenIn_, address tokenOut_, uint256 amountIn_) private view returns (uint256) {
+        IMasterOracle _oracle = _masterOracle();
+        if (address(_oracle) != address(0)) {
+            return _oracle.quoteUsdToToken(tokenOut_, layerBank.quoteTokenToUsd(tokenIn_, amountIn_));
+        }
+        return _quoteFromLending(tokenIn_, tokenOut_, amountIn_);
     }
 
     /*//////////////////////////////////////////////////////////////
                                  PARAMS
     //////////////////////////////////////////////////////////////*/
 
+    /// @inheritdoc Strategy
     function _setCustomParams(bytes memory customParams_) internal override {
         (ILToken _lTokenDeposit, ILToken _lTokenBorrow) = abi.decode(customParams_, (ILToken, ILToken));
 
@@ -84,7 +95,7 @@ contract LayerBankBorrowStrategy is IBorrowStrategy, Strategy {
         uint256 _debt = borrowedAmount();
 
         if (_debt > 0) {
-            uint256 _debtInAssets = _quote(address(borrowToken()), address(asset()), _debt);
+            uint256 _debtInAssets = _quoteFromMarket(address(borrowToken()), address(asset()), _debt);
             if (_debtInAssets >= _assets) {
                 return 0;
             }
@@ -104,22 +115,16 @@ contract LayerBankBorrowStrategy is IBorrowStrategy, Strategy {
     }
 
     /// @inheritdoc Strategy
-    function _claimAllAndAllocate(
-        SwapParams[] memory swapParams_,
-        bytes memory /*extraParams_*/
-    ) internal override returns (uint256 _claimedInAssets) {
-        // 1. Claim
+    function _claimAll(
+        bytes memory /*params_*/
+    ) internal override returns (IERC20[] memory _claimedTokens, uint256[] memory _claimedAmounts) {
         (address _rewardToken, uint256 _claimed) = layerBank.delegateClaimAllRewards();
 
-        if (_claimed == 0) return 0;
+        _claimedTokens = new IERC20[](1);
+        _claimedTokens[0] = IERC20(_rewardToken);
 
-        // 2. Swap for `assets`
-        _claimedInAssets = _swapRewardsForAssets(swapParams_, IERC20(_rewardToken), _claimed);
-
-        // 3. Allocate
-        if (_claimedInAssets > 0) {
-            layerBank.delegateDeposit(lTokenDeposit(), _claimedInAssets);
-        }
+        _claimedAmounts = new uint256[](1);
+        _claimedAmounts[0] = _claimed;
     }
 
     /// @inheritdoc Strategy
@@ -128,9 +133,10 @@ contract LayerBankBorrowStrategy is IBorrowStrategy, Strategy {
     }
 
     /// @inheritdoc IBorrowStrategy
+    // _minBorrowAmount is zero
     function previewBorrowParams(
         bytes memory positionParams_
-    ) external view returns (uint256 _collateralFactor, uint256 _interestRate) {
+    ) external view returns (uint256 _collateralFactor, uint256 _interestRate, uint256 _minBorrowAmount) {
         (, bytes memory _customParams) = abi.decode(positionParams_, (bytes, bytes));
         (ILToken _lTokenDeposit, ILToken _lTokenBorrow) = abi.decode(_customParams, (ILToken, ILToken));
 
@@ -143,7 +149,7 @@ contract LayerBankBorrowStrategy is IBorrowStrategy, Strategy {
         if (!isOpen()) return 0;
         uint256 _debt = borrowedAmount();
         if (_debt == 0) return 0;
-        uint256 _debtInAssets = _quote(address(borrowToken()), address(asset()), _debt);
+        uint256 _debtInAssets = _quoteFromLending(address(borrowToken()), address(asset()), _debt);
         return (_debtInAssets * 1e18) / depositedAmount();
     }
 
@@ -161,7 +167,7 @@ contract LayerBankBorrowStrategy is IBorrowStrategy, Strategy {
     function healthFactor() external view override returns (uint256) {
         uint256 _debt = borrowedAmount();
         if (_debt == 0) return type(uint256).max;
-        uint256 _debtInAssets = _quote(address(borrowToken()), address(asset()), _debt);
+        uint256 _debtInAssets = _quoteFromLending(address(borrowToken()), address(asset()), _debt);
         return (depositedAmount() * collateralFactor()) / _debtInAssets;
     }
 
@@ -186,39 +192,35 @@ contract LayerBankBorrowStrategy is IBorrowStrategy, Strategy {
     }
 
     /// @inheritdoc IBorrowStrategy
-    function depositAndBorrow(bytes memory params_) external isFeature {
-        (uint256 _depositAmount, uint256 _borrowAmount) = abi.decode(params_, (uint256, uint256));
-
-        _depositAsset(_depositAmount);
-        layerBank.delegateBorrow(lTokenBorrow(), _borrowAmount);
+    function depositAndBorrow(uint256 depositAmount_, uint256 borrowAmount_) external isFeature {
+        _depositAsset(depositAmount_);
+        layerBank.delegateBorrow(lTokenBorrow(), borrowAmount_);
     }
 
     /// @inheritdoc IBorrowStrategy
-    function repayAndWithdraw(bytes memory params_) external isFeature {
-        (uint256 _repayAmount, uint256 _withdrawAmount) = abi.decode(params_, (uint256, uint256));
-
-        layerBank.delegateRepay(lTokenBorrow(), _repayAmount);
-        _withdrawAsset(_withdrawAmount);
+    function repayAndWithdraw(uint256 repayAmount_, uint256 withdrawAmount_) external isFeature {
+        layerBank.delegateRepay(lTokenBorrow(), repayAmount_);
+        _withdrawAsset(withdrawAmount_);
     }
 
     /// @inheritdoc IBorrowStrategy
-    function deposit(bytes memory params_) external isFeature {
-        _depositAsset({amount_: abi.decode(params_, (uint256))});
+    function deposit(uint256 amount_) external isFeature {
+        _depositAsset(amount_);
     }
 
     /// @inheritdoc IBorrowStrategy
-    function borrow(bytes memory params_) external isFeature {
-        layerBank.delegateBorrow({lToken_: lTokenBorrow(), amount_: abi.decode(params_, (uint256))});
+    function borrow(uint256 amount_) external isFeature {
+        layerBank.delegateBorrow(lTokenBorrow(), amount_);
     }
 
     /// @inheritdoc IBorrowStrategy
-    function repay(bytes memory params_) external isFeature {
-        layerBank.delegateRepay({lToken_: lTokenBorrow(), amount_: abi.decode(params_, (uint256))});
+    function repay(uint256 amount_) external isFeature {
+        layerBank.delegateRepay(lTokenBorrow(), amount_);
     }
 
     /// @inheritdoc IBorrowStrategy
-    function withdraw(bytes memory params_) external isFeature {
-        _withdrawAsset({amount_: abi.decode(params_, (uint256))});
+    function withdraw(uint256 amount_) external isFeature {
+        _withdrawAsset(amount_);
     }
 
     /*//////////////////////////////////////////////////////////////

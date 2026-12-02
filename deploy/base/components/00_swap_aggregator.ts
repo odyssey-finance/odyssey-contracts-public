@@ -1,26 +1,53 @@
 import {HardhatRuntimeEnvironment} from 'hardhat/types'
 import {DeployFunction} from 'hardhat-deploy/types'
 import {Address} from '../../../helpers/address'
-import {SWAP_AGGREGATOR, POSITION_REGISTRY, deployTag} from '../../../helpers/deploy-config'
+import {
+  SWAP_AGGREGATOR,
+  POSITION_REGISTRY,
+  TWO_PATHS_EXECUTOR,
+  MULTIPLE_PATHS_EXECUTOR,
+  deployTag,
+} from '../../../helpers/deploy-config'
 import {deploy, executeOrStoreTxIfMultisig} from '../../../helpers/deploy-helpers'
 
 const {SWAPPER, MATCHA_ALLOWANCE_HOLDER, ONE_INCH, LIFI_DIAMOND, PENDLE_ROUTER} = Address
 
 const func: DeployFunction = async function (hre: HardhatRuntimeEnvironment) {
   const {deployments} = hre
-  const {read, execute} = deployments
+  const {read, execute, get} = deployments
 
-  const constructorArgs = [ONE_INCH, MATCHA_ALLOWANCE_HOLDER, SWAPPER, LIFI_DIAMOND, PENDLE_ROUTER]
+  const {address: twoPathsExecutorAddress} = await get(TWO_PATHS_EXECUTOR)
+  const {address: multiplePathsExecutorAddress} = await get(MULTIPLE_PATHS_EXECUTOR)
+
+  const constructorArgs = [
+    ONE_INCH,
+    MATCHA_ALLOWANCE_HOLDER,
+    SWAPPER,
+    LIFI_DIAMOND,
+    PENDLE_ROUTER,
+    twoPathsExecutorAddress,
+    multiplePathsExecutorAddress,
+  ]
+
   const deployed = await deploy({
     alias: SWAP_AGGREGATOR,
     constructorArgs,
   })
 
   const from = await read(POSITION_REGISTRY, 'owner')
-  const txn = () => execute(POSITION_REGISTRY, {from, log: true}, 'updateSwapAggregator', deployed.address)
-  await executeOrStoreTxIfMultisig(hre, txn)
+  await executeOrStoreTxIfMultisig(hre, () =>
+    execute(POSITION_REGISTRY, {from, log: true}, 'updateSwapAggregator', deployed.address),
+  )
+
+  await executeOrStoreTxIfMultisig(hre, () =>
+    execute(TWO_PATHS_EXECUTOR, {from, log: true}, 'updateSwapAggregator', deployed.address),
+  )
+
+  await executeOrStoreTxIfMultisig(hre, () =>
+    execute(MULTIPLE_PATHS_EXECUTOR, {from, log: true}, 'updateSwapAggregator', deployed.address),
+  )
 }
 
-func.dependencies = [deployTag.CORE]
+func.dependencies = [deployTag.CORE, TWO_PATHS_EXECUTOR, MULTIPLE_PATHS_EXECUTOR]
 func.tags = [SWAP_AGGREGATOR, deployTag.COMPONENTS]
 export default func

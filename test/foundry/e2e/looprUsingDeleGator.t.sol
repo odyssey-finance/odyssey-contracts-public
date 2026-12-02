@@ -59,7 +59,15 @@ contract LooprDeleGator_test is Test {
     function setUp() public {
         vm.createSelectFork(vm.envString("BASE_FORK_NODE_URL"), vm.envUint("BASE_FORK_BLOCK_NUMBER"));
 
-        swapAggregator = new SwapAggregator(address(swapper), address(0), address(0), address(0), address(0));
+        swapAggregator = new SwapAggregator(
+            address(swapper),
+            address(0),
+            address(0),
+            address(0),
+            address(0),
+            address(0),
+            address(0)
+        );
         PositionRegistry positionRegistryImpl = new PositionRegistry();
         ERC1967Proxy positionRegistryProxy = new ERC1967Proxy{salt: bytes32(0)}(
             address(positionRegistryImpl),
@@ -151,7 +159,7 @@ contract LooprDeleGator_test is Test {
                 target: address(position),
                 value: 0,
                 callData: abi.encodeWithSignature(
-                    "transferOut(address,address,uint256,(uint8,address,address,uint256,address,bytes))",
+                    "transferOut(address,address,uint256,(uint8,address,address,uint256,uint256,address,address,bytes))",
                     BORROW_TOKEN,
                     address(fleExecutor),
                     _borrowAmount,
@@ -160,7 +168,9 @@ contract LooprDeleGator_test is Test {
                         tokenIn: BORROW_TOKEN,
                         tokenOut: DEPOSIT_TOKEN,
                         amountIn: _borrowAmount,
+                        amountOutMin: 0,
                         receiver: address(fleExecutor),
+                        refundAddress: address(fleExecutor),
                         callData: abi.encodeCall(
                             ISwapper.swapExactInput,
                             (
@@ -183,7 +193,9 @@ contract LooprDeleGator_test is Test {
                 tokenIn: IERC20(address(0)),
                 tokenOut: IERC20(address(0)),
                 amountIn: 0,
+                amountOutMin: 0,
                 receiver: address(0),
+                refundAddress: address(0),
                 callData: ""
             });
             _startCall = abi.encodeCall(

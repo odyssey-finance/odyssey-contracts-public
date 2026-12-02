@@ -8,6 +8,7 @@ import {Address} from "@openzeppelin/contracts/utils/Address.sol";
 import {PositionRegistry} from "src/PositionRegistry.sol";
 import {ISwapper} from "src/interfaces/external/ISwapper.sol";
 import {IMasterOracle} from "src/interfaces/external/IMasterOracle.sol";
+import {IPositionRegistry} from "src/interfaces/IPositionRegistry.sol";
 import {Strategy, IStrategy} from "src/strategies/Strategy.sol";
 import {FlashLoanExecutor, FlashLoanERC7579Executor} from "src/executors/flash-loan/FlashLoanERC7579Executor.sol";
 import {KernelHelper} from "../helpers/KernelHelper.sol";
@@ -56,7 +57,15 @@ abstract contract BorrowToYieldStrategyTestBase is Test {
 
         _customSetUp();
 
-        swapAggregator = new SwapAggregator(address(swapper), address(0), address(0), address(0), address(0));
+        swapAggregator = new SwapAggregator(
+            address(swapper),
+            address(0),
+            address(0),
+            address(0),
+            address(0),
+            address(0),
+            address(0)
+        );
 
         FlashLoanExecutor.FlashLender[] memory _lenders = _getFlashLenders();
         if (_lenders.length > 0) {
@@ -76,6 +85,11 @@ abstract contract BorrowToYieldStrategyTestBase is Test {
             abi.encode(feePolicy)
         );
         vm.mockCall(positionRegistry, abi.encodeWithSignature("isKeeper(address)"), abi.encode(true));
+        vm.mockCall(
+            positionRegistry,
+            abi.encodeWithSelector(IPositionRegistry.isUsingMasterOracle.selector),
+            abi.encode(false)
+        );
 
         // Fee Policy
         vm.mockCall(feePolicy, abi.encodeWithSignature("quoteAllocatedInFee(uint256)"), abi.encode(0));

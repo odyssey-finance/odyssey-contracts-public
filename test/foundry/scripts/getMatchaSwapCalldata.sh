@@ -18,6 +18,12 @@ RESPONSE=$(curl -s -H "0x-api-key: $API_KEY" -H "0x-version: v2" "$URL")
 TO=$(echo "$RESPONSE" | jq -r '.transaction.to')
 DATA=$(echo "$RESPONSE" | jq -r '.transaction.data')
 
+# Fail loudly (e.g., rate limited, token not tradable) instead of returning undecodable output
+if [ "$TO" = "null" ] || [ "$DATA" = "null" ]; then
+  echo "0x quote failed: $RESPONSE" >&2
+  exit 1
+fi
+
 # ABI encode the address and bytes using cast
 OUTPUT=$(cast abi-encode "encode(address,bytes)" "$TO" "$DATA")
 

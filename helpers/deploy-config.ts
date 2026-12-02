@@ -15,8 +15,6 @@ export const LOOPR_FACTORY = 'LooprFactory'
 
 // Components
 export const AAVE_V3 = 'AaveV3'
-export const AJNA = 'Ajna'
-export const COMPOUND_V2 = 'CompoundV2'
 export const COMPOUND_V3 = 'CompoundV3'
 export const SYNTH = 'Synth'
 export const VESPER = 'Vesper'
@@ -25,6 +23,9 @@ export const MORPHO = 'Morpho'
 export const ERC4626 = 'ERC4626'
 export const LAYER_BANK = 'LayerBank'
 export const EULER_V2 = 'EulerV2'
+export const TWO_PATHS_EXECUTOR = 'TwoPathsExecutor'
+export const MULTIPLE_PATHS_EXECUTOR = 'MultiplePathsExecutor'
+export const SWAP_ROUTER = 'SwapRouter'
 
 // Components (Flash loan)
 export const AAVE_V3_FLASH_LOAN = 'AaveV3FlashLoan'
@@ -55,9 +56,6 @@ export const PROTOCOL_TIERED_FEE_POLICY_0_0 = 'ProtocolTieredFeePolicy_0_0'
 
 // Strategies
 export const AAVE_V3_BORROW_STRATEGY = 'AaveV3BorrowStrategy'
-export const AJNA_BORROW_STRATEGY = 'AjnaBorrowStrategy'
-export const COMPOUND_V2_BORROW_STRATEGY = 'CompoundV2BorrowStrategy'
-export const COMPOUND_V2_VESPER_STRATEGY = 'CompoundV2VesperStrategy'
 export const COMPOUND_V3_BORROW_STRATEGY = 'CompoundV3BorrowStrategy'
 export const COMPOUND_V3_VESPER_STRATEGY = 'CompoundV3VesperStrategy'
 export const SYNTH_STRATEGY = 'SynthStrategy'
@@ -78,8 +76,6 @@ export const SWAP_ORDER_ERC7710_EXECUTOR = 'SwapOrderERC7710Executor'
 
 export const Nonces = {
   [AAVE_V3]: 3,
-  [AJNA]: 2,
-  [COMPOUND_V2]: 2,
   [COMPOUND_V3]: 2,
   [SYNTH]: 2,
   [VESPER]: 2,
@@ -88,15 +84,14 @@ export const Nonces = {
   [ERC4626]: 2,
   [LAYER_BANK]: 2,
   [EULER_V2]: 1,
+  [TWO_PATHS_EXECUTOR]: 1,
+  [MULTIPLE_PATHS_EXECUTOR]: 1,
   [AAVE_V3_FLASH_LOAN]: 4,
   [DYDX_FLASH_LOAN]: 3,
   [MORPHO_FLASH_LOAN]: 3,
   [UNISWAP_V2_FLASH_LOAN]: 3,
   [BALANCER_FLASH_LOAN]: 2,
   [AAVE_V3_BORROW_STRATEGY]: 10,
-  [AJNA_BORROW_STRATEGY]: 8,
-  [COMPOUND_V2_BORROW_STRATEGY]: 8,
-  [COMPOUND_V2_VESPER_STRATEGY]: 8,
   [COMPOUND_V3_BORROW_STRATEGY]: 8,
   [COMPOUND_V3_VESPER_STRATEGY]: 8,
   [SYNTH_STRATEGY]: 8,
@@ -111,4 +106,5 @@ export const Nonces = {
   [CALL_ORDER_ERC7710_EXECUTOR]: 2,
   [SWAP_ORDER_ERC7710_EXECUTOR]: 2,
   [LOOPR_FACTORY]: 2,
+  [SWAP_ROUTER]: 2,
 }

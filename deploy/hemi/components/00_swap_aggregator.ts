@@ -11,7 +11,15 @@ const func: DeployFunction = async function (hre: HardhatRuntimeEnvironment) {
   const {deployments} = hre
   const {read, execute} = deployments
 
-  const constructorArgs = [SWAPPER, ethers.ZeroAddress, ethers.ZeroAddress, ethers.ZeroAddress, ethers.ZeroAddress]
+  const constructorArgs = [
+    SWAPPER,
+    ethers.ZeroAddress,
+    ethers.ZeroAddress,
+    ethers.ZeroAddress,
+    ethers.ZeroAddress,
+    ethers.ZeroAddress,
+    ethers.ZeroAddress,
+  ]
   const deployed = await deploy({
     alias: SWAP_AGGREGATOR,
     constructorArgs,

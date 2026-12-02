@@ -185,12 +185,8 @@ describe.skip('E2E tests (next mainnet release)', function () {
 
       it('should close the existent position', async function () {
         // when
-        const claimParams = abiCoder.encode(
-          ['tuple(address,address,bytes,uint256,uint256,address,bool)[]', 'bytes'],
-          [[], '0x'],
-        )
         const pullParams = abiCoder.encode(['uint256', 'uint256'], [0, ethers.MaxUint256])
-        await position['close(bytes,bytes)'](claimParams, pullParams)
+        await position['close(bytes)'](pullParams)
 
         // then
         expect(await position.isOpen()).to.be.false
@@ -258,12 +254,8 @@ describe.skip('E2E tests (next mainnet release)', function () {
 
         it('should close the existent position', async function () {
           // when
-          const claimParams = abiCoder.encode(
-            ['tuple(address,address,bytes,uint256,uint256,address,bool)[]', 'bytes'],
-            [[], '0x'],
-          )
           const pullParams = abiCoder.encode(['uint256', 'uint256'], [0, ethers.MaxUint256])
-          await position['close(bytes,bytes)'](claimParams, pullParams)
+          await position['close(bytes)'](pullParams)
 
           // then
           expect(await position.isOpen()).to.be.false

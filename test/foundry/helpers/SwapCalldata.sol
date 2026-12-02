@@ -34,7 +34,9 @@ contract SwapCalldataHelper is Test {
                     tokenIn: IERC20(address(0)),
                     tokenOut: IERC20(address(0)),
                     amountIn: 0,
+                    amountOutMin: 0,
                     receiver: address(0),
+                    refundAddress: address(0),
                     callData: ""
                 });
         }
@@ -65,7 +67,9 @@ contract SwapCalldataHelper is Test {
                 tokenIn: tokenIn_,
                 tokenOut: tokenOut_,
                 amountIn: amountIn_,
+                amountOutMin: 0,
                 receiver: receiver_,
+                refundAddress: receiver_,
                 callData: _callData
             });
     }

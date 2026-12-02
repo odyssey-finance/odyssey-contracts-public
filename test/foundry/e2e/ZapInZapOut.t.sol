@@ -12,6 +12,7 @@ import {KernelHelper} from "../helpers/KernelHelper.sol";
 import {Addresses} from "../helpers/Addresses.sol";
 import {MainnetAddresses} from "../helpers/MainnetAddresses.sol";
 import {IStrategy} from "src/interfaces/IStrategy.sol";
+import {IBorrowStrategy} from "src/interfaces/IBorrowStrategy.sol";
 import {SynthStrategy} from "src/strategies/SynthStrategy.sol";
 import {PositionRegistry} from "src/PositionRegistry.sol";
 import {ZeroedFeePolicy} from "src/fees/ZeroedFeePolicy.sol";
@@ -49,6 +50,8 @@ contract ZapInZapOut_Test is Test {
 
         SwapAggregator swapAggregator = new SwapAggregator(
             address(MainnetAddresses.SWAPPER),
+            address(0),
+            address(0),
             address(0),
             address(0),
             address(0),
@@ -146,16 +149,17 @@ contract ZapInZapOut_Test is Test {
             owner_: alice,
             ownerPrivKey_: alicePrivKey,
             nonce_: _nonce++,
-            calldata_: abi.encodeWithSelector(
-                IERC7579Account.execute.selector,
-                ExecLib.encodeSimpleSingle(),
-                ExecLib.encodeSingle(
-                    address(position),
-                    0,
-                    abi.encodeWithSelector(
-                        IStrategy.open.selector,
-                        abi.encode(abi.encode(MainnetAddresses.vaUSDC), abi.encode(msUSD)),
-                        abi.encode(type(uint256).max, 2e18, 0)
+            calldata_: abi.encodeCall(
+                IERC7579Account.execute,
+                (
+                    ExecLib.encodeSimpleSingle(),
+                    ExecLib.encodeSingle(
+                        address(position),
+                        0,
+                        abi.encodeCall(
+                            IBorrowStrategy.open,
+                            (address(MainnetAddresses.vaUSDC), abi.encode(msUSD), type(uint256).max, 50e18)
+                        )
                     )
                 )
             )
@@ -173,22 +177,7 @@ contract ZapInZapOut_Test is Test {
     function _close() private {
         uint256 _nonce = opHelper.getNonce(smartAccount);
 
-        bytes memory _pullParams;
-        uint256 _withdrawAmount;
-        {
-            IDebtToken _debtToken = MainnetAddresses.SYNTH_POOL.debtTokenOf(msUSD);
-            (uint256 _repayAmount, ) = _debtToken.quoteRepayIn(_debtToken.balanceOf(address(position)));
-            _withdrawAmount = MainnetAddresses.SYNTH_POOL.masterOracle().quote(
-                address(msUSD),
-                address(MainnetAddresses.vaUSDC),
-                _repayAmount
-            );
-            _pullParams = abi.encode(
-                _withdrawAmount,
-                type(uint256).max,
-                0 // _repayAmountMin
-            );
-        }
+        bytes memory _pullParams = abi.encode(50e18, type(uint256).max);
 
         PackedUserOperation memory _closeOp = opHelper.buildOperation({
             owner_: alice,
@@ -197,22 +186,20 @@ contract ZapInZapOut_Test is Test {
             calldata_: abi.encodeWithSelector(
                 IERC7579Account.execute.selector,
                 ExecLib.encodeSimpleSingle(),
-                ExecLib.encodeSingle(
-                    address(position),
-                    0,
-                    abi.encodeWithSignature("close(bytes,bytes)", abi.encode(new SwapParams[](0), 0), _pullParams)
-                )
+                ExecLib.encodeSingle(address(position), 0, abi.encodeWithSignature("close(bytes)", _pullParams))
             )
         });
 
-        uint256 _swapAmountIn = (_withdrawAmount * 99_50) / 100_00;
+        uint256 _swapAmountIn = (50e18 * 99_50) / 100_00;
 
         SwapParams memory _zapOut = SwapParams({
             executorIndex: 0,
             tokenIn: MainnetAddresses.vaUSDC,
             tokenOut: MainnetAddresses.USDC,
             amountIn: _swapAmountIn,
+            amountOutMin: 0,
             receiver: smartAccount,
+            refundAddress: smartAccount,
             callData: abi.encodeCall(
                 ISwapper.swapExactInput,
                 (
@@ -236,7 +223,7 @@ contract ZapInZapOut_Test is Test {
                     address(position),
                     0,
                     abi.encodeWithSignature(
-                        "transferOut(address,uint256,(uint8,address,address,uint256,address,bytes))",
+                        "transferOut(address,uint256,(uint8,address,address,uint256,uint256,address,address,bytes))",
                         address(MainnetAddresses.vaUSDC), // token
                         type(uint256).max, // amountOut
                         _zapOut

@@ -4,6 +4,7 @@ pragma solidity 0.8.29;
 import {IERC20} from "@openzeppelin/contracts/token/ERC20/IERC20.sol";
 import {SafeERC20} from "@openzeppelin/contracts/token/ERC20/utils/SafeERC20.sol";
 import {Strategy} from "./Strategy.sol";
+import {IMasterOracle} from "src/interfaces/external/IMasterOracle.sol";
 import {IDepositToken, ISyntheticToken, IDebtToken, IPool} from "src/interfaces/external/ISynth.sol";
 import {IBorrowStrategy} from "src/interfaces/IBorrowStrategy.sol";
 import {Synth} from "src/components/Synth.sol";
@@ -50,8 +51,16 @@ contract SynthStrategy is IBorrowStrategy, Strategy {
         synth = synth_;
     }
 
-    function _quote(address tokenIn_, address tokenOut_, uint256 amountIn_) private view returns (uint256 _amountOut) {
+    function _quoteFromLending(address tokenIn_, address tokenOut_, uint256 amountIn_) private view returns (uint256) {
         return synth.quote(address(tokenIn_), address(tokenOut_), amountIn_);
+    }
+
+    function _quoteFromMarket(address tokenIn_, address tokenOut_, uint256 amountIn_) private view returns (uint256) {
+        IMasterOracle _oracle = _masterOracle();
+        if (address(_oracle) != address(0)) {
+            return _oracle.quoteUsdToToken(tokenOut_, synth.quoteTokenToUsd(tokenIn_, amountIn_));
+        }
+        return _quoteFromLending(tokenIn_, tokenOut_, amountIn_);
     }
 
     /*//////////////////////////////////////////////////////////////
@@ -82,6 +91,26 @@ contract SynthStrategy is IBorrowStrategy, Strategy {
                                OVERRIDES
     //////////////////////////////////////////////////////////////*/
 
+    /// @inheritdoc IBorrowStrategy
+    function open(address asset_, bytes memory customParams_, uint256 depositAmount_, uint256 borrowAmount_) external {
+        super.open(abi.encode(abi.encode(asset_), customParams_), abi.encode(depositAmount_, borrowAmount_));
+    }
+
+    /// @inheritdoc IBorrowStrategy
+    function close(uint256 repayAmount_, uint256 withdrawAmount_) external {
+        super.close(abi.encode(repayAmount_, withdrawAmount_));
+    }
+
+    /// @inheritdoc IBorrowStrategy
+    function push(uint256 depositAmount_, uint256 borrowAmount_) external {
+        super.push(abi.encode(depositAmount_, borrowAmount_));
+    }
+
+    /// @inheritdoc IBorrowStrategy
+    function pull(uint256 repayAmount_, uint256 withdrawAmount_) external {
+        super.pull(abi.encode(repayAmount_, withdrawAmount_));
+    }
+
     /// @inheritdoc Strategy
     function _canTransferOut(IERC20 tokenOut_) internal view override returns (bool) {
         return tokenOut_ != depositToken();
@@ -89,9 +118,14 @@ contract SynthStrategy is IBorrowStrategy, Strategy {
 
     /// @inheritdoc Strategy
     function _totalAllocated() internal view override returns (uint256 _assets) {
-        uint256 _debtInAssets = _quote(address(syntheticToken()), address(asset()), borrowedAmount());
+        uint256 _deposited = depositedAmount();
+        uint256 _debtInAssets = _quoteFromMarket(address(syntheticToken()), address(asset()), borrowedAmount());
 
-        _assets = depositedAmount() - _debtInAssets;
+        if (_debtInAssets >= _deposited) {
+            return 0;
+        }
+
+        _assets = _deposited - _debtInAssets;
     }
 
     /// @inheritdoc Strategy
@@ -107,9 +141,10 @@ contract SynthStrategy is IBorrowStrategy, Strategy {
     }
 
     /// @inheritdoc IBorrowStrategy
+    /// @dev _minBorrowAmount is zero
     function previewBorrowParams(
         bytes memory positionParams_
-    ) external view returns (uint256 _collateralFactor, uint256 _interestRate) {
+    ) external view returns (uint256 _collateralFactor, uint256 _interestRate, uint256 _minBorrowAmount) {
         (bytes memory _genericParams, bytes memory _customParams) = abi.decode(positionParams_, (bytes, bytes));
         IERC20 _asset = abi.decode(_genericParams, (IERC20));
         ISyntheticToken _syntheticToken = abi.decode(_customParams, (ISyntheticToken));
@@ -127,7 +162,7 @@ contract SynthStrategy is IBorrowStrategy, Strategy {
         if (!isOpen()) return 0;
         uint256 _debt = borrowedAmount();
         if (_debt == 0) return 0;
-        uint256 _debtInAssets = _quote(address(syntheticToken()), address(asset()), _debt);
+        uint256 _debtInAssets = _quoteFromLending(address(syntheticToken()), address(asset()), _debt);
         return (_debtInAssets * 1e18) / depositedAmount();
     }
 
@@ -145,7 +180,7 @@ contract SynthStrategy is IBorrowStrategy, Strategy {
     function healthFactor() external view override returns (uint256) {
         uint256 _debt = borrowedAmount();
         if (_debt == 0) return type(uint256).max;
-        uint256 _debtInAssets = _quote(address(borrowToken()), address(asset()), _debt);
+        uint256 _debtInAssets = _quoteFromLending(address(borrowToken()), address(asset()), _debt);
         return (depositedAmount() * collateralFactor()) / _debtInAssets;
     }
 
@@ -155,60 +190,50 @@ contract SynthStrategy is IBorrowStrategy, Strategy {
 
     /// @inheritdoc Strategy
     function _push(bytes memory params_) internal override {
-        (uint256 _amountIn, uint256 _leverageX, uint256 _depositAmountMin) = abi.decode(
-            params_,
-            (uint256, uint256, uint256)
-        );
+        (uint256 _amountIn, uint256 _borrowAmount) = abi.decode(params_, (uint256, uint256));
 
-        synth.delegateLeverage(depositToken(), syntheticToken(), _amountIn, _leverageX, _depositAmountMin);
+        _depositAsset(_amountIn);
+        synth.delegateIssue({debtToken_: debtToken(), amount_: _borrowAmount});
     }
 
     /// @inheritdoc Strategy
     function _pull(bytes memory params_) internal override {
-        (uint256 _withdrawAmountForRepayment, uint256 _withdrawAmount, uint256 _repayAmountMin) = abi.decode(
-            params_,
-            (uint256, uint256, uint256)
-        );
-
-        synth.delegateFlashRepay(syntheticToken(), depositToken(), _withdrawAmountForRepayment, _repayAmountMin);
-
-        _withdrawAsset(_withdrawAmount);
-    }
-
-    /// @inheritdoc IBorrowStrategy
-    function depositAndBorrow(bytes memory params_) external isFeature {
-        (uint256 _depositAmount, uint256 _borrowAmount) = abi.decode(params_, (uint256, uint256));
-
-        _depositAsset(_depositAmount);
-        synth.delegateIssue(debtToken(), _borrowAmount);
-    }
-
-    /// @inheritdoc IBorrowStrategy
-    function repayAndWithdraw(bytes memory params_) external isFeature {
         (uint256 _repayAmount, uint256 _withdrawAmount) = abi.decode(params_, (uint256, uint256));
 
-        synth.delegateRepay(debtToken(), _repayAmount);
+        synth.delegateRepay({debtToken_: debtToken(), amount_: _repayAmount});
         _withdrawAsset(_withdrawAmount);
     }
 
     /// @inheritdoc IBorrowStrategy
-    function deposit(bytes memory params_) external isFeature {
-        _depositAsset({amount_: abi.decode(params_, (uint256))});
+    function depositAndBorrow(uint256 depositAmount_, uint256 borrowAmount_) external isFeature {
+        _depositAsset(depositAmount_);
+        synth.delegateIssue(debtToken(), borrowAmount_);
     }
 
     /// @inheritdoc IBorrowStrategy
-    function borrow(bytes memory params_) external isFeature {
-        synth.delegateIssue({debtToken_: debtToken(), amount_: abi.decode(params_, (uint256))});
+    function repayAndWithdraw(uint256 repayAmount_, uint256 withdrawAmount_) external isFeature {
+        synth.delegateRepay(debtToken(), repayAmount_);
+        _withdrawAsset(withdrawAmount_);
     }
 
     /// @inheritdoc IBorrowStrategy
-    function repay(bytes memory params_) external isFeature {
-        synth.delegateRepay({debtToken_: debtToken(), amount_: abi.decode(params_, (uint256))});
+    function deposit(uint256 amount_) external isFeature {
+        _depositAsset(amount_);
     }
 
     /// @inheritdoc IBorrowStrategy
-    function withdraw(bytes memory params_) external isFeature {
-        _withdrawAsset({amount_: abi.decode(params_, (uint256))});
+    function borrow(uint256 amount_) external isFeature {
+        synth.delegateIssue(debtToken(), amount_);
+    }
+
+    /// @inheritdoc IBorrowStrategy
+    function repay(uint256 amount_) external isFeature {
+        synth.delegateRepay(debtToken(), amount_);
+    }
+
+    /// @inheritdoc IBorrowStrategy
+    function withdraw(uint256 amount_) external isFeature {
+        _withdrawAsset(amount_);
     }
 
     /*//////////////////////////////////////////////////////////////

@@ -72,7 +72,7 @@ A `Closed` position is a blank position without any setup nor assets.
 Just after a position creation, its state is `Closed`.
 This lifecycle allows position's reutilization. For example:
 
-Alice creates a `CompoundV2Vesper` position and opens it setting collateral as `DAI` and borrow token as `USDC`.
+Alice creates a `CompoundV3Vesper` position and opens it setting collateral as `DAI` and borrow token as `USDC`.
 After this position is closed, she can open again but using, for example, collateral as `WETH` and borrow token as `WBTC`, no need to deploy another position's contract for the same strategy. Each position contract may have many positions (one at a time).
 
 ## Features

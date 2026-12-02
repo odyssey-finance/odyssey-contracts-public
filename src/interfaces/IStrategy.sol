@@ -27,11 +27,11 @@ interface IStrategy {
 
     function pull(bytes memory params_) external;
 
-    function close(bytes memory claimParams_, bytes memory pullParams_) external;
+    function close(bytes memory pullParams_) external;
 
-    function close(bytes memory claimParams_, bytes memory pullParams_, bytes memory withdrawParams_) external;
-
-    function claim(bytes memory params_) external returns (uint256 _claimed);
+    function claim(
+        bytes memory params_
+    ) external returns (IERC20[] memory _claimedTokens, uint256[] memory _claimedAmounts);
 
     function totalAllocated() external view returns (uint256);
 
@@ -50,4 +50,6 @@ interface IStrategy {
     function status() external view returns (Status);
 
     function NAME() external view returns (string memory);
+
+    function swapAndAllocate(SwapParams[] memory swapParams_) external;
 }

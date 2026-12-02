@@ -6,13 +6,11 @@ import {IWETH} from "src/interfaces/external/IWETH.sol";
 import {IVPool} from "src/interfaces/external/IVPool.sol";
 import {ISmartFarmingManager, IPool, ISyntheticToken} from "src/interfaces/external/ISynth.sol";
 import {IPool as IAaveV3Pool, IPoolAddressesProvider, IPoolDataProvider, IIncentivesController} from "src/interfaces/external/IAaveV3.sol";
-import {ICToken} from "src/interfaces/external/ICompoundV2.sol";
 import {IComet, IRewards} from "src/interfaces/external/ICompoundV3.sol";
 import {IEVault} from "src/interfaces/external/euler/evk/IEVault.sol";
 import {ISwapper} from "src/interfaces/external/ISwapper.sol";
 import {IMasterOracle} from "src/interfaces/external/IMasterOracle.sol";
 import {IMorpho} from "src/interfaces/external/IMorpho.sol";
-import {IAjnaPoolFactory} from "../interfaces/IAjnaPoolFactory.sol";
 
 library MainnetAddresses {
     address internal constant NATIVE_TOKEN = 0xEeeeeEeeeEeEeeEeEeEeeEEEeeeeEeeeeeeeEEeE;
@@ -34,13 +32,10 @@ library MainnetAddresses {
     IIncentivesController constant ZERO_LEND_INCENTIVES_CONTROLLER =
         IIncentivesController(0x854138f891FE0A86270f6F153A06fBfabF69E0Ad);
 
-    // Compound V2
-    ICToken constant cETH = ICToken(0x4Ddc2D193948926D02f9B1fE9e1daa0718270ED5);
-    ICToken constant cUSDC = ICToken(0x39AA39c021dfbaE8faC545936693aC917d5E7563);
-    IERC20 constant COMP = IERC20(0xc00e94Cb662C3520282E6f5717214004A7f26888);
-
     // Compound V3
+    IERC20 constant COMP = IERC20(0xc00e94Cb662C3520282E6f5717214004A7f26888);
     IComet constant COMET = IComet(0xc3d688B66703497DAA19211EEdff47f25384cdc3);
+    IComet constant COMET_WETH = IComet(0xA17581A9E3356d9A858b789D68B4d866e593aE94);
     IRewards constant REWARDS = IRewards(0x1B0e765F6224C21223AeA2af16c1C46E38885a40);
 
     // DyDx
@@ -52,11 +47,6 @@ library MainnetAddresses {
     IEVault constant ewstETH_prime = IEVault(0xbC4B4AC47582c3E38Ce5940B80Da65401F4628f1);
 
     address constant EUL = 0xd9Fcd98c322942075A5C3860693e9f4f03AAE07b;
-
-    // AJNA
-    address constant AJNA_POOL_WETH_USDC = 0xE4BfB9b344A0Ae89702184281F13A295F3D49e15;
-    IAjnaPoolFactory constant AJNA_POOL_FACTORY = IAjnaPoolFactory(0x6146DD43C5622bB6D12A5240ab9CF4de14eDC625);
-    address constant AJNA_POOL_UTILS = 0x30c5eF2997d6a882DE52c4ec01B6D0a5e5B4fAAE;
 
     // Synth
     address constant SYNTH_GOVERNOR = 0xd1DE3F9CD4AE2F23DA941a67cA4C739f8dD9Af33;
@@ -91,7 +81,6 @@ library MainnetAddresses {
     IERC20 constant rETH = IERC20(0xae78736Cd615f374D3085123A210448E74Fc6393);
     IERC20 constant PT_stETH_25DEC2025 = IERC20(0xf99985822fb361117FCf3768D34a6353E6022F5F);
     IERC20 constant PT_reUSD_25JUN2026 = IERC20(0x3EAA0F0f0A5d3D595ae4e4b0D27f439d01c3E7b2);
-    
 
     // Others
     address constant UNISWAP_V2_ROUTER = 0x7a250d5630B4cF539739dF2C5dAcb4c659F2488D;

@@ -10,6 +10,20 @@ import 'solidity-docgen'
 import './tasks/deployer3'
 import './tasks/update-owner-and-governor'
 import 'hardhat-network-metadata'
+import {execSync} from 'child_process'
+import {subtask} from 'hardhat/config'
+import {TASK_COMPILE_GET_REMAPPINGS} from 'hardhat/builtin-tasks/task-names'
+import {parseRemappings} from '@nomicfoundation/hardhat-foundry/dist/src/foundry'
+
+// Newer forge versions emit context-scoped remappings (`context:prefix=target`) for nested libs,
+// which hardhat-foundry rejects. Hardhat doesn't support remapping contexts, so drop them.
+subtask(TASK_COMPILE_GET_REMAPPINGS).setAction(async () => {
+  const remappings = execSync('forge remappings', {encoding: 'utf8'})
+    .split(/\r\n|\r|\n/)
+    .filter((line) => !line.includes(':'))
+    .join('\n')
+  return parseRemappings(remappings)
+})
 
 const localhost = process.env.FORK_NODE_URL || 'http://localhost:8545'
 const mainnetNodeUrl = process.env.MAINNET_NODE_URL || ''
@@ -133,11 +147,6 @@ const config: HardhatUserConfig = {
       ...getChainConfig(robinhoodNodeUrl),
       metadata: {
         safeApi: 'https://api.safe.global/tx-service/robinhood/api',
-      },
-      verify: {
-        etherscan: {
-          apiUrl: 'https://robinhoodchain.blockscout.com/api',
-        },
       },
     },
   },

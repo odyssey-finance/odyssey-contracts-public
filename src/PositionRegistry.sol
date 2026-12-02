@@ -6,6 +6,7 @@ import {Create2} from "@openzeppelin/contracts/utils/Create2.sol";
 import {ERC1967Proxy} from "@openzeppelin/contracts/proxy/ERC1967/ERC1967Proxy.sol";
 import {EnumerableSet} from "@openzeppelin/contracts/utils/structs/EnumerableSet.sol";
 import {SwapAggregator} from "src/components/SwapAggregator.sol";
+import {IMasterOracle} from "src/interfaces/external/IMasterOracle.sol";
 
 /// @title Odyssey positions' registry
 /// @notice Allow users to deploy new positions from a set of strategies
@@ -48,6 +49,12 @@ contract PositionRegistry is OwnableUpgradeable {
     /// @notice Emitted when the swap aggregator is updated
     event SwapAggregatorUpdated(address indexed oldSwapAggregator, address indexed newSwapAggregator);
 
+    /// @notice Emitted when the master oracle is updated
+    event MasterOracleUpdated(address indexed oldMasterOracle, address indexed newMasterOracle);
+
+    /// @notice Emitted when the master oracle usage is updated for a collateral and strategy
+    event UsingMasterOracleUpdated(address indexed token, uint256 indexed strategyId, bool enabled);
+
     error AddressIsNull();
     error StrategyAlreadyExists();
     error StrategyDoesNotExist();
@@ -82,6 +89,8 @@ contract PositionRegistry is OwnableUpgradeable {
         // target => selector => calldataHash => isWhitelisted
         mapping(address => mapping(bytes4 => mapping(bytes32 => bool))) _allowedCalldata;
         SwapAggregator _swapAggregator;
+        IMasterOracle _masterOracle;
+        mapping(address token => mapping(uint256 strategyId => bool)) _usingMasterOracle;
     }
 
     bytes32 private constant PositionRegistryStorageLocation =
@@ -285,6 +294,23 @@ contract PositionRegistry is OwnableUpgradeable {
         return $._swapAggregator;
     }
 
+    /// @notice Get master oracle
+    /// @dev Used by positions for accounting purposes only (i.e., `totalAllocated`), when enabled
+    /// @return The master oracle
+    function masterOracle() public view returns (IMasterOracle) {
+        PositionRegistryStorage storage $ = _getPositionRegistryStorage();
+        return $._masterOracle;
+    }
+
+    /// @notice Check if the master oracle is enabled for a collateral and strategy
+    /// @param token_ The collateral token (i.e., position's `asset`)
+    /// @param strategyId_ The strategy's id
+    /// @return `true` if enabled
+    function isUsingMasterOracle(address token_, uint256 strategyId_) public view returns (bool) {
+        PositionRegistryStorage storage $ = _getPositionRegistryStorage();
+        return $._usingMasterOracle[token_][strategyId_];
+    }
+
     /// @notice Check if a position exists
     /// @return `true` if the address is a valid position
     function positionExists(address position_) public view returns (bool) {
@@ -461,6 +487,32 @@ contract PositionRegistry is OwnableUpgradeable {
         $._swapAggregator = newSwapAggregator_;
 
         emit SwapAggregatorUpdated(address(_current), address(newSwapAggregator_));
+    }
+
+    /// @notice Update master oracle
+    /// @dev Null address is allowed (positions fall back to their default pricing)
+    function updateMasterOracle(IMasterOracle newMasterOracle_) external onlyOwner {
+        PositionRegistryStorage storage $ = _getPositionRegistryStorage();
+        IMasterOracle _current = $._masterOracle;
+        $._masterOracle = newMasterOracle_;
+
+        emit MasterOracleUpdated(address(_current), address(newMasterOracle_));
+    }
+
+    /// @notice Enable/disable the master oracle for a collateral and strategy
+    /// @dev Affects all positions (incl. existing ones) of the strategy that have `token_` as collateral
+    /// @param token_ The collateral token (i.e., position's `asset`)
+    /// @param strategyId_ The strategy's id
+    /// @param enabled_ Whether to use the master oracle
+    function updateUsingMasterOracle(address token_, uint256 strategyId_, bool enabled_) external onlyOwner {
+        if (token_ == address(0)) revert AddressIsNull();
+
+        PositionRegistryStorage storage $ = _getPositionRegistryStorage();
+        if ($._strategies[strategyId_].implementations.length == 0) revert StrategyDoesNotExist();
+
+        $._usingMasterOracle[token_][strategyId_] = enabled_;
+
+        emit UsingMasterOracleUpdated(token_, strategyId_, enabled_);
     }
 
     /// @notice Add calldata to whitelist

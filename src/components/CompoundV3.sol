@@ -175,14 +175,4 @@ contract CompoundV3 {
         return ((_tokenInPrice * amountIn_ * (10 ** IERC20Metadata(tokenOut_).decimals())) /
             (10 ** IERC20Metadata(tokenIn_).decimals() * _tokenOutPrice));
     }
-
-    /// @dev Quote token to USD (using 18 decimals)
-    function quoteTokenToUsd(IComet comet_, address token_, uint256 amount_) public view returns (uint256 _amountOut) {
-        uint256 _price = comet_.getPrice(_getPriceFeed(comet_, token_));
-
-        if (_price == 0) revert PriceError();
-
-        // Note: The Compound oracle uses 8 decimals
-        return ((amount_ * _price * 1e10) / (10 ** IERC20Metadata(token_).decimals()));
-    }
 }

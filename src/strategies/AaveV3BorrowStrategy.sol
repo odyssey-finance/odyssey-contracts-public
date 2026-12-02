@@ -5,10 +5,12 @@ import {IERC20} from "@openzeppelin/contracts/token/ERC20/IERC20.sol";
 import {SafeERC20} from "@openzeppelin/contracts/token/ERC20/utils/SafeERC20.sol";
 import {IAToken, IVariableDebtToken} from "src/interfaces/external/IAaveV3.sol";
 import {IBorrowStrategy} from "src/interfaces/IBorrowStrategy.sol";
-import {Strategy, SwapParams} from "./Strategy.sol";
+import {BorrowStrategy} from "./BorrowStrategy.sol";
+import {Strategy} from "./Strategy.sol";
+import {IMasterOracle} from "src/interfaces/external/IMasterOracle.sol";
 import {AaveV3, AaveV3DelegateCalls} from "src/components/AaveV3.sol";
 
-contract AaveV3BorrowStrategy is IBorrowStrategy, Strategy {
+contract AaveV3BorrowStrategy is BorrowStrategy {
     using SafeERC20 for IERC20;
     using AaveV3DelegateCalls for AaveV3;
 
@@ -46,8 +48,16 @@ contract AaveV3BorrowStrategy is IBorrowStrategy, Strategy {
         aaveV3 = aaveV3_;
     }
 
-    function _quote(address tokenIn_, address tokenOut_, uint256 amountIn_) private view returns (uint256 _amountOut) {
-        _amountOut = aaveV3.quote(tokenIn_, tokenOut_, amountIn_);
+    function _quoteFromLending(address tokenIn_, address tokenOut_, uint256 amountIn_) private view returns (uint256) {
+        return aaveV3.quote(tokenIn_, tokenOut_, amountIn_);
+    }
+
+    function _quoteFromMarket(address tokenIn_, address tokenOut_, uint256 amountIn_) private view returns (uint256) {
+        IMasterOracle _oracle = _masterOracle();
+        if (address(_oracle) != address(0)) {
+            return _oracle.quoteUsdToToken(tokenOut_, aaveV3.quoteTokenToUsd(tokenIn_, amountIn_));
+        }
+        return _quoteFromLending(tokenIn_, tokenOut_, amountIn_);
     }
 
     /*//////////////////////////////////////////////////////////////
@@ -90,7 +100,7 @@ contract AaveV3BorrowStrategy is IBorrowStrategy, Strategy {
         uint256 _debt = borrowedAmount();
 
         if (_debt > 0) {
-            uint256 _debtInAssets = _quote(address(borrowToken()), address(asset()), _debt);
+            uint256 _debtInAssets = _quoteFromMarket(address(borrowToken()), address(asset()), _debt);
             if (_debtInAssets >= _assets) {
                 return 0;
             }
@@ -110,32 +120,23 @@ contract AaveV3BorrowStrategy is IBorrowStrategy, Strategy {
     }
 
     /// @inheritdoc Strategy
-    function _claimAllAndAllocate(
-        SwapParams[] memory swapParams_,
-        bytes memory /*extraParams_*/
-    ) internal override returns (uint256 _claimedInAssets) {
-        // 1. Claim
+    function _claimAll(
+        bytes memory /*params_*/
+    ) internal override returns (IERC20[] memory _claimedTokens, uint256[] memory _claimedAmounts) {
         IAToken _aTokenDeposit = aTokenDeposit();
 
         address[] memory _tokens = new address[](2);
         _tokens[0] = address(_aTokenDeposit);
         _tokens[1] = address(vdTokenBorrow());
 
-        (IERC20[] memory _rewardTokens, uint256[] memory _claimed) = aaveV3.delegateClaimRewards(_tokens);
-
-        // 2. Swap for `assets`
-        _claimedInAssets = _swapRewardsForAssets(swapParams_, _rewardTokens, _claimed);
-
-        // 3. Allocate
-        if (_claimedInAssets > 0) {
-            aaveV3.delegateSupply(_aTokenDeposit, _claimedInAssets);
-        }
+        return aaveV3.delegateClaimRewards(_tokens);
     }
 
     /// @inheritdoc IBorrowStrategy
+    // _minBorrowAmount is zero
     function previewBorrowParams(
         bytes memory positionParams_
-    ) external view returns (uint256 _collateralFactor, uint256 _interestRate) {
+    ) external view returns (uint256 _collateralFactor, uint256 _interestRate, uint256 _minBorrowAmount) {
         (bytes memory _genericParams, bytes memory _customParams) = abi.decode(positionParams_, (bytes, bytes));
         IERC20 _asset = abi.decode(_genericParams, (IERC20));
         (IERC20 _borrowToken, uint8 _eModeCategoryId) = abi.decode(_customParams, (IERC20, uint8));
@@ -154,7 +155,8 @@ contract AaveV3BorrowStrategy is IBorrowStrategy, Strategy {
         if (_debt == 0) return 0;
 
         return
-            (_quote(address(borrowToken()), address(asset()), _debt) * 1e18) / aTokenDeposit().balanceOf(address(this));
+            (_quoteFromLending(address(borrowToken()), address(asset()), _debt) * 1e18) /
+            aTokenDeposit().balanceOf(address(this));
     }
 
     /// @inheritdoc IBorrowStrategy
@@ -194,39 +196,35 @@ contract AaveV3BorrowStrategy is IBorrowStrategy, Strategy {
     }
 
     /// @inheritdoc IBorrowStrategy
-    function depositAndBorrow(bytes memory params_) external isFeature {
-        (uint256 _depositAmount, uint256 _borrowAmount) = abi.decode(params_, (uint256, uint256));
-
-        _depositAsset(_depositAmount);
-        aaveV3.delegateBorrow(vdTokenBorrow(), _borrowAmount);
+    function depositAndBorrow(uint256 depositAmount_, uint256 borrowAmount_) external isFeature {
+        _depositAsset(depositAmount_);
+        aaveV3.delegateBorrow(vdTokenBorrow(), borrowAmount_);
     }
 
     /// @inheritdoc IBorrowStrategy
-    function repayAndWithdraw(bytes memory params_) external isFeature {
-        (uint256 _repayAmount, uint256 _withdrawAmount) = abi.decode(params_, (uint256, uint256));
-
-        aaveV3.delegateRepay(vdTokenBorrow(), _repayAmount);
-        _withdrawAsset(_withdrawAmount);
+    function repayAndWithdraw(uint256 repayAmount_, uint256 withdrawAmount_) external isFeature {
+        aaveV3.delegateRepay(vdTokenBorrow(), repayAmount_);
+        _withdrawAsset(withdrawAmount_);
     }
 
     /// @inheritdoc IBorrowStrategy
-    function deposit(bytes memory params_) external isFeature {
-        _depositAsset({amount_: abi.decode(params_, (uint256))});
+    function deposit(uint256 amount_) external isFeature {
+        _depositAsset(amount_);
     }
 
     /// @inheritdoc IBorrowStrategy
-    function borrow(bytes memory params_) external isFeature {
-        aaveV3.delegateBorrow({vdToken_: vdTokenBorrow(), amount_: abi.decode(params_, (uint256))});
+    function borrow(uint256 amount_) external isFeature {
+        aaveV3.delegateBorrow(vdTokenBorrow(), amount_);
     }
 
     /// @inheritdoc IBorrowStrategy
-    function repay(bytes memory params_) external isFeature {
-        aaveV3.delegateRepay({vdToken_: vdTokenBorrow(), amount_: abi.decode(params_, (uint256))});
+    function repay(uint256 amount_) external isFeature {
+        aaveV3.delegateRepay(vdTokenBorrow(), amount_);
     }
 
     /// @inheritdoc IBorrowStrategy
-    function withdraw(bytes memory params_) external isFeature {
-        _withdrawAsset({amount_: abi.decode(params_, (uint256))});
+    function withdraw(uint256 amount_) external isFeature {
+        _withdrawAsset(amount_);
     }
 
     function setEMode(uint8 eModeCategoryId_) external onlyOwner {

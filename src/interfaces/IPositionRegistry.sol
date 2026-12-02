@@ -2,8 +2,13 @@
 pragma solidity 0.8.29;
 
 import {IFeePolicy} from "./IFeePolicy.sol";
+import {IMasterOracle} from "./external/IMasterOracle.sol";
 
 interface IPositionRegistry {
+    function masterOracle() external view returns (IMasterOracle);
+
+    function isUsingMasterOracle(address token_, uint256 strategyId_) external view returns (bool);
+
     function feeCollector() external view returns (address);
 
     function swapAggregator() external view returns (address);

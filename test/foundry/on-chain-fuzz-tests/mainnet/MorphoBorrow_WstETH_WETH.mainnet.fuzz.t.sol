@@ -6,6 +6,8 @@ import {IERC20} from "@openzeppelin/contracts/token/ERC20/IERC20.sol";
 import {SwapAggregator} from "../../helpers/SwapCalldata.sol";
 import {Id, MarketParams} from "src/interfaces/external/IMorpho.sol";
 
+/// @dev Every run fetches several 0x quotes; more runs get rate limited by the API.
+/// forge-config: default.fuzz.runs = 3
 contract MorphoBorrow_WstETH_WETH_MainnetFuzzTest is MorphoBorrowStrategyBaseFuzzTest {
     function setUp() public override {
         // wstETH/WETH market on mainnet

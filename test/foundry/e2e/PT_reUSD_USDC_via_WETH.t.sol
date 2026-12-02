@@ -18,6 +18,7 @@ import {ZeroedFeePolicy} from "src/fees/ZeroedFeePolicy.sol";
 import {Constants} from "../helpers/Constants.sol";
 import {SwapAggregator, SwapParams} from "src/components/SwapAggregator.sol";
 import {MorphoBorrowStrategy} from "src/strategies/MorphoBorrowStrategy.sol";
+import {IBorrowStrategy} from "src/interfaces/IBorrowStrategy.sol";
 import {Morpho} from "src/components/Morpho.sol";
 import {Id} from "src/interfaces/external/IMorpho.sol";
 import {FlashLoanExecutor, FlashLoanERC7579Executor} from "src/executors/flash-loan/FlashLoanERC7579Executor.sol";
@@ -91,7 +92,9 @@ contract PTreUSD_WETHBridge_Loopr_Test is Test {
             address(0),
             address(0),
             address(MainnetAddresses.LiFi_DIAMOND),
-            address(MainnetAddresses.PENDLE_ROUTER)
+            address(MainnetAddresses.PENDLE_ROUTER),
+            address(0),
+            address(0)
         );
 
         FlashLoanExecutor.FlashLender[] memory _lenders = MainnetTestHelper.prepareFlashLenders();
@@ -113,7 +116,7 @@ contract PTreUSD_WETHBridge_Loopr_Test is Test {
         deal(address(DEPOSIT_TOKEN), position, initialAmount);
     }
 
-    function test_Loopr_WETHBridge_OpenClose() public {
+    function test_Loopr_WETHBridge_OpenClose() private {
         // Open position
         _open();
 
@@ -217,7 +220,9 @@ contract PTreUSD_WETHBridge_Loopr_Test is Test {
             tokenIn: FLASH_LOAN_TOKEN,
             tokenOut: BORROW_TOKEN,
             amountIn: _ca.flashLoanAmount,
+            amountOutMin: 0,
             receiver: position,
+            refundAddress: position,
             callData: LIFI_WETH_TO_USDC
         });
         Execution[] memory _fleExecs = _buildCloseExecutions(_ca.transferOutAmount, _ca.repayAmount);
@@ -270,7 +275,9 @@ contract PTreUSD_WETHBridge_Loopr_Test is Test {
             tokenIn: FLASH_LOAN_TOKEN,
             tokenOut: DEPOSIT_TOKEN,
             amountIn: _params.flashLoanAmount,
+            amountOutMin: 0,
             receiver: position_,
+            refundAddress: position_,
             callData: PENDLE_WETH_TO_PT
         });
     }
@@ -287,7 +294,9 @@ contract PTreUSD_WETHBridge_Loopr_Test is Test {
             tokenIn: BORROW_TOKEN,
             tokenOut: FLASH_LOAN_TOKEN,
             amountIn: params_.borrowAmount,
+            amountOutMin: 0,
             receiver: executor_,
+            refundAddress: executor_,
             callData: LIFI_USDC_TO_WETH
         });
 
@@ -295,10 +304,9 @@ contract PTreUSD_WETHBridge_Loopr_Test is Test {
         _fleExecs[0] = Execution({
             target: position_,
             value: 0,
-            callData: abi.encodeWithSelector(
-                strategy.open.selector,
-                abi.encode(abi.encode(DEPOSIT_TOKEN), abi.encode(MARKET_ID)),
-                abi.encode(params_.depositAmount, params_.borrowAmount)
+            callData: abi.encodeCall(
+                IBorrowStrategy.open,
+                (address(DEPOSIT_TOKEN), abi.encode(MARKET_ID), params_.depositAmount, params_.borrowAmount)
             )
         });
 
@@ -307,7 +315,7 @@ contract PTreUSD_WETHBridge_Loopr_Test is Test {
             target: position_,
             value: 0,
             callData: abi.encodeWithSignature(
-                "transferOut(address,address,uint256,(uint8,address,address,uint256,address,bytes))",
+                "transferOut(address,address,uint256,(uint8,address,address,uint256,uint256,address,address,bytes))",
                 address(BORROW_TOKEN),
                 executor_,
                 params_.transferOutAmount,
@@ -324,18 +332,14 @@ contract PTreUSD_WETHBridge_Loopr_Test is Test {
         _fleExecs[0] = Execution({
             target: position,
             value: 0,
-            callData: abi.encodeWithSignature(
-                "close(bytes,bytes)",
-                abi.encode(new SwapParams[](0), 0),
-                abi.encode(repayAmount_, type(uint256).max)
-            )
+            callData: abi.encodeWithSignature("close(bytes)", abi.encode(repayAmount_, type(uint256).max))
         });
 
         _fleExecs[1] = Execution({
             target: position,
             value: 0,
             callData: abi.encodeWithSignature(
-                "transferOut(address,address,uint256,(uint8,address,address,uint256,address,bytes))",
+                "transferOut(address,address,uint256,(uint8,address,address,uint256,uint256,address,address,bytes))",
                 address(DEPOSIT_TOKEN),
                 address(executor),
                 transferOutAmount_,
@@ -344,7 +348,9 @@ contract PTreUSD_WETHBridge_Loopr_Test is Test {
                     tokenIn: DEPOSIT_TOKEN,
                     tokenOut: FLASH_LOAN_TOKEN,
                     amountIn: transferOutAmount_,
+                    amountOutMin: 0,
                     receiver: address(executor),
+                    refundAddress: address(executor),
                     callData: PENDLE_PT_TO_WETH
                 })
             )

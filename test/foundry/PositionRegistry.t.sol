@@ -27,7 +27,15 @@ contract PositionRegistry_Test is Test {
     function setUp() public {
         vm.createSelectFork(vm.envString("FORK_NODE_URL"), vm.envUint("FORK_BLOCK_NUMBER"));
 
-        swapAggregator = new SwapAggregator(address(Addresses.SWAPPER), address(0), address(0), address(0), address(0));
+        swapAggregator = new SwapAggregator(
+            address(Addresses.SWAPPER),
+            address(0),
+            address(0),
+            address(0),
+            address(0),
+            address(0),
+            address(0)
+        );
 
         // Contracts
         PositionRegistry positionRegistryImpl = new PositionRegistry();
@@ -229,5 +237,42 @@ contract PositionRegistry_Test is Test {
         positionRegistry.addCalldataToWhitelist(target1, transferCalldata);
 
         assertTrue(positionRegistry.isCalldataWhitelisted(target1, transferCalldata));
+    }
+
+    function testUpdateUsingMasterOracle() public {
+        // given
+        uint256 _strategyId = positionRegistry.addStrategy(address(new SimplestStrategyMock()), address(feePolicyA));
+        address _token = address(Addresses.vaUSDC);
+        assertFalse(positionRegistry.isUsingMasterOracle(_token, _strategyId));
+
+        // when
+        vm.expectEmit(address(positionRegistry));
+        emit PositionRegistry.UsingMasterOracleUpdated(_token, _strategyId, true);
+        positionRegistry.updateUsingMasterOracle(_token, _strategyId, true);
+
+        // then
+        assertTrue(positionRegistry.isUsingMasterOracle(_token, _strategyId));
+        assertFalse(positionRegistry.isUsingMasterOracle(_token, _strategyId + 1));
+        assertFalse(positionRegistry.isUsingMasterOracle(address(Addresses.vaETH), _strategyId));
+
+        // when
+        positionRegistry.updateUsingMasterOracle(_token, _strategyId, false);
+
+        // then
+        assertFalse(positionRegistry.isUsingMasterOracle(_token, _strategyId));
+    }
+
+    function testUpdateUsingMasterOracleReverts() public {
+        uint256 _strategyId = positionRegistry.addStrategy(address(new SimplestStrategyMock()), address(feePolicyA));
+
+        vm.prank(alice);
+        vm.expectRevert();
+        positionRegistry.updateUsingMasterOracle(address(Addresses.vaUSDC), _strategyId, true);
+
+        vm.expectRevert(PositionRegistry.AddressIsNull.selector);
+        positionRegistry.updateUsingMasterOracle(address(0), _strategyId, true);
+
+        vm.expectRevert(PositionRegistry.StrategyDoesNotExist.selector);
+        positionRegistry.updateUsingMasterOracle(address(Addresses.vaUSDC), _strategyId + 1, true);
     }
 }

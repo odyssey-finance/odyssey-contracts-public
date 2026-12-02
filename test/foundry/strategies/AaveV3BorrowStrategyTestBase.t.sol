@@ -1,25 +1,35 @@
 // SPDX-License-Identifier: UNLICENSED
 pragma solidity 0.8.29;
 
-import {IERC20} from "@openzeppelin/contracts/token/ERC20/IERC20.sol";
-import {AaveV3BorrowStrategy} from "src/strategies/AaveV3BorrowStrategy.sol";
-import {SwapParams} from "src/strategies/Strategy.sol";
-import {ISwapper} from "src/interfaces/external/ISwapper.sol";
 import {StrategyTestBase} from "./StrategyTestBase.t.sol";
+import {IERC20Metadata} from "@openzeppelin/contracts/token/ERC20/extensions/IERC20Metadata.sol";
+import {AaveV3BorrowStrategy} from "src/strategies/AaveV3BorrowStrategy.sol";
+import {IBorrowStrategy} from "src/interfaces/IBorrowStrategy.sol";
+import {IMasterOracle} from "src/interfaces/external/IMasterOracle.sol";
 
 abstract contract AaveV3BorrowStrategyTestBase is StrategyTestBase {
     uint8 E_MODE_CATEGORY_ID;
+
+    function _masterOracleDebtCalldata(uint256 debt_) internal view override returns (bytes memory) {
+        // Note: The Aave oracle uses 8 decimals while the master oracle uses 18 decimals for USD
+        uint256 _price = AaveV3BorrowStrategy(payable(address(position)))
+            .aaveV3()
+            .POOL_ADDRESSES_PROVIDER()
+            .getPriceOracle()
+            .getAssetPrice(address(BORROW_TOKEN));
+        uint256 _debtInUsd = (debt_ * _price * 1e10) / 10 ** IERC20Metadata(address(BORROW_TOKEN)).decimals();
+        return abi.encodeCall(IMasterOracle.quoteUsdToToken, (address(DEPOSIT_TOKEN), _debtInUsd));
+    }
 
     function _open(uint256 amountIn_, uint256 borrowAmount_) internal virtual override {
         bytes memory _positionParams = abi.encode(
             abi.encode(DEPOSIT_TOKEN),
             abi.encode(BORROW_TOKEN, E_MODE_CATEGORY_ID)
         );
-        bytes memory _pushParams = abi.encode(amountIn_, borrowAmount_);
-        (uint256 _previewedCf, uint256 _previewedIr) = strategy.previewBorrowParams(_positionParams);
+        (uint256 _previewedCf, uint256 _previewedIr, ) = strategy.previewBorrowParams(_positionParams);
 
         vm.prank(smartAccount);
-        position.open(_positionParams, _pushParams);
+        position.open(address(DEPOSIT_TOKEN), abi.encode(BORROW_TOKEN, E_MODE_CATEGORY_ID), amountIn_, borrowAmount_);
         uint256 _cf = position.collateralFactor();
         uint256 _ir = position.interestRate();
 
@@ -28,58 +38,21 @@ abstract contract AaveV3BorrowStrategyTestBase is StrategyTestBase {
     }
 
     function _push(uint256 amountIn_, uint256 borrowAmount_) internal override {
-        bytes memory _pushParams = abi.encode(amountIn_, borrowAmount_);
-
         vm.prank(smartAccount);
-        position.push(_pushParams);
+        position.push(amountIn_, borrowAmount_);
     }
 
     function _pull(uint256 repayAmount_, uint256 withdrawAmount_) internal override {
         vm.prank(smartAccount);
-        position.pull(abi.encode(repayAmount_, withdrawAmount_));
+        position.pull(repayAmount_, withdrawAmount_);
     }
 
     function _close() internal override {
         uint256 _repayAmount = type(uint256).max;
         uint256 _withdrawAmount = type(uint256).max;
-        bytes memory _pullParams = abi.encode(_repayAmount, _withdrawAmount);
-
-        (IERC20[] memory _rewardTokens, uint256[] memory _unclaimedAmounts) = AaveV3BorrowStrategy(address(position))
-            .claimableRewards();
-
-        SwapParams[] memory _swapParams = new SwapParams[](_rewardTokens.length);
-
-        for (uint256 i; i < _rewardTokens.length; ++i) {
-            _swapParams[i] = (_unclaimedAmounts[i] > 0)
-                ? SwapParams({
-                    executorIndex: 0,
-                    tokenIn: _rewardTokens[i],
-                    tokenOut: position.asset(),
-                    amountIn: _unclaimedAmounts[i],
-                    receiver: address(position),
-                    callData: abi.encodeCall(
-                        ISwapper.swapExactInput,
-                        (
-                            address(_rewardTokens[i]),
-                            address(position.asset()),
-                            _unclaimedAmounts[i],
-                            0,
-                            address(position)
-                        )
-                    )
-                })
-                : SwapParams({
-                    executorIndex: 0,
-                    tokenIn: IERC20(address(0)),
-                    tokenOut: IERC20(address(0)),
-                    amountIn: 0,
-                    receiver: address(0),
-                    callData: ""
-                });
-        }
 
         vm.prank(smartAccount);
-        position.close(abi.encode(_swapParams, ""), _pullParams);
+        position.close(_repayAmount, _withdrawAmount);
     }
 
     function _open_leveraged(uint256 amountIn_, uint256 leverageX_) internal override {
@@ -90,12 +63,11 @@ abstract contract AaveV3BorrowStrategyTestBase is StrategyTestBase {
             uint256 _transferOutAmount
         ) = _calculatePushFeatureWithFlashLoan(DEPOSIT_TOKEN, DEPOSIT_TOKEN, BORROW_TOKEN, amountIn_, leverageX_);
 
-        bytes memory _positionParams = abi.encode(
-            abi.encode(DEPOSIT_TOKEN),
-            abi.encode(BORROW_TOKEN, E_MODE_CATEGORY_ID)
+        bytes memory _customParams = abi.encode(BORROW_TOKEN, E_MODE_CATEGORY_ID);
+        bytes memory _featureCalldata = abi.encodeCall(
+            IBorrowStrategy.open,
+            (address(DEPOSIT_TOKEN), _customParams, _depositAmount, _borrowAmount)
         );
-        bytes memory _pushParams = abi.encode(_depositAmount, _borrowAmount);
-        bytes memory _featureCalldata = abi.encodeWithSignature("open(bytes,bytes)", _positionParams, _pushParams);
 
         _callPushFeatureWithFlashLoan({
             flashLoanToken_: DEPOSIT_TOKEN,
@@ -118,46 +90,7 @@ abstract contract AaveV3BorrowStrategyTestBase is StrategyTestBase {
             _repayAmount
         );
 
-        (IERC20[] memory _rewardTokens, uint256[] memory _unclaimedAmounts) = AaveV3BorrowStrategy(address(position))
-            .claimableRewards();
-
-        SwapParams[] memory _swapParams = new SwapParams[](_rewardTokens.length);
-
-        for (uint256 i; i < _rewardTokens.length; ++i) {
-            _swapParams[i] = (_unclaimedAmounts[i] > 0)
-                ? SwapParams({
-                    executorIndex: 0,
-                    tokenIn: _rewardTokens[i],
-                    tokenOut: position.asset(),
-                    amountIn: _unclaimedAmounts[i],
-                    receiver: address(position),
-                    callData: abi.encodeCall(
-                        ISwapper.swapExactInput,
-                        (
-                            address(_rewardTokens[i]),
-                            address(position.asset()),
-                            _unclaimedAmounts[i],
-                            0,
-                            address(position)
-                        )
-                    )
-                })
-                : SwapParams({
-                    executorIndex: 0,
-                    tokenIn: IERC20(address(0)),
-                    tokenOut: IERC20(address(0)),
-                    amountIn: 0,
-                    receiver: address(0),
-                    callData: ""
-                });
-        }
-
-        bytes memory _pullParams = abi.encode(_repayAmount, _withdrawAmount);
-        bytes memory _featureCalldata = abi.encodeWithSignature(
-            "close(bytes,bytes)",
-            abi.encode(_swapParams, ""),
-            _pullParams
-        );
+        bytes memory _featureCalldata = abi.encodeCall(IBorrowStrategy.close, (_repayAmount, _withdrawAmount));
 
         _callPullFeatureWithFlashLoan({
             flashLoanToken_: BORROW_TOKEN,
@@ -177,8 +110,7 @@ abstract contract AaveV3BorrowStrategyTestBase is StrategyTestBase {
             uint256 _transferOutAmount
         ) = _calculatePushFeatureWithFlashLoan(DEPOSIT_TOKEN, DEPOSIT_TOKEN, BORROW_TOKEN, amountIn_, leverageX_);
 
-        bytes memory _pushParams = abi.encode(_depositAmount, _borrowAmount);
-        bytes memory _featureCalldata = abi.encodeWithSignature("push(bytes)", _pushParams);
+        bytes memory _featureCalldata = abi.encodeCall(IBorrowStrategy.push, (_depositAmount, _borrowAmount));
 
         _callPushFeatureWithFlashLoan({
             flashLoanToken_: DEPOSIT_TOKEN,
@@ -202,8 +134,10 @@ abstract contract AaveV3BorrowStrategyTestBase is StrategyTestBase {
             repayAmount_
         );
 
-        bytes memory _pullParams = abi.encode(repayAmount_, _transferOutAmount + withdrawAmount_);
-        bytes memory _featureCalldata = abi.encodeWithSignature("pull(bytes)", _pullParams);
+        bytes memory _featureCalldata = abi.encodeCall(
+            IBorrowStrategy.pull,
+            (repayAmount_, _transferOutAmount + withdrawAmount_)
+        );
 
         _callPullFeatureWithFlashLoan({
             flashLoanToken_: BORROW_TOKEN,
@@ -217,31 +151,31 @@ abstract contract AaveV3BorrowStrategyTestBase is StrategyTestBase {
 
     function _deposit(uint256 depositAmount_) internal override {
         vm.prank(smartAccount);
-        position.deposit(abi.encode(depositAmount_));
+        position.deposit(depositAmount_);
     }
 
     function _withdraw(uint256 withdrawAmount_) internal override {
         vm.prank(smartAccount);
-        position.withdraw(abi.encode(withdrawAmount_));
+        position.withdraw(withdrawAmount_);
     }
 
     function _borrow(uint256 borrowAmount_) internal override {
         vm.prank(smartAccount);
-        position.borrow(abi.encode(borrowAmount_));
+        position.borrow(borrowAmount_);
     }
 
     function _repay(uint256 repayAmount_) internal override {
         vm.prank(smartAccount);
-        position.repay(abi.encode(repayAmount_));
+        position.repay(repayAmount_);
     }
 
     function _repayAndWithdraw(uint256 repayAmount_, uint256 withdrawAmount_) internal override {
         vm.prank(smartAccount);
-        position.repayAndWithdraw(abi.encode(repayAmount_, withdrawAmount_));
+        position.repayAndWithdraw(repayAmount_, withdrawAmount_);
     }
 
     function _depositAndBorrow(uint256 depositAmount_, uint256 borrowAmount_) internal override {
         vm.prank(smartAccount);
-        position.depositAndBorrow(abi.encode(depositAmount_, borrowAmount_));
+        position.depositAndBorrow(depositAmount_, borrowAmount_);
     }
 }

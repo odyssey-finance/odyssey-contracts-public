@@ -26,10 +26,14 @@ contract CompoundV3BorrowStrategyTest is CompoundV3BorrowStrategyTestBase {
         DEPOSIT_TOKEN = Addresses.WBTC;
         BORROW_TOKEN = Addresses.USDC;
 
-        positionParams = abi.encode(abi.encode(DEPOSIT_TOKEN), abi.encode(Addresses.COMET, BORROW_TOKEN));
+        customParams = abi.encode(Addresses.COMET, BORROW_TOKEN);
 
         AMOUNT_IN = 2e8;
         LEVERAGE_X = 1.5e18;
+
+        EXPECTED_CF = 0.8e18;
+        EXPECTED_IR = 0.035e18;
+        EXPECTED_HF = 4.0e18;
 
         oracle = Addresses.MASTER_ORACLE;
         swapper = new SwapperMock(oracle);
@@ -47,11 +51,81 @@ contract CompoundV3BorrowStrategyTest is CompoundV3BorrowStrategyTestBase {
             compoundV3.quote(Addresses.COMET, usdc, wbtc, 20_000e6),
             0.01e18
         );
+    }
+}
+
+/// @dev Non-USD comet (cWETHv3): both lending and master oracle quotes are WETH <-> wstETH
+contract CompoundV3BorrowStrategyWethCometTest is CompoundV3BorrowStrategyTestBase {
+    CompoundV3 compoundV3;
+
+    function _getFlashLenders() internal override returns (FlashLoanExecutor.FlashLender[] memory) {
+        return MainnetTestHelper.prepareFlashLenders();
+    }
+
+    function _deployStrategyImpl() internal override {
+        compoundV3 = new CompoundV3(Addresses.REWARDS);
+
+        strategy = new CompoundV3BorrowStrategy(compoundV3);
+    }
+
+    function _customSetUp() internal override {
+        DEPOSIT_TOKEN = Addresses.wstETH;
+        BORROW_TOKEN = Addresses.WETH;
+
+        customParams = abi.encode(Addresses.COMET_WETH, BORROW_TOKEN);
+
+        AMOUNT_IN = 10e18;
+        LEVERAGE_X = 1.5e18;
+
+        EXPECTED_CF = 0.9e18;
+        EXPECTED_IR = 0.0226e18;
+        EXPECTED_HF = 4.5e18;
+
+        oracle = Addresses.MASTER_ORACLE;
+        swapper = new SwapperMock(oracle);
+
+        deal(address(Addresses.WETH), address(swapper), 1_000e18);
+        deal(address(Addresses.wstETH), address(swapper), 1_000e18);
+    }
+
+    function test_oracle() external view {
+        address weth = address(Addresses.WETH);
+        address wsteth = address(Addresses.wstETH);
 
         assertApproxEqRel(
-            Addresses.MASTER_ORACLE.quoteTokenToUsd(wbtc, 0.5e8),
-            compoundV3.quoteTokenToUsd(Addresses.COMET, wbtc, 0.5e8),
+            Addresses.MASTER_ORACLE.quote(weth, wsteth, 10e18),
+            compoundV3.quote(Addresses.COMET_WETH, weth, wsteth, 10e18),
             0.01e18
         );
+    }
+
+    function test_totalAllocated_usingRealMasterOracle() external {
+        // given
+        masterOracle = address(Addresses.MASTER_ORACLE);
+        _mockUsingMasterOracle(true);
+
+        // when
+        _openWithDebt();
+
+        // then
+        uint256 _debt = position.borrowedAmount();
+        uint256 _marketDebtInAssets = Addresses.MASTER_ORACLE.quote(
+            address(BORROW_TOKEN),
+            address(DEPOSIT_TOKEN),
+            _debt
+        );
+        uint256 _lendingDebtInAssets = compoundV3.quote(
+            Addresses.COMET_WETH,
+            address(BORROW_TOKEN),
+            address(DEPOSIT_TOKEN),
+            _debt
+        );
+        // Sanity check: the oracles must diverge for the assertions below to discriminate the paths
+        assertNotEq(_marketDebtInAssets, _lendingDebtInAssets);
+
+        assertEq(position.totalAllocated(), position.depositedAmount() - _marketDebtInAssets);
+        assertApproxEqRel(position.totalAllocated(), (AMOUNT_IN * 80_00) / MAX_BPS, 0.01e18);
+        // Lending views keep using the comet's (ETH-denominated) price feeds
+        assertEq(position.ltv(), (_lendingDebtInAssets * 1e18) / position.depositedAmount());
     }
 }

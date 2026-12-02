@@ -48,7 +48,15 @@ contract StrategyFuzz_Test is Test {
 
         oracle = new MasterOracleMock();
         swapper = new SwapperMock(oracle);
-        swapAggregator = new SwapAggregator(address(swapper), address(0), address(0), address(0), address(0));
+        swapAggregator = new SwapAggregator(
+            address(swapper),
+            address(0),
+            address(0),
+            address(0),
+            address(0),
+            address(0),
+            address(0)
+        );
 
         protocol = new ERC4626ProtocolMock(ASSET, REWARD_TOKEN);
         strategy = new ERC4626StrategyMock();
@@ -103,7 +111,7 @@ contract StrategyFuzz_Test is Test {
     function _close(uint256 amountOut_) private {
         bytes memory _pullParams = abi.encode(amountOut_);
         vm.prank(alice);
-        position.close({claimParams_: abi.encode(new SwapParams[](1), ""), pullParams_: _pullParams});
+        position.close({pullParams_: _pullParams});
     }
 
     function _push(uint256 amountIn_) private {
@@ -130,7 +138,9 @@ contract StrategyFuzz_Test is Test {
             tokenIn: REWARD_TOKEN,
             tokenOut: ASSET,
             amountIn: _claimable,
+            amountOutMin: 0,
             receiver: address(position),
+            refundAddress: address(position),
             callData: abi.encodeWithSelector(
                 SwapperMock.swapExactInput.selector,
                 REWARD_TOKEN,
@@ -142,7 +152,7 @@ contract StrategyFuzz_Test is Test {
         });
 
         vm.prank(alice);
-        position.claim(abi.encode(_swapParams, ""));
+        position.claim("");
     }
 
     /*//////////////////////////////////////////////////////////////
@@ -170,7 +180,10 @@ contract StrategyFuzz_Test is Test {
 
                 ASSET.mint(address(simple), _amount);
                 if (i == 0) {
-                    simple.open({positionParams_: abi.encode(abi.encode(ASSET)), pushParams_: abi.encode(_amount)});
+                    simple.open({
+                        positionParams_: abi.encode(abi.encode(ASSET), bytes("")),
+                        pushParams_: abi.encode(_amount)
+                    });
                 } else {
                     simple.push({params_: abi.encode(_amount)});
                 }
@@ -252,31 +265,6 @@ contract StrategyFuzz_Test is Test {
     }
 
     /*//////////////////////////////////////////////////////////////
-                                 CLAIM
-    //////////////////////////////////////////////////////////////*/
-
-    function testFuzz_claim(uint256 allocated_, uint256 fee_, uint256 rewardsInAsset_) public {
-        vm.assume(allocated_ < MAX_AMOUNT);
-        vm.assume(fee_ < MAX_AMOUNT);
-        vm.assume(rewardsInAsset_ < MAX_AMOUNT);
-        vm.assume(allocated_ > 0);
-        vm.assume(rewardsInAsset_ > 1e3); // ensures `swap amount out > 0`
-
-        // given
-        _open(allocated_);
-        uint256 priceBefore = position.pricePerShare();
-
-        // when
-        vm.mockCall(feePolicy, abi.encodeWithSignature("quoteTimeBasedFee()"), abi.encode(fee_));
-        _claim(rewardsInAsset_);
-
-        // then
-        assertApproxEqAbs(position.totalAllocated(), allocated_ + rewardsInAsset_, 1e3);
-        assertEq(position.pendingFees(), fee_);
-        assertGe(position.pricePerShare(), priceBefore);
-    }
-
-    /*//////////////////////////////////////////////////////////////
                            SWAP AND ALLOCATE
     //////////////////////////////////////////////////////////////*/
 
@@ -286,7 +274,6 @@ contract StrategyFuzz_Test is Test {
         // given
         uint256 _allocated = 1000e18;
         _open(_allocated);
-        uint256 priceBefore = position.pricePerShare();
 
         // when
         uint256 _expectedAmountOut = oracle.quote(address(REWARD_TOKEN), address(ASSET), amountIn_);
@@ -298,7 +285,9 @@ contract StrategyFuzz_Test is Test {
             tokenIn: REWARD_TOKEN,
             tokenOut: ASSET,
             amountIn: amountIn_,
+            amountOutMin: 0,
             receiver: address(position),
+            refundAddress: address(position),
             callData: abi.encodeWithSelector(
                 SwapperMock.swapExactInput.selector,
                 REWARD_TOKEN,
@@ -310,11 +299,10 @@ contract StrategyFuzz_Test is Test {
         });
 
         vm.prank(alice);
-        position.swapAndAllocate(_swapParams, "");
+        position.swapAndAllocate(_swapParams);
 
         // then
-        assertApproxEqAbs(position.totalAllocated(), _allocated + _expectedAmountOut, 0);
-        assertEq(position.pricePerShare(), priceBefore);
+        assertEq(position.totalAllocated(), _allocated + _expectedAmountOut);
     }
 
     /*//////////////////////////////////////////////////////////////

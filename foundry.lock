@@ -1,0 +1,26 @@
+{
+  "lib/account-abstraction": {
+    "rev": "7af70c8993a6f42973f520ae0752386a5032abe7"
+  },
+  "lib/delegation-framework": {
+    "rev": "0018e694d7a9ac2cb5435ff0e0ac05930cc40063"
+  },
+  "lib/erc7579-implementation": {
+    "rev": "0f321b8544cea7ad3be1b5669c7998329636ef84"
+  },
+  "lib/forge-std": {
+    "rev": "f46d8301cf732f4f83846565aa475628265e51e0"
+  },
+  "lib/kernel": {
+    "rev": "88de17eed0a21b1215f611acd677f92904d070e4"
+  },
+  "lib/openzeppelin-contracts": {
+    "rev": "6ba452dea4258afe77726293435f10baf2bed265"
+  },
+  "lib/openzeppelin-contracts-upgradeable": {
+    "rev": "dd26c99a2f66793ac22f3b5f3ef006b2f05af9de"
+  },
+  "lib/prb-math": {
+    "rev": "9dc06519f3b9f1659fec7d396da634fe690f660c"
+  }
+}

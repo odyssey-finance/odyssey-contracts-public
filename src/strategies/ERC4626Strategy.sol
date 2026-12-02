@@ -4,7 +4,7 @@ pragma solidity 0.8.29;
 import {IERC20} from "@openzeppelin/contracts/token/ERC20/IERC20.sol";
 import {SafeERC20} from "@openzeppelin/contracts/token/ERC20/utils/SafeERC20.sol";
 import {IERC4626} from "@openzeppelin/contracts/interfaces/IERC4626.sol";
-import {Strategy, SwapParams} from "./Strategy.sol";
+import {Strategy} from "./Strategy.sol";
 import {ERC4626, ERC4626DelegateCalls} from "src/components/ERC4626.sol";
 
 contract ERC4626Strategy is Strategy {
@@ -81,20 +81,6 @@ contract ERC4626Strategy is Strategy {
     /// @inheritdoc Strategy
     function _canTransferOut(IERC20 tokenOut_) internal view override returns (bool) {
         return tokenOut_ != vault();
-    }
-
-    // @dev Assuming claim rewards will be be done from outside this call. Only swap and allocate here.
-    function _claimAllAndAllocate(
-        SwapParams[] memory swapParams_,
-        bytes memory extraParams_
-    ) internal override returns (uint256 _claimedInAssets) {
-        if (extraParams_.length == 0) return 0;
-        (IERC20[] memory _tokens, uint256[] memory _amounts) = abi.decode(extraParams_, (IERC20[], uint256[]));
-        _claimedInAssets = _swapRewardsForAssets(swapParams_, _tokens, _amounts);
-
-        if (_claimedInAssets > 0) {
-            erc4626.delegateDeposit(vault(), _claimedInAssets);
-        }
     }
 
     /*//////////////////////////////////////////////////////////////

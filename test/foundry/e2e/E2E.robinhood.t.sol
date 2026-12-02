@@ -8,15 +8,39 @@ import {IERC7579Account} from "kernel/interfaces/IERC7579Account.sol";
 import {ExecLib, Execution as KernelExecution} from "kernel/utils/ExecLib.sol";
 import {IBorrowStrategy} from "src/interfaces/IBorrowStrategy.sol";
 import {IStrategy} from "src/strategies/Strategy.sol";
-import {SwapParams} from "src/components/SwapAggregator.sol";
 import {ISwapper} from "src/interfaces/external/ISwapper.sol";
 import {IKernel} from "src/interfaces/external/IKernel.sol";
-import {FlashLoanExecutor} from "src/executors/flash-loan/FlashLoanExecutor.sol";
 import {MasterOracleMock} from "src/mock/MasterOracleMock.sol";
 import {SwapperMock} from "src/mock/SwapperMock.sol";
 import {KernelHelper} from "test/foundry/helpers/KernelHelper.sol";
 import {RobinhoodAddresses as Addresses} from "../helpers/RobinhoodAddresses.sol";
 import {Addresses as SharedAddresses} from "../helpers/Addresses.sol";
+
+/// @dev `SwapParams` layout of the live Robinhood deployment (predates `amountOutMin`/`refundAddress`)
+struct LegacySwapParams {
+    uint8 executorIndex;
+    IERC20 tokenIn;
+    IERC20 tokenOut;
+    uint256 amountIn;
+    address receiver;
+    bytes callData;
+}
+
+interface ILegacyFlashLoanExecutor {
+    function start(
+        IERC20 borrowToken_,
+        uint256 borrowAmount_,
+        address beneficiary_,
+        LegacySwapParams memory zapInParams_,
+        KernelExecution[] memory executions_,
+        address refundAddress_
+    ) external;
+}
+
+/// @dev `close` signature of the live Robinhood strategies (predates removal of the swap params)
+interface ILegacyStrategy {
+    function close(bytes memory swapParams_, bytes memory pullParams_) external;
+}
 
 /// @dev Exercises the *live* Robinhood Chain deployment: the real PositionRegistry, SwapAggregator,
 /// FlashLoanERC7579Executor and registered strategies. Nothing is deployed here except mocks.
@@ -43,7 +67,8 @@ contract E2E_Robinhood_Test is Test {
         (alice, alicePrivKey) = makeAddrAndKey("alice");
         kernelHelper = new KernelHelper();
         smartAccount = IKernel(
-            SharedAddresses.KERNEL_FACTORY.createAccount(kernelHelper.buildInitData(alice), kernelHelper.WALLET_NONCE_KEY())
+            SharedAddresses.KERNEL_FACTORY
+                .createAccount(kernelHelper.buildInitData(alice), kernelHelper.WALLET_NONCE_KEY())
         );
         kernelHelper.installModule(alice, alicePrivKey, address(Addresses.FLASH_LOAN_EXECUTOR));
 
@@ -108,9 +133,7 @@ contract E2E_Robinhood_Test is Test {
     function test_swapAggregatorExecutors() external view {
         assertEq(Addresses.SWAP_AGGREGATOR.EXECUTOR_0(), Addresses.ONE_INCH, "executor 0 should be 1inch");
         assertEq(
-            Addresses.SWAP_AGGREGATOR.EXECUTOR_1(),
-            Addresses.MATCHA_ALLOWANCE_HOLDER,
-            "executor 1 should be Matcha"
+            Addresses.SWAP_AGGREGATOR.EXECUTOR_1(), Addresses.MATCHA_ALLOWANCE_HOLDER, "executor 1 should be Matcha"
         );
         assertEq(
             Addresses.SWAP_AGGREGATOR.EXECUTOR_2(),
@@ -170,7 +193,8 @@ contract E2E_Robinhood_Test is Test {
         // Cover accrued interest
         deal(address(BORROW_TOKEN), address(position), 2 * _borrowAmount);
         vm.warp(block.timestamp + 1 hours);
-        position.close(abi.encode(new SwapParams[](0), ""), abi.encode(type(uint256).max, type(uint256).max));
+        ILegacyStrategy(address(position))
+            .close(abi.encode(new LegacySwapParams[](0), ""), abi.encode(type(uint256).max, type(uint256).max));
         vm.stopPrank();
 
         assertFalse(position.isOpen());
@@ -202,17 +226,15 @@ contract E2E_Robinhood_Test is Test {
         uint256 _flashLoanAmount = ((leverageX_ - 1e18) * marginAmount_) / 1e18;
         uint256 _depositAmount = marginAmount_ + _flashLoanAmount;
         // Borrow slightly more than needed to cover swap slippage when repaying the flash loan
-        uint256 _borrowAmount = (oracle.quote(address(DEPOSIT_TOKEN), address(BORROW_TOKEN), _flashLoanAmount) *
-            1.001e18) / 1e18;
+        uint256 _borrowAmount =
+            (oracle.quote(address(DEPOSIT_TOKEN), address(BORROW_TOKEN), _flashLoanAmount) * 1.001e18) / 1e18;
 
         KernelExecution[] memory _executions = new KernelExecution[](2);
         _executions[0] = KernelExecution({
             target: address(position_),
             value: 0,
             callData: abi.encodeWithSignature(
-                "open(bytes,bytes)",
-                _morphoPositionParams(),
-                abi.encode(_depositAmount, _borrowAmount)
+                "open(bytes,bytes)", _morphoPositionParams(), abi.encode(_depositAmount, _borrowAmount)
             )
         });
         _executions[1] = KernelExecution({
@@ -223,7 +245,7 @@ contract E2E_Robinhood_Test is Test {
                 BORROW_TOKEN,
                 address(Addresses.FLASH_LOAN_EXECUTOR),
                 _borrowAmount,
-                SwapParams({
+                LegacySwapParams({
                     executorIndex: 0, // 1inch slot, mocked in `_setupSwapper`
                     tokenIn: BORROW_TOKEN,
                     tokenOut: DEPOSIT_TOKEN,
@@ -243,7 +265,7 @@ contract E2E_Robinhood_Test is Test {
             )
         });
 
-        SwapParams memory _zapInParams = SwapParams({
+        LegacySwapParams memory _zapInParams = LegacySwapParams({
             executorIndex: 0,
             tokenIn: IERC20(address(0)),
             tokenOut: IERC20(address(0)),
@@ -253,15 +275,16 @@ contract E2E_Robinhood_Test is Test {
         });
 
         bytes memory _startCall = abi.encodeCall(
-            FlashLoanExecutor.start,
+            ILegacyFlashLoanExecutor.start,
             (DEPOSIT_TOKEN, _flashLoanAmount, address(position_), _zapInParams, _executions, alice)
         );
 
         vm.prank(alice);
-        IERC7579Account(address(smartAccount)).execute(
-            ExecLib.encodeSimpleSingle(),
-            ExecLib.encodeSingle(address(Addresses.FLASH_LOAN_EXECUTOR), 0, _startCall)
-        );
+        IERC7579Account(address(smartAccount))
+            .execute(
+                ExecLib.encodeSimpleSingle(),
+                ExecLib.encodeSingle(address(Addresses.FLASH_LOAN_EXECUTOR), 0, _startCall)
+            );
     }
 
     /*//////////////////////////////////////////////////////////////

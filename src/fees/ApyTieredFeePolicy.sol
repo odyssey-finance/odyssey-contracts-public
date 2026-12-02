@@ -2,7 +2,7 @@
 pragma solidity 0.8.29;
 
 import {FeePolicy} from "./FeePolicy.sol";
-import {UD60x18, ud} from "@prb/math/UD60x18.sol";
+import {UD60x18, ud, EXP2_MAX_INPUT} from "@prb/math/UD60x18.sol";
 
 interface IStrategy {
     function latest() external view returns (uint256 _tvl, uint256 _timestamp);
@@ -117,6 +117,16 @@ contract ApyTieredFeePolicy is FeePolicy {
         UD60x18 _period = ud((end_ - start_) * 1e18);
 
         // Annualized Rate = ((1 + RoR) ^ (365 days/periodInDays)) - 1
-        return (ud(ONEx18).add(_ror)).pow(ud(YEARx18).div(_period)).sub(ud(ONEx18)).intoUint256();
+        // Note: `pow(x, y)` is `exp2(log2(x) * y)`. We calculate the exponent here because `exp2` reverts
+        // when its input is more than `EXP2_MAX_INPUT` (a large RoR over a short period, e.g. after a donation).
+        // In that case, the APY saturates and the top fee tier applies.
+        UD60x18 _base = ud(ONEx18).add(_ror);
+        UD60x18 _power = ud(YEARx18).div(_period);
+
+        if (_base.log2().mul(_power).gt(EXP2_MAX_INPUT)) {
+            return type(uint256).max;
+        }
+
+        return _base.pow(_power).sub(ud(ONEx18)).intoUint256();
     }
 }

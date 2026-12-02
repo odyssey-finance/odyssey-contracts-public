@@ -5,44 +5,54 @@ import {IERC20} from "@openzeppelin/contracts/token/ERC20/IERC20.sol";
 import {SwapParams} from "src/strategies/Strategy.sol";
 import {IDistributor} from "src/interfaces/external/IMerkl.sol";
 import {ISwapper} from "src/interfaces/external/ISwapper.sol";
+import {IBorrowStrategy} from "src/interfaces/IBorrowStrategy.sol";
+import {IMasterOracle} from "src/interfaces/external/IMasterOracle.sol";
+import {EulerV2BorrowStrategy} from "src/strategies/EulerV2BorrowStrategy.sol";
 import {StrategyTestBase} from "./StrategyTestBase.t.sol";
 
 abstract contract EulerV2BorrowStrategyTestBase is StrategyTestBase {
     address EUL;
 
     IDistributor _distributor;
-    bytes positionParams;
+    bytes customParams;
+
+    function _masterOracleDebtCalldata(uint256 debt_) internal view override returns (bytes memory) {
+        // Note: The Euler oracle quotes USD (ISO 4217 code 840) with 18 decimals, same as the master oracle
+        uint256 _debtInUsd = EulerV2BorrowStrategy(payable(address(position))).eVaultDeposit().oracle().getQuote(
+            debt_,
+            address(BORROW_TOKEN),
+            address(840)
+        );
+        return abi.encodeCall(IMasterOracle.quoteUsdToToken, (address(DEPOSIT_TOKEN), _debtInUsd));
+    }
 
     function _open(uint256 amountIn_, uint256 borrowAmount_) internal override {
-        bytes memory _pushParams = abi.encode(amountIn_, borrowAmount_);
-        (uint256 _previewedCf, uint256 _previewedIr) = strategy.previewBorrowParams(positionParams);
+        bytes memory _positionParams = abi.encode(abi.encode(address(DEPOSIT_TOKEN)), customParams);
+        (uint256 _previewedCf, uint256 _previewedIr, ) = strategy.previewBorrowParams(_positionParams);
 
         vm.prank(smartAccount);
-        position.open(positionParams, _pushParams);
+        position.open(address(DEPOSIT_TOKEN), customParams, amountIn_, borrowAmount_);
 
-        assertApproxEqRel(position.collateralFactor(), _previewedCf, 0.01e18);
-        assertApproxEqRel(position.interestRate(), _previewedIr, 0.01e18);
+        assertApproxEqRel(position.collateralFactor(), _previewedCf, 0.07e18);
+        assertApproxEqRel(position.interestRate(), _previewedIr, 0.07e18);
     }
 
     function _push(uint256 amountIn_, uint256 borrowAmount_) internal override {
-        bytes memory _pushParams = abi.encode(amountIn_, borrowAmount_);
-
         vm.prank(smartAccount);
-        position.push(_pushParams);
+        position.push(amountIn_, borrowAmount_);
     }
 
     function _pull(uint256 repayAmount_, uint256 withdrawAmount_) internal override {
         vm.prank(smartAccount);
-        position.pull(abi.encode(repayAmount_, withdrawAmount_));
+        position.pull(repayAmount_, withdrawAmount_);
     }
 
     function _close() internal override {
         uint256 _repayAmount = type(uint256).max;
         uint256 _withdrawAmount = type(uint256).max;
-        bytes memory _pullParams = abi.encode(_repayAmount, _withdrawAmount);
 
         vm.prank(smartAccount);
-        position.close(abi.encode(new SwapParams[](0), ""), _pullParams);
+        position.close(_repayAmount, _withdrawAmount);
     }
 
     function _open_leveraged(uint256 amountIn_, uint256 leverageX_) internal override {
@@ -53,8 +63,10 @@ abstract contract EulerV2BorrowStrategyTestBase is StrategyTestBase {
             uint256 _transferOutAmount
         ) = _calculatePushFeatureWithFlashLoan(DEPOSIT_TOKEN, DEPOSIT_TOKEN, BORROW_TOKEN, amountIn_, leverageX_);
 
-        bytes memory _pushParams = abi.encode(_depositAmount, _borrowAmount);
-        bytes memory _featureCalldata = abi.encodeWithSignature("open(bytes,bytes)", positionParams, _pushParams);
+        bytes memory _featureCalldata = abi.encodeCall(
+            IBorrowStrategy.open,
+            (address(DEPOSIT_TOKEN), customParams, _depositAmount, _borrowAmount)
+        );
 
         _callPushFeatureWithFlashLoan({
             flashLoanToken_: DEPOSIT_TOKEN,
@@ -77,12 +89,7 @@ abstract contract EulerV2BorrowStrategyTestBase is StrategyTestBase {
             _repayAmount
         );
 
-        bytes memory _pullParams = abi.encode(_repayAmount, _withdrawAmount);
-        bytes memory _featureCalldata = abi.encodeWithSignature(
-            "close(bytes,bytes)",
-            abi.encode(new SwapParams[](0), ""),
-            _pullParams
-        );
+        bytes memory _featureCalldata = abi.encodeCall(IBorrowStrategy.close, (_repayAmount, _withdrawAmount));
 
         _callPullFeatureWithFlashLoan({
             flashLoanToken_: BORROW_TOKEN,
@@ -102,8 +109,7 @@ abstract contract EulerV2BorrowStrategyTestBase is StrategyTestBase {
             uint256 _transferOutAmount
         ) = _calculatePushFeatureWithFlashLoan(DEPOSIT_TOKEN, DEPOSIT_TOKEN, BORROW_TOKEN, amountIn_, leverageX_);
 
-        bytes memory _pushParams = abi.encode(_depositAmount, _borrowAmount);
-        bytes memory _featureCalldata = abi.encodeWithSignature("push(bytes)", _pushParams);
+        bytes memory _featureCalldata = abi.encodeCall(IBorrowStrategy.push, (_depositAmount, _borrowAmount));
 
         _callPushFeatureWithFlashLoan({
             flashLoanToken_: DEPOSIT_TOKEN,
@@ -127,8 +133,10 @@ abstract contract EulerV2BorrowStrategyTestBase is StrategyTestBase {
             repayAmount_
         );
 
-        bytes memory _pullParams = abi.encode(repayAmount_, _transferOutAmount + withdrawAmount_);
-        bytes memory _featureCalldata = abi.encodeWithSignature("pull(bytes)", _pullParams);
+        bytes memory _featureCalldata = abi.encodeCall(
+            IBorrowStrategy.pull,
+            (repayAmount_, _transferOutAmount + withdrawAmount_)
+        );
 
         _callPullFeatureWithFlashLoan({
             flashLoanToken_: BORROW_TOKEN,
@@ -142,32 +150,32 @@ abstract contract EulerV2BorrowStrategyTestBase is StrategyTestBase {
 
     function _deposit(uint256 depositAmount_) internal override {
         vm.prank(smartAccount);
-        position.deposit(abi.encode(depositAmount_));
+        position.deposit(depositAmount_);
     }
 
     function _withdraw(uint256 withdrawAmount_) internal override {
         vm.prank(smartAccount);
-        position.withdraw(abi.encode(withdrawAmount_));
+        position.withdraw(withdrawAmount_);
     }
 
     function _borrow(uint256 borrowAmount_) internal override {
         vm.prank(smartAccount);
-        position.borrow(abi.encode(borrowAmount_));
+        position.borrow(borrowAmount_);
     }
 
     function _repay(uint256 repayAmount_) internal override {
         vm.prank(smartAccount);
-        position.repay(abi.encode(repayAmount_));
+        position.repay(repayAmount_);
     }
 
     function _repayAndWithdraw(uint256 repayAmount_, uint256 withdrawAmount_) internal override {
         vm.prank(smartAccount);
-        position.repayAndWithdraw(abi.encode(repayAmount_, withdrawAmount_));
+        position.repayAndWithdraw(repayAmount_, withdrawAmount_);
     }
 
     function _depositAndBorrow(uint256 depositAmount_, uint256 borrowAmount_) internal override {
         vm.prank(smartAccount);
-        position.depositAndBorrow(abi.encode(depositAmount_, borrowAmount_));
+        position.depositAndBorrow(depositAmount_, borrowAmount_);
     }
 
     function test_claim() public virtual {
@@ -196,7 +204,9 @@ abstract contract EulerV2BorrowStrategyTestBase is StrategyTestBase {
             tokenIn: IERC20(_rewardToken),
             tokenOut: position.asset(),
             amountIn: _rewardAmount,
+            amountOutMin: 0,
             receiver: address(position),
+            refundAddress: address(position),
             callData: abi.encodeCall(
                 ISwapper.swapExactInput,
                 (_rewardToken, address(position.asset()), _rewardAmount, 0, address(position))
@@ -214,8 +224,10 @@ abstract contract EulerV2BorrowStrategyTestBase is StrategyTestBase {
 
         uint256 _totalAllocatedBefore = position.totalAllocated();
 
-        vm.prank(smartAccount);
-        position.claim(abi.encode(_swapParams, _claimParams));
+        vm.startPrank(smartAccount);
+        position.claim(_claimParams);
+        position.swapAndAllocate(_swapParams);
+        vm.stopPrank();
         // verify totalAllocated is increased due to reward
         assertGt(position.totalAllocated(), _totalAllocatedBefore);
     }

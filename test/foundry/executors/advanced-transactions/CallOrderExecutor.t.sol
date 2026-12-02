@@ -60,7 +60,7 @@ contract CallOrderExecutor_Test is Test {
 
         executor = new CallOrderERC7579Executor(address(this));
 
-        (alice, alicePk) = makeAddrAndKey("alice");
+        (alice, alicePk) = makeAddrAndKey("alice-wallet");
 
         //
         // Create smart account and install executor module
@@ -101,7 +101,7 @@ contract CallOrderExecutor_Test is Test {
             abi.encode(address(MainnetAddresses.vaUSDC)),
             abi.encode(MainnetAddresses.msUSD)
         );
-        bytes memory _pushParams = abi.encode(DEPOSIT_AMOUNT, 2e18, 0);
+        bytes memory _pushParams = abi.encode(DEPOSIT_AMOUNT, 50e18);
         position.open(_positionParams, _pushParams);
         vm.stopPrank();
     }
@@ -308,22 +308,10 @@ contract CallOrderExecutor_Test is Test {
             // when
             IDebtToken _debtToken = MainnetAddresses.SYNTH_POOL.debtTokenOf(MainnetAddresses.msUSD);
             (uint256 _repayAmount, ) = _debtToken.quoteRepayIn(_debtToken.balanceOf(address(position)));
-            uint256 _withdrawAmount = MainnetAddresses.SYNTH_POOL.masterOracle().quote(
-                address(MainnetAddresses.msUSD),
-                address(MainnetAddresses.vaUSDC),
-                _repayAmount
-            );
-            bytes memory _pullParams = abi.encode(
-                _withdrawAmount,
-                type(uint256).max,
-                0 // _repayAmountMin
-            );
 
-            _executions[0] = Execution(
-                address(position),
-                0,
-                abi.encodeWithSignature("close(bytes,bytes)", abi.encode(bytes(""), bytes("")), _pullParams)
-            );
+            bytes memory _pullParams = abi.encode(_repayAmount, type(uint256).max);
+
+            _executions[0] = Execution(address(position), 0, abi.encodeWithSignature("close(bytes)", _pullParams));
 
             //
             // Transfer out

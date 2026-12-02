@@ -20,7 +20,7 @@ contract ERC4626VaultStrategyTest is ERC4626VaultStrategyTestBase {
         ERC4626_USDC_VAULT = Addresses.MORPHO_USDC_VAULT;
         REWARD_TOKEN = IERC20(address(Addresses.WETH));
 
-        positionParams = abi.encode(abi.encode(address(DEPOSIT_TOKEN), abi.encode(ERC4626_USDC_VAULT)));
+        positionParams = abi.encode(abi.encode(address(DEPOSIT_TOKEN)), abi.encode(ERC4626_USDC_VAULT));
 
         AMOUNT_IN = 5000e6;
         oracle = new MasterOracleMock();

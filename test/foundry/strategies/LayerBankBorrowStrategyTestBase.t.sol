@@ -2,6 +2,9 @@
 pragma solidity 0.8.29;
 
 import {IERC20} from "@openzeppelin/contracts/token/ERC20/IERC20.sol";
+import {IERC20Metadata} from "@openzeppelin/contracts/token/ERC20/extensions/IERC20Metadata.sol";
+import {LayerBankBorrowStrategy} from "src/strategies/LayerBankBorrowStrategy.sol";
+import {IMasterOracle} from "src/interfaces/external/IMasterOracle.sol";
 import {SwapParams} from "src/components/SwapAggregator.sol";
 import {MasterOracleMock} from "src/mock/MasterOracleMock.sol";
 import {ISwapper} from "src/interfaces/external/ISwapper.sol";
@@ -13,14 +16,25 @@ abstract contract LayerBankBorrowStrategyTestBase is StrategyTestBase {
     ICoreExt public CORE;
     address public LAB;
 
-    bytes positionParams;
+    bytes customParams;
+
+    function _masterOracleDebtCalldata(uint256 debt_) internal view override returns (bytes memory) {
+        // Note: LayerBank uses 18 decimals for USD, same as the master oracle
+        uint256 _price = LayerBankBorrowStrategy(payable(address(position)))
+            .layerBank()
+            .CORE()
+            .priceCalculator()
+            .priceOf(address(BORROW_TOKEN));
+        uint256 _debtInUsd = (debt_ * _price) / 10 ** IERC20Metadata(address(BORROW_TOKEN)).decimals();
+        return abi.encodeCall(IMasterOracle.quoteUsdToToken, (address(DEPOSIT_TOKEN), _debtInUsd));
+    }
 
     function _open(uint256 amountIn_, uint256 borrowAmount_) internal override {
-        bytes memory _pushParams = abi.encode(amountIn_, borrowAmount_);
-        (uint256 _previewedCf, uint256 _previewedIr) = strategy.previewBorrowParams(positionParams);
+        bytes memory _positionParams = abi.encode(abi.encode(DEPOSIT_TOKEN), customParams);
+        (uint256 _previewedCf, uint256 _previewedIr, ) = strategy.previewBorrowParams(_positionParams);
 
         vm.prank(smartAccount);
-        position.open(positionParams, _pushParams);
+        position.open(address(DEPOSIT_TOKEN), customParams, amountIn_, borrowAmount_);
         uint256 _cf = position.collateralFactor();
         uint256 _ir = position.interestRate();
 
@@ -32,24 +46,21 @@ abstract contract LayerBankBorrowStrategyTestBase is StrategyTestBase {
     }
 
     function _push(uint256 amountIn_, uint256 borrowAmount_) internal override {
-        bytes memory _pushParams = abi.encode(amountIn_, borrowAmount_);
-
         vm.prank(smartAccount);
-        position.push(_pushParams);
+        position.push(amountIn_, borrowAmount_);
     }
 
     function _pull(uint256 repayAmount_, uint256 withdrawAmount_) internal override {
         vm.prank(smartAccount);
-        position.pull(abi.encode(repayAmount_, withdrawAmount_));
+        position.pull(repayAmount_, withdrawAmount_);
     }
 
     function _close() internal override {
         uint256 _repayAmount = type(uint256).max;
         uint256 _withdrawAmount = type(uint256).max;
-        bytes memory _pullParams = abi.encode(_repayAmount, _withdrawAmount);
 
         vm.prank(smartAccount);
-        position.close(abi.encode(new SwapParams[](0), ""), _pullParams);
+        position.close(_repayAmount, _withdrawAmount);
     }
 
     // There is no flash loan support on Hemi
@@ -75,32 +86,32 @@ abstract contract LayerBankBorrowStrategyTestBase is StrategyTestBase {
 
     function _deposit(uint256 depositAmount_) internal override {
         vm.prank(smartAccount);
-        position.deposit(abi.encode(depositAmount_));
+        position.deposit(depositAmount_);
     }
 
     function _withdraw(uint256 withdrawAmount_) internal override {
         vm.prank(smartAccount);
-        position.withdraw(abi.encode(withdrawAmount_));
+        position.withdraw(withdrawAmount_);
     }
 
     function _borrow(uint256 borrowAmount_) internal override {
         vm.prank(smartAccount);
-        position.borrow(abi.encode(borrowAmount_));
+        position.borrow(borrowAmount_);
     }
 
     function _repay(uint256 repayAmount_) internal override {
         vm.prank(smartAccount);
-        position.repay(abi.encode(repayAmount_));
+        position.repay(repayAmount_);
     }
 
     function _repayAndWithdraw(uint256 repayAmount_, uint256 withdrawAmount_) internal override {
         vm.prank(smartAccount);
-        position.repayAndWithdraw(abi.encode(repayAmount_, withdrawAmount_));
+        position.repayAndWithdraw(repayAmount_, withdrawAmount_);
     }
 
     function _depositAndBorrow(uint256 depositAmount_, uint256 borrowAmount_) internal override {
         vm.prank(smartAccount);
-        position.depositAndBorrow(abi.encode(depositAmount_, borrowAmount_));
+        position.depositAndBorrow(depositAmount_, borrowAmount_);
     }
 
     function test_deposit() public override {
@@ -275,7 +286,9 @@ abstract contract LayerBankBorrowStrategyTestBase is StrategyTestBase {
             tokenIn: IERC20(_rewardToken),
             tokenOut: position.asset(),
             amountIn: _rewardAmount,
+            amountOutMin: 0,
             receiver: address(position),
+            refundAddress: address(position),
             callData: abi.encodeCall(
                 ISwapper.swapExactInput,
                 (_rewardToken, address(position.asset()), _rewardAmount, 0, address(position))
@@ -293,8 +306,11 @@ abstract contract LayerBankBorrowStrategyTestBase is StrategyTestBase {
 
         uint256 _totalAllocatedBefore = position.totalAllocated();
 
-        vm.prank(smartAccount);
-        position.claim(abi.encode(_swapParams, _claimParams));
+        vm.startPrank(smartAccount);
+        position.claim(_claimParams);
+        position.swapAndAllocate(_swapParams);
+        vm.stopPrank();
+
         // verify totalAllocated is increased due to reward
         assertGt(position.totalAllocated(), _totalAllocatedBefore);
     }

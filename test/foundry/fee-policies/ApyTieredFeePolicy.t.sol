@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: UNLICENSED
 pragma solidity 0.8.29;
 
-import {Test, console2} from "forge-std/Test.sol";
+import "forge-std/Test.sol";
 import {ERC1967Proxy} from "@openzeppelin/contracts/proxy/ERC1967/ERC1967Proxy.sol";
 import {IERC20} from "@openzeppelin/contracts/token/ERC20/IERC20.sol";
 import {ProtocolMockStrategy} from "src/mock/ProtocolMockStrategy.sol";
@@ -12,6 +12,7 @@ import {MainnetAddresses as Addresses} from "../helpers/MainnetAddresses.sol";
 import {Constants} from "../helpers/Constants.sol";
 import {ISwapper} from "src/interfaces/external/ISwapper.sol";
 import {SwapAggregator, SwapParams} from "src/components/SwapAggregator.sol";
+import {ud} from "@prb/math/UD60x18.sol";
 
 contract ApyTieredFeePolicy_Test is Test {
     IERC20 constant aDAI = IERC20(0x028171bCA77440897B824Ca71D1c56caC55b68A3);
@@ -36,7 +37,15 @@ contract ApyTieredFeePolicy_Test is Test {
         vm.createSelectFork(vm.envString("FORK_NODE_URL"), vm.envUint("FORK_BLOCK_NUMBER"));
 
         protocol = new ProtocolMock();
-        swapAggregator = new SwapAggregator(address(Addresses.SWAPPER), address(0), address(0), address(0), address(0));
+        swapAggregator = new SwapAggregator(
+            address(Addresses.SWAPPER),
+            address(0),
+            address(0),
+            address(0),
+            address(0),
+            address(0),
+            address(0)
+        );
 
         PositionRegistry positionRegistryImpl = new PositionRegistry();
         ERC1967Proxy positionRegistryProxy = new ERC1967Proxy{salt: bytes32(0)}(
@@ -80,7 +89,7 @@ contract ApyTieredFeePolicy_Test is Test {
         deal(address(Addresses.vaUSDC), address(protocol), DEPOSIT_AMOUNT + 20e18);
 
         position.pull(bytes(""));
-        position.collectPendingFees("");
+        position.collectPendingFees();
         position.transferOut(Addresses.vaUSDC, type(uint256).max);
         vm.stopPrank();
 
@@ -112,7 +121,7 @@ contract ApyTieredFeePolicy_Test is Test {
         // deposit
         Addresses.vaUSDC.transfer((address(position)), 50e18);
         position.deposit(abi.encode(50e18));
-        position.collectPendingFees("");
+        position.collectPendingFees();
         assertApproxEqAbs(Addresses.vaUSDC.balanceOf(feeCollector), 2e18, 0.1e18);
         assertApproxEqAbs(position.totalAllocated(), 168e18, 0.1e18);
         uint256 price2 = position.pricePerShare();
@@ -131,7 +140,7 @@ contract ApyTieredFeePolicy_Test is Test {
 
         // withdraw
         position.withdraw(abi.encode(20e18));
-        position.collectPendingFees("");
+        position.collectPendingFees();
         position.transferOut(Addresses.vaUSDC, type(uint256).max);
         assertApproxEqAbs(Addresses.vaUSDC.balanceOf(feeCollector), 7e18, 0.1e18); // + ~5e18
         assertApproxEqAbs(position.totalAllocated(), 198.4e18, 0.1e18);
@@ -152,7 +161,7 @@ contract ApyTieredFeePolicy_Test is Test {
         // deposit
         Addresses.vaUSDC.transfer((address(position)), 100e18);
         position.deposit(abi.encode(100e18));
-        position.collectPendingFees("");
+        position.collectPendingFees();
         assertApproxEqAbs(Addresses.vaUSDC.balanceOf(feeCollector), 14.9e18, 0.1e18); // + ~7.9e18
         assertApproxEqAbs(position.totalAllocated(), 369.9e18, 0.1e18);
         uint256 price6 = position.pricePerShare();
@@ -191,12 +200,7 @@ contract ApyTieredFeePolicy_Test is Test {
         assertApproxEqRel(price8, (price7 * 1.4e18) / 1e18, 0.01e18);
 
         // close
-
-        // Note: Sending an empty array because there is no amount to claim
-        (IERC20[] memory _tokens, ) = protocol.claimable();
-        SwapParams[] memory _swapParams = new SwapParams[](_tokens.length);
-
-        position.close(abi.encode(_swapParams, bytes("")), bytes(""));
+        position.close(bytes(""));
         assertApproxEqAbs(Addresses.vaUSDC.balanceOf(feeCollector), 15.64e18, 0.1e18); // + ~0.74e18
         assertEq(position.totalAllocated(), 0);
 
@@ -247,7 +251,7 @@ contract ApyTieredFeePolicy_Test is Test {
         // when
         position.updateSnapshot();
         vm.prank(keeper);
-        position.collectPendingFees("");
+        position.collectPendingFees();
 
         // then
         (, uint256 _timestamp) = position.latest();
@@ -288,7 +292,9 @@ contract ApyTieredFeePolicy_Test is Test {
                 tokenIn: _tokens[i],
                 tokenOut: position.asset(),
                 amountIn: _claimable[i],
+                amountOutMin: 0,
                 receiver: address(position),
+                refundAddress: address(position),
                 callData: abi.encodeCall(
                     ISwapper.swapExactInput,
                     (address(_tokens[i]), address(position.asset()), _claimable[i], 0, address(position))
@@ -296,9 +302,10 @@ contract ApyTieredFeePolicy_Test is Test {
             });
         }
 
-        position.claim(abi.encode(_swapParams, abi.encode("")));
+        position.claim("");
         assertEq(position.totalShares(), _totalSharesBefore);
-        position.collectPendingFees("");
+        position.swapAndAllocate(_swapParams);
+        position.collectPendingFees();
 
         // then
         uint256 _tvlAfter = position.totalAllocated();
@@ -340,7 +347,7 @@ contract ApyTieredFeePolicy_Test is Test {
         position.pull("");
         assertEq(position.pendingFees(), 4.2e18);
 
-        position.collectPendingFees("");
+        position.collectPendingFees();
 
         position.transferOut(Addresses.vaUSDC, type(uint256).max);
         vm.stopPrank();
@@ -348,5 +355,113 @@ contract ApyTieredFeePolicy_Test is Test {
         // then
         assertApproxEqAbs(Addresses.vaUSDC.balanceOf(feeCollector), 4.2e18, 0);
         assertEq(Addresses.vaUSDC.balanceOf(address(position)), 0);
+    }
+
+    /// @dev Issue #780: a donation shortly after the snapshot must not freeze the position
+    function testDonationAfterSnapshotDoesNotFreezePosition() public {
+        // given
+        vm.startPrank(alice);
+        Addresses.vaUSDC.transfer((address(position)), DEPOSIT_AMOUNT);
+        position.open({
+            positionParams_: abi.encode(abi.encode(Addresses.vaUSDC), abi.encode(protocol)),
+            pushParams_: abi.encode(aDAI, DEPOSIT_AMOUNT, 2e18)
+        });
+        vm.stopPrank();
+
+        // when
+        // 2% donation, 1 hour after the snapshot (exponent ~250 > exp2 max input)
+        vm.warp(block.timestamp + 1 hours);
+        uint256 _donation = (Addresses.vaUSDC.balanceOf(address(protocol)) * 0.02e18) / 1e18;
+        deal(address(Addresses.vaUSDC), address(protocol), Addresses.vaUSDC.balanceOf(address(protocol)) + _donation);
+
+        // then
+        // top tier fee (20%) applies on the profit, no revert
+        vm.prank(address(position));
+        assertEq(apyTieredFeePolicy.quoteTimeBasedFee(), (_donation * 0.2e18) / 1e18);
+        assertEq(position.getUpdatedPendingFees(), (_donation * 0.2e18) / 1e18);
+
+        uint256 _expectedFee = (_donation * 0.2e18) / 1e18;
+        uint256 _snapshot = vm.snapshotState();
+
+        // pull + transferOut
+        vm.startPrank(alice);
+        position.pull(bytes(""));
+        position.collectPendingFees();
+        position.transferOut(Addresses.vaUSDC, type(uint256).max);
+        vm.stopPrank();
+        assertEq(position.totalAllocated(), 0);
+        assertEq(Addresses.vaUSDC.balanceOf(address(position)), 0);
+        assertApproxEqAbs(Addresses.vaUSDC.balanceOf(feeCollector), _expectedFee, 1e15);
+
+        vm.revertToState(_snapshot);
+
+        // partial withdraw + close + transferOut
+        vm.startPrank(alice);
+        position.withdraw(abi.encode(DEPOSIT_AMOUNT / 2));
+        position.transferOut(Addresses.vaUSDC, Addresses.vaUSDC.balanceOf(address(position)) - position.pendingFees());
+        position.close(bytes(""));
+        position.collectPendingFees();
+        position.transferOut(Addresses.vaUSDC, type(uint256).max);
+        vm.stopPrank();
+        assertEq(position.totalAllocated(), 0);
+        assertEq(Addresses.vaUSDC.balanceOf(address(position)), 0);
+        assertApproxEqAbs(Addresses.vaUSDC.balanceOf(feeCollector), _expectedFee, 1e15);
+    }
+}
+
+contract ApyTieredFeePolicy_GetApy_Test is Test {
+    ApyTieredFeePolicy policy;
+
+    function setUp() public {
+        policy = new ApyTieredFeePolicy();
+    }
+
+    function testGetApyRegularValues() public view {
+        assertEq(policy._getApy(100e18, 10e18, 0, 365 days), 0.1e18);
+        assertEq(policy._getApy(100e18, 0, 0, 1), 0);
+        assertEq(policy._getApy(100e18, 1e18, 10, 10), 0);
+        // (1.1 ^ 2) - 1 = 21%
+        assertApproxEqAbs(policy._getApy(100e18, 10e18, 0, 365 days / 2), 0.21e18, 1e9);
+    }
+
+    function testGetApyHugeRorShortPeriodSaturates() public view {
+        // 2% after 1 hour: exponent ~250
+        assertEq(policy._getApy(100e18, 2e18, 0, 1 hours), type(uint256).max);
+        // 1% after 10 minutes: exponent ~754
+        assertEq(policy._getApy(100e18, 1e18, 0, 10 minutes), type(uint256).max);
+        // 0.006% after 1 block (12s): exponent ~227
+        assertEq(policy._getApy(100e18, 0.006e18, 0, 12), type(uint256).max);
+        // 1000x after 1 second
+        assertEq(policy._getApy(1, 1000, 0, 1), type(uint256).max);
+    }
+
+    function testGetApySaturatesOnlyWhenPowWouldRevert() public view {
+        // RoR = 100% => log2(2) = 1, so the exponent is `365 days / period`
+        // exponent ~191 (accepted by `exp2`)
+        uint256 _period = uint256(365 days) / 191 + 1;
+        uint256 _apy = policy._getApy(100e18, 100e18, 0, _period);
+        assertLt(_apy, type(uint256).max);
+        assertGt(_apy, 2 ** 190 * 1e18);
+
+        // exponent ~192 (rejected by `exp2`)
+        _period = uint256(365 days) / 192;
+        assertEq(policy._getApy(100e18, 100e18, 0, _period), type(uint256).max);
+    }
+
+    function testFuzzGetApyNeverReverts(uint256 principal_, uint256 profit_, uint256 period_) public view {
+        principal_ = bound(principal_, 1, 1e36);
+        profit_ = bound(profit_, 0, 1e36);
+        period_ = bound(period_, 1, 100 * 365 days);
+
+        uint256 _apy = policy._getApy(principal_, profit_, 0, period_);
+
+        if (_apy != type(uint256).max) {
+            // when not saturated, result is the same as the original formula
+            uint256 _expected = (ud(1e18).add(ud((profit_ * 1e18) / principal_)))
+                .pow(ud(365 days * 1e18).div(ud(period_ * 1e18)))
+                .sub(ud(1e18))
+                .intoUint256();
+            assertEq(_apy, _expected);
+        }
     }
 }

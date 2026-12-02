@@ -20,7 +20,7 @@ abstract contract ERC4626VaultStrategyTestBase is DepositStrategyTestBase {
         uint256 _withdrawAmount = type(uint256).max;
 
         vm.prank(smartAccount);
-        position.close(abi.encode(new SwapParams[](0), ""), abi.encode(_withdrawAmount, 0));
+        position.close(abi.encode(_withdrawAmount, 0));
     }
 
     function _push(uint256 amountIn_) internal override {
@@ -38,7 +38,7 @@ abstract contract ERC4626VaultStrategyTestBase is DepositStrategyTestBase {
         uint256 _shares = 100e18;
         uint256 _assets = IERC4626(ERC4626_USDC_VAULT).convertToAssets(_shares); // [price per share is 1.0]
         deal(address(DEPOSIT_TOKEN), address(position), _assets + 1e6);
-        bytes memory _positionParams = abi.encode(abi.encode(address(DEPOSIT_TOKEN), abi.encode(ERC4626_USDC_VAULT)));
+        bytes memory _positionParams = abi.encode(abi.encode(address(DEPOSIT_TOKEN)), abi.encode(ERC4626_USDC_VAULT));
         bytes memory _pushParams = abi.encode(0, _shares);
 
         vm.prank(smartAccount);
@@ -54,7 +54,7 @@ abstract contract ERC4626VaultStrategyTestBase is DepositStrategyTestBase {
         uint256 _sharesToMint = 100e18;
         uint256 _assets = IERC4626(ERC4626_USDC_VAULT).convertToAssets(_sharesToMint); // [price per share is 1.0]
         deal(address(DEPOSIT_TOKEN), address(position), _assets + 1e6);
-        bytes memory _positionParams = abi.encode(abi.encode(address(DEPOSIT_TOKEN), abi.encode(ERC4626_USDC_VAULT)));
+        bytes memory _positionParams = abi.encode(abi.encode(address(DEPOSIT_TOKEN)), abi.encode(ERC4626_USDC_VAULT));
         bytes memory _pushParams = abi.encode(0, _sharesToMint);
 
         vm.startPrank(smartAccount);

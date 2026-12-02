@@ -44,11 +44,6 @@ const A = {
       },
     },
     Compound: {
-      V2: {
-        cWBTC: '0xccF4429DB6322D5C611ee964527D42E5d685DD6a',
-        cUSDC: '0x39AA39c021dfbaE8faC545936693aC917d5E7563',
-        cDAI: '0x5d3a536E4D6DbD6114cc1Ead35777bAB948E3643',
-      },
       V3: {rewards: '0x1B0e765F6224C21223AeA2af16c1C46E38885a40'},
     },
     Vesper: {

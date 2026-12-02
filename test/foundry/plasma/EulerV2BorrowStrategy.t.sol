@@ -32,10 +32,7 @@ contract EulerV2BorrowStrategy_Plasma_WETH_USDT0_Test is EulerV2BorrowStrategyTe
         EUL = Addresses.EUL;
         DEPOSIT_TOKEN = Addresses.WETH;
         BORROW_TOKEN = Addresses.USDT0;
-        positionParams = abi.encode(
-            abi.encode(address(DEPOSIT_TOKEN)),
-            abi.encode(Addresses.eWETH_VAULT, Addresses.eUSDT0_VAULT)
-        );
+        customParams = abi.encode(Addresses.eWETH_VAULT, Addresses.eUSDT0_VAULT);
 
         AMOUNT_IN = 0.5e18;
         LEVERAGE_X = 1.5e18;
@@ -56,7 +53,7 @@ contract EulerV2BorrowStrategy_Plasma_WETH_USDT0_Test is EulerV2BorrowStrategyTe
 
     function _assertsAfterOpening() internal view override {
         assertEq(position.collateralFactor(), 0.81e18);
-        assertApproxEqAbs(position.interestRate(), 0.068e18, 0.001e18);
+        assertApproxEqAbs(position.interestRate(), 0.018e18, 0.001e18);
         assertApproxEqAbs(position.healthFactor(), 4.05e18, 0.001e18);
     }
 

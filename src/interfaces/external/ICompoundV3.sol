@@ -93,6 +93,8 @@ interface IComet is IERC20 {
     function getUtilization() external view returns (uint256);
 
     function getBorrowRate(uint256 utilization) external view returns (uint64);
+
+    function baseBorrowMin() external view returns (uint256);
 }
 
 interface IRewards {

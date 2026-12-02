@@ -6,10 +6,12 @@ import {SafeERC20} from "@openzeppelin/contracts/token/ERC20/utils/SafeERC20.sol
 import {Math} from "@openzeppelin/contracts/utils/math/Math.sol";
 import {IEVault} from "../interfaces/external/euler/evk/IEVault.sol";
 import {IBorrowStrategy} from "src/interfaces/IBorrowStrategy.sol";
-import {Strategy, SwapParams} from "./Strategy.sol";
+import {BorrowStrategy} from "./BorrowStrategy.sol";
+import {Strategy} from "./Strategy.sol";
+import {IMasterOracle} from "src/interfaces/external/IMasterOracle.sol";
 import {EulerV2, EulerV2DelegateCalls} from "src/components/EulerV2.sol";
 
-contract EulerV2BorrowStrategy is IBorrowStrategy, Strategy {
+contract EulerV2BorrowStrategy is BorrowStrategy {
     using SafeERC20 for IERC20;
     using EulerV2DelegateCalls for EulerV2;
 
@@ -51,14 +53,23 @@ contract EulerV2BorrowStrategy is IBorrowStrategy, Strategy {
         eulerV2 = eulerV2_;
     }
 
-    function _quote(address tokenIn_, address tokenOut_, uint256 amountIn_) private view returns (uint256 _amountOut) {
-        return eulerV2.quote(eVaultDeposit(), address(tokenIn_), address(tokenOut_), amountIn_);
+    function _quoteFromLending(address tokenIn_, address tokenOut_, uint256 amountIn_) private view returns (uint256) {
+        return eulerV2.quote(eVaultDeposit(), tokenIn_, tokenOut_, amountIn_);
+    }
+
+    function _quoteFromMarket(address tokenIn_, address tokenOut_, uint256 amountIn_) private view returns (uint256) {
+        IMasterOracle _oracle = _masterOracle();
+        if (address(_oracle) != address(0)) {
+            return _oracle.quoteUsdToToken(tokenOut_, eulerV2.quoteTokenToUsd(eVaultDeposit(), tokenIn_, amountIn_));
+        }
+        return _quoteFromLending(tokenIn_, tokenOut_, amountIn_);
     }
 
     /*//////////////////////////////////////////////////////////////
                                  PARAMS
     //////////////////////////////////////////////////////////////*/
 
+    /// @inheritdoc Strategy
     function _setCustomParams(bytes memory customParams_) internal override {
         (IEVault _eVaultDeposit, IEVault _eVaultBorrow) = abi.decode(customParams_, (IEVault, IEVault));
 
@@ -89,7 +100,7 @@ contract EulerV2BorrowStrategy is IBorrowStrategy, Strategy {
         uint256 _debt = borrowedAmount();
 
         if (_debt > 0) {
-            uint256 _debtInAssets = _quote(address(borrowToken()), address(asset()), _debt);
+            uint256 _debtInAssets = _quoteFromMarket(address(borrowToken()), address(asset()), _debt);
             if (_debtInAssets >= _assets) {
                 return 0;
             }
@@ -109,28 +120,17 @@ contract EulerV2BorrowStrategy is IBorrowStrategy, Strategy {
     }
 
     /// @inheritdoc Strategy
-    function _claimAllAndAllocate(
-        SwapParams[] memory swapParams_,
+    function _claimAll(
         bytes memory claimParams_
-    ) internal override returns (uint256 _claimedInAssets) {
-        // 1. Claim
-        (IERC20[] memory _rewardTokens, uint256[] memory _claimedAmounts) = eulerV2.delegateClaimAllRewards(
-            claimParams_
-        );
-
-        // 2. Swap for `assets`
-        _claimedInAssets = _swapRewardsForAssets(swapParams_, _rewardTokens, _claimedAmounts);
-
-        // 3. Allocate
-        if (_claimedInAssets > 0) {
-            eulerV2.delegateDeposit(eVaultDeposit(), _claimedInAssets);
-        }
+    ) internal override returns (IERC20[] memory _claimedTokens, uint256[] memory _claimedAmounts) {
+        return eulerV2.delegateClaimAllRewards(claimParams_);
     }
 
     /// @inheritdoc IBorrowStrategy
+    // _minBorrowAmount is zero
     function previewBorrowParams(
         bytes memory positionParams_
-    ) external view returns (uint256 _collateralFactor, uint256 _interestRate) {
+    ) external view returns (uint256 _collateralFactor, uint256 _interestRate, uint256 _minBorrowAmount) {
         (, bytes memory _customParams) = abi.decode(positionParams_, (bytes, bytes));
         (IEVault _eVaultDeposit, IEVault _eVaultBorrow) = abi.decode(_customParams, (IEVault, IEVault));
 
@@ -145,7 +145,7 @@ contract EulerV2BorrowStrategy is IBorrowStrategy, Strategy {
         uint256 _debt = borrowedAmount();
         if (_debt == 0) return 0;
 
-        uint256 _debtInAssets = _quote(address(borrowToken()), address(asset()), _debt);
+        uint256 _debtInAssets = _quoteFromLending(address(borrowToken()), address(asset()), _debt);
         return (_debtInAssets * 1e18) / depositedAmount();
     }
 
@@ -163,7 +163,7 @@ contract EulerV2BorrowStrategy is IBorrowStrategy, Strategy {
     function healthFactor() external view override returns (uint256) {
         uint256 _debt = borrowedAmount();
         if (_debt == 0) return type(uint256).max;
-        uint256 _debtInAssets = _quote(address(borrowToken()), address(asset()), _debt);
+        uint256 _debtInAssets = _quoteFromLending(address(borrowToken()), address(asset()), _debt);
         return (depositedAmount() * collateralFactor()) / _debtInAssets;
     }
 
@@ -188,39 +188,35 @@ contract EulerV2BorrowStrategy is IBorrowStrategy, Strategy {
     }
 
     /// @inheritdoc IBorrowStrategy
-    function depositAndBorrow(bytes memory params_) external isFeature {
-        (uint256 _depositAmount, uint256 _borrowAmount) = abi.decode(params_, (uint256, uint256));
-
-        eulerV2.delegateDeposit(eVaultDeposit(), _depositAmount);
-        eulerV2.delegateBorrow(eVaultBorrow(), _borrowAmount);
+    function depositAndBorrow(uint256 depositAmount_, uint256 borrowAmount_) external isFeature {
+        eulerV2.delegateDeposit(eVaultDeposit(), depositAmount_);
+        eulerV2.delegateBorrow(eVaultBorrow(), borrowAmount_);
     }
 
     /// @inheritdoc IBorrowStrategy
-    function repayAndWithdraw(bytes memory params_) external isFeature {
-        (uint256 _repayAmount, uint256 _withdrawAmount) = abi.decode(params_, (uint256, uint256));
-
-        eulerV2.delegateRepay(eVaultBorrow(), _repayAmount);
-        eulerV2.delegateWithdraw(eVaultDeposit(), _withdrawAmount);
+    function repayAndWithdraw(uint256 repayAmount_, uint256 withdrawAmount_) external isFeature {
+        eulerV2.delegateRepay(eVaultBorrow(), repayAmount_);
+        eulerV2.delegateWithdraw(eVaultDeposit(), withdrawAmount_);
     }
 
     /// @inheritdoc IBorrowStrategy
-    function deposit(bytes memory params_) external isFeature {
-        _depositAsset({assets_: abi.decode(params_, (uint256))});
+    function deposit(uint256 amount_) external isFeature {
+        _depositAsset(amount_);
     }
 
     /// @inheritdoc IBorrowStrategy
-    function borrow(bytes memory params_) external isFeature {
-        eulerV2.delegateBorrow({eVault_: eVaultBorrow(), amount_: abi.decode(params_, (uint256))});
+    function borrow(uint256 amount_) external isFeature {
+        eulerV2.delegateBorrow(eVaultBorrow(), amount_);
     }
 
     /// @inheritdoc IBorrowStrategy
-    function repay(bytes memory params_) external isFeature {
-        eulerV2.delegateRepay({eVault_: eVaultBorrow(), amount_: abi.decode(params_, (uint256))});
+    function repay(uint256 amount_) external isFeature {
+        eulerV2.delegateRepay(eVaultBorrow(), amount_);
     }
 
     /// @inheritdoc IBorrowStrategy
-    function withdraw(bytes memory params_) external isFeature {
-        _withdrawAsset({assets_: abi.decode(params_, (uint256))});
+    function withdraw(uint256 amount_) external isFeature {
+        _withdrawAsset(amount_);
     }
 
     /*//////////////////////////////////////////////////////////////

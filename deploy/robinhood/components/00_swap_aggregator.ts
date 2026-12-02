@@ -14,7 +14,15 @@ const func: DeployFunction = async function (hre: HardhatRuntimeEnvironment) {
   // Note: no Vesper `Swapper` or Pendle on this chain, and the Universal Router deployment is
   // misconfigured (mainnet params), so LI.FI takes slot 2 - it is the only venue with a proven
   // USDG<->USDe route.
-  const constructorArgs = [ONE_INCH, MATCHA_ALLOWANCE_HOLDER, LIFI_DIAMOND, ethers.ZeroAddress, ethers.ZeroAddress]
+  const constructorArgs = [
+    ONE_INCH,
+    MATCHA_ALLOWANCE_HOLDER,
+    LIFI_DIAMOND,
+    ethers.ZeroAddress,
+    ethers.ZeroAddress,
+    ethers.ZeroAddress,
+    ethers.ZeroAddress,
+  ]
   const deployed = await deploy({
     alias: SWAP_AGGREGATOR,
     constructorArgs,

@@ -40,7 +40,7 @@ contract LayerBankBorrowStrategyTest is LayerBankBorrowStrategyTestBase {
         BORROW_TOKEN = Addresses.WBTC;
         address layerBankDepositToken = address(Addresses.lETH);
         address layerBankBorrowToken = address(Addresses.lWBTC);
-        positionParams = abi.encode(abi.encode(DEPOSIT_TOKEN), abi.encode(layerBankDepositToken, layerBankBorrowToken));
+        customParams = abi.encode(layerBankDepositToken, layerBankBorrowToken);
 
         AMOUNT_IN = 10e18;
         LEVERAGE_X = 1.5e18; // NOTE: There is no flashloan on Hemi at the time of writing this test

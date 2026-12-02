@@ -3,10 +3,9 @@ import hre, {deployments, ethers} from 'hardhat'
 import {BaseContract} from 'ethers'
 import {getStorageAt, impersonateAccount as impersonate, setBalance} from '@nomicfoundation/hardhat-network-helpers'
 import {SignerWithAddress} from '@nomicfoundation/hardhat-ethers/signers'
-import {AaveV3, PerformanceFeePolicy, CompoundV2, CompoundV3, PositionRegistry, Synth} from '../typechain-types'
+import {AaveV3, PerformanceFeePolicy, CompoundV3, PositionRegistry, Synth} from '../typechain-types'
 import {
   AAVE_V3,
-  COMPOUND_V2,
   COMPOUND_V3,
   POSITION_REGISTRY,
   SYNTH,
@@ -19,7 +18,6 @@ describe.skip('Deployments', function () {
   let positionRegistry: PositionRegistry
   let performanceFeePolicy: PerformanceFeePolicy
   let aaveV3: AaveV3
-  let compoundV2: CompoundV2
   let compoundV3: CompoundV3
   let synth: Synth
 
@@ -54,7 +52,7 @@ describe.skip('Deployments', function () {
     hre.network.deploy = ['deploy/mainnet']
 
     deployer = (await ethers.getSigners())[0]
-    const {PositionRegistry, PerformanceFeePolicy_1000_5_5, AaveV3, CompoundV2, CompoundV3, Synth} =
+    const {PositionRegistry, PerformanceFeePolicy_1000_5_5, AaveV3, CompoundV3, Synth} =
       await deployments.fixture()
     positionRegistry = await ethers.getContractAt(POSITION_REGISTRY, PositionRegistry.address, deployer)
     performanceFeePolicy = await ethers.getContractAt(
@@ -63,7 +61,6 @@ describe.skip('Deployments', function () {
       deployer,
     )
     aaveV3 = await ethers.getContractAt(AAVE_V3, AaveV3.address, deployer)
-    compoundV2 = await ethers.getContractAt(COMPOUND_V2, CompoundV2.address, deployer)
     compoundV3 = await ethers.getContractAt(COMPOUND_V3, CompoundV3.address, deployer)
     synth = await ethers.getContractAt(SYNTH, Synth.address, deployer)
   })
@@ -137,12 +134,6 @@ describe.skip('Deployments', function () {
     it('should have correct params', async function () {
       const {V3} = Address.Aave
       expect(await aaveV3.POOL_ADDRESSES_PROVIDER()).eq(V3.poolAddressProvider)
-    })
-  })
-
-  describe(`${COMPOUND_V2}`, function () {
-    it('should have correct params', async function () {
-      expect(await compoundV2.WETH()).eq(Address.WETH)
     })
   })
 

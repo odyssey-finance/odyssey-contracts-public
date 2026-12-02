@@ -14,8 +14,12 @@ struct SwapParams {
     IERC20 tokenOut;
     // The amount to sell
     uint256 amountIn;
+    // The minimum amount receive
+    uint256 amountOutMin;
     // The beneficiary of the swap
     address receiver;
+    // The address will receive any dust from swap(s)
+    address refundAddress;
     // The aggregator's call that will perform the swap.
     // Check `SwapAggregator.EXECUTOR` to see which swapper/aggregator contract will be called.
     bytes callData;
@@ -51,13 +55,24 @@ contract SwapAggregator {
     address public immutable EXECUTOR_2;
     address public immutable EXECUTOR_3;
     address public immutable EXECUTOR_4;
+    address public immutable EXECUTOR_5;
+    address public immutable EXECUTOR_6;
 
     error NoCallData();
     error SwapWasNotExecuted();
     error AddressIsNull();
     error InvalidExecutor();
+    error AmountOutTooLow(uint256 min, uint256 actual);
 
-    constructor(address executor0_, address executor1_, address executor2_, address executor3_, address executor4_) {
+    constructor(
+        address executor0_,
+        address executor1_,
+        address executor2_,
+        address executor3_,
+        address executor4_,
+        address executor5_,
+        address executor6_
+    ) {
         if (executor0_ == address(0)) revert AddressIsNull();
 
         EXECUTOR_0 = executor0_;
@@ -65,6 +80,8 @@ contract SwapAggregator {
         EXECUTOR_2 = executor2_;
         EXECUTOR_3 = executor3_;
         EXECUTOR_4 = executor4_;
+        EXECUTOR_5 = executor5_;
+        EXECUTOR_6 = executor6_;
     }
 
     /// @notice Execute a swap
@@ -74,7 +91,7 @@ contract SwapAggregator {
         if (swapParams_.callData.length == 0) revert NoCallData();
         if (swapParams_.receiver == address(0)) revert AddressIsNull();
 
-        address _executor = _getExecutor(swapParams_.executorIndex);
+        address _executor = getExecutor(swapParams_.executorIndex);
 
         uint256 _inBefore = swapParams_.tokenIn.balanceOf(address(this));
         uint256 _outBefore = swapParams_.tokenOut.balanceOf(swapParams_.receiver);
@@ -90,14 +107,18 @@ contract SwapAggregator {
 
         _amountIn = _inBefore - _inAfter;
         _amountOut = _outAfter - _outBefore;
+
+        if (_amountOut < swapParams_.amountOutMin) revert AmountOutTooLow(swapParams_.amountOutMin, _amountOut);
     }
 
-    function _getExecutor(uint256 index_) private view returns (address _executor) {
+    function getExecutor(uint256 index_) public view returns (address _executor) {
         if (index_ == 0) _executor = EXECUTOR_0;
         else if (index_ == 1) _executor = EXECUTOR_1;
         else if (index_ == 2) _executor = EXECUTOR_2;
         else if (index_ == 3) _executor = EXECUTOR_3;
         else if (index_ == 4) _executor = EXECUTOR_4;
+        else if (index_ == 5) _executor = EXECUTOR_5;
+        else if (index_ == 6) _executor = EXECUTOR_6;
 
         if (_executor == address(0)) revert InvalidExecutor();
     }

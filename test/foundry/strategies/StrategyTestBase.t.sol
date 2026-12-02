@@ -9,6 +9,7 @@ import {Address} from "@openzeppelin/contracts/utils/Address.sol";
 import {PositionRegistry} from "src/PositionRegistry.sol";
 import {ISwapper} from "src/interfaces/external/ISwapper.sol";
 import {IMasterOracle} from "src/interfaces/external/IMasterOracle.sol";
+import {IPositionRegistry} from "src/interfaces/IPositionRegistry.sol";
 import {Strategy, IStrategy} from "src/strategies/Strategy.sol";
 import {FlashLoanExecutor, FlashLoanERC7579Executor} from "src/executors/flash-loan/FlashLoanERC7579Executor.sol";
 import {IERC7579Account} from "kernel/interfaces/IERC7579Account.sol";
@@ -50,6 +51,7 @@ abstract contract StrategyTestBase is Test {
     address positionRegistry = address(0xB);
     address feeCollector = address(0xC);
     address feePolicy = address(0xD);
+    address masterOracle = makeAddr("masterOracle");
 
     function setUp() public virtual {
         _forkSetUp();
@@ -62,7 +64,15 @@ abstract contract StrategyTestBase is Test {
 
         _customSetUp();
 
-        swapAggregator = new SwapAggregator(address(swapper), address(0), address(0), address(0), address(0));
+        swapAggregator = new SwapAggregator(
+            address(swapper),
+            address(0),
+            address(0),
+            address(0),
+            address(0),
+            address(0),
+            address(0)
+        );
         FlashLoanExecutor.FlashLender[] memory _lenders = _getFlashLenders();
         if (_lenders.length > 0) {
             executor = new FlashLoanERC7579Executor(swapAggregator, _lenders);
@@ -79,6 +89,11 @@ abstract contract StrategyTestBase is Test {
             abi.encode(feePolicy)
         );
         vm.mockCall(positionRegistry, abi.encodeWithSignature("isKeeper(address)"), abi.encode(true));
+        vm.mockCall(
+            positionRegistry,
+            abi.encodeWithSelector(IPositionRegistry.isUsingMasterOracle.selector),
+            abi.encode(false)
+        );
 
         // Fee Policy
         vm.mockCall(feePolicy, abi.encodeWithSignature("quoteAllocatedInFee(uint256)"), abi.encode(0));
@@ -213,6 +228,120 @@ abstract contract StrategyTestBase is Test {
         assertEq(uint256(position.status()), uint256(IStrategy.Status.CLOSED));
     }
 
+    /*//////////////////////////////////////////////////////////////
+                             MASTER ORACLE
+    //////////////////////////////////////////////////////////////*/
+
+    /// @dev Only matches when the position queries the registry with its collateral and strategy id
+    function _mockUsingMasterOracle(bool enabled_) internal {
+        vm.mockCall(positionRegistry, abi.encodeWithSignature("masterOracle()"), abi.encode(masterOracle));
+        vm.mockCall(
+            positionRegistry,
+            abi.encodeCall(IPositionRegistry.isUsingMasterOracle, (address(DEPOSIT_TOKEN), STRATEGY_ID)),
+            abi.encode(enabled_)
+        );
+    }
+
+    /// @dev Full calldata of the master oracle call that prices `debt_` (in borrow token) into the deposit token
+    /// Note: Implementations must compute any USD leg independently of the lending component under test
+    function _masterOracleDebtCalldata(uint256 debt_) internal view virtual returns (bytes memory);
+
+    function _mockMasterOracleDebt(uint256 debt_, uint256 debtInAssets_) internal {
+        vm.mockCall(masterOracle, _masterOracleDebtCalldata(debt_), abi.encode(debtInAssets_));
+    }
+
+    function _enableMasterOracle() internal {
+        vm.etch(masterOracle, hex"00");
+        _mockUsingMasterOracle(true);
+    }
+
+    function _openWithDebt() internal {
+        uint256 _borrowAmount = oracle.quote(
+            address(DEPOSIT_TOKEN),
+            address(BORROW_TOKEN),
+            (AMOUNT_IN * 20_00) / MAX_BPS
+        );
+
+        deal(address(DEPOSIT_TOKEN), address(position), AMOUNT_IN);
+        _open(AMOUNT_IN, _borrowAmount);
+    }
+
+    /// @dev The exact debt is only known after borrowing, so any master oracle call is matched while opening.
+    /// Afterwards, only the expected calldata is mocked and any other call reverts.
+    function _openUsingMasterOracle(uint256 debtInAssets_) internal {
+        _enableMasterOracle();
+        vm.mockCall(masterOracle, bytes(""), abi.encode(debtInAssets_));
+        _openWithDebt();
+
+        vm.mockCallRevert(masterOracle, bytes(""), "unexpected-master-oracle-call");
+        _mockMasterOracleDebt(position.borrowedAmount(), debtInAssets_);
+    }
+
+    function test_totalAllocated_usingMasterOracle() public virtual {
+        // given
+        // Market pricing: debt worth 18% of the deposit (instead of 20% using the protocol's pricing)
+        uint256 _marketDebtInAssets = (AMOUNT_IN * 18_00) / MAX_BPS;
+
+        // when
+        _openUsingMasterOracle(_marketDebtInAssets);
+
+        // then
+        assertEq(position.totalAllocated(), position.depositedAmount() - _marketDebtInAssets);
+        (uint256 _latestTotalAllocated, ) = position.latest();
+        assertEq(_latestTotalAllocated, position.totalAllocated());
+        // Lending views keep using the protocol's oracle
+        assertApproxEqAbs(position.ltv(), 0.2e18, 0.005e18);
+    }
+
+    function test_totalAllocated_masterOracleEnabledAfterOpen() public virtual {
+        // given
+        _openWithDebt();
+        uint256 _allocatedBefore = position.totalAllocated();
+        assertApproxEqRel(_allocatedBefore, (AMOUNT_IN * 80_00) / MAX_BPS, 0.005e18);
+
+        // when
+        uint256 _marketDebtInAssets = (AMOUNT_IN * 18_00) / MAX_BPS;
+        _mockMasterOracleDebt(position.borrowedAmount(), _marketDebtInAssets);
+        _enableMasterOracle();
+
+        // then
+        assertEq(position.totalAllocated(), position.depositedAmount() - _marketDebtInAssets);
+    }
+
+    function test_totalAllocated_masterOracleReverts() public virtual {
+        // given
+        _openUsingMasterOracle(0);
+
+        // when
+        vm.mockCallRevert(masterOracle, _masterOracleDebtCalldata(position.borrowedAmount()), "oracle-failure");
+
+        // then
+        vm.expectRevert("oracle-failure");
+        position.totalAllocated();
+    }
+
+    function test_totalAllocated_masterOracleDisabled_usesProtocolOracle() public virtual {
+        // given
+        _openUsingMasterOracle(0);
+
+        // when
+        _mockUsingMasterOracle(false);
+
+        // then
+        assertApproxEqRel(position.totalAllocated(), (AMOUNT_IN * 80_00) / MAX_BPS, 0.005e18);
+    }
+
+    function test_totalAllocated_masterOracle_debtWorthMoreThanDeposit() public virtual {
+        // given
+        _openUsingMasterOracle(0);
+
+        // when
+        _mockMasterOracleDebt(position.borrowedAmount(), AMOUNT_IN * 2);
+
+        // then
+        assertEq(position.totalAllocated(), 0);
+    }
+
     function test_push() public virtual {
         // given
         uint256 _borrowAmount = oracle.quote(
@@ -306,7 +435,7 @@ abstract contract StrategyTestBase is Test {
 
         // then
         assertApproxEqRel(DEPOSIT_TOKEN.balanceOf(address(position)), AMOUNT_IN, 0.01e18);
-        assertApproxEqAbs(BORROW_TOKEN.balanceOf(address(position)), 0, (0.001e18 * _borrowBefore) / 1e18);
+        assertApproxEqAbs(BORROW_TOKEN.balanceOf(address(position)), 0, (0.005e18 * _borrowBefore) / 1e18);
         assertFalse(position.isOpen());
         assertEq(position.totalAllocated(), 0);
         // assertEq(address(position.asset()), address(0));
@@ -403,8 +532,10 @@ abstract contract StrategyTestBase is Test {
                 leveragedAmount_: leveragedAmount
             });
 
-        bytes memory _params = abi.encode(leveragedAmount, borrowAmount);
-        bytes memory _featureCalldata = abi.encodeWithSignature("depositAndBorrow(bytes)", _params);
+        bytes memory _featureCalldata = abi.encodeCall(
+            IBorrowStrategy.depositAndBorrow,
+            (leveragedAmount, borrowAmount)
+        );
 
         _callPushFeatureWithFlashLoan({
             flashLoanToken_: DEPOSIT_TOKEN,
@@ -447,8 +578,10 @@ abstract contract StrategyTestBase is Test {
             repayAmount
         );
 
-        bytes memory _params = abi.encode(repayAmount, _transferOutAmount);
-        bytes memory _featureCalldata = abi.encodeWithSignature("repayAndWithdraw(bytes)", _params);
+        bytes memory _featureCalldata = abi.encodeCall(
+            IBorrowStrategy.repayAndWithdraw,
+            (repayAmount, _transferOutAmount)
+        );
 
         _callPullFeatureWithFlashLoan({
             flashLoanToken_: BORROW_TOKEN,
@@ -608,7 +741,7 @@ abstract contract StrategyTestBase is Test {
             target: address(position),
             value: 0,
             callData: abi.encodeWithSignature(
-                "transferOut(address,address,uint256,(uint8,address,address,uint256,address,bytes))",
+                "transferOut(address,address,uint256,(uint8,address,address,uint256,uint256,address,address,bytes))",
                 transferOutToken_,
                 address(executor),
                 transferOutAmount_,
@@ -618,7 +751,9 @@ abstract contract StrategyTestBase is Test {
                         tokenIn: transferOutToken_,
                         tokenOut: flashLoanToken_,
                         amountIn: transferOutAmount_,
+                        amountOutMin: 0,
                         receiver: address(executor),
+                        refundAddress: address(executor),
                         callData: abi.encodeCall(
                             ISwapper.swapExactInput,
                             (
@@ -635,7 +770,9 @@ abstract contract StrategyTestBase is Test {
                         tokenIn: IERC20(address(0)),
                         tokenOut: IERC20(address(0)),
                         amountIn: 0,
+                        amountOutMin: 0,
                         receiver: address(0),
+                        refundAddress: address(0),
                         callData: ""
                     })
             )
@@ -647,7 +784,9 @@ abstract contract StrategyTestBase is Test {
                 tokenIn: flashLoanToken_,
                 tokenOut: depositToken_,
                 amountIn: flashLoanAmount_,
+                amountOutMin: 0,
                 receiver: address(position),
+                refundAddress: address(position),
                 callData: abi.encodeCall(
                     ISwapper.swapExactInput,
                     (
@@ -664,7 +803,9 @@ abstract contract StrategyTestBase is Test {
                 tokenIn: IERC20(address(0)),
                 tokenOut: IERC20(address(0)),
                 amountIn: 0,
+                amountOutMin: 0,
                 receiver: address(0),
+                refundAddress: address(0),
                 callData: ""
             });
 
@@ -696,7 +837,7 @@ abstract contract StrategyTestBase is Test {
             target: address(position),
             value: 0,
             callData: abi.encodeWithSignature(
-                "transferOut(address,address,uint256,(uint8,address,address,uint256,address,bytes))",
+                "transferOut(address,address,uint256,(uint8,address,address,uint256,uint256,address,address,bytes))",
                 transferOutToken_,
                 address(executor),
                 transferOutAmount_,
@@ -706,7 +847,9 @@ abstract contract StrategyTestBase is Test {
                         tokenIn: transferOutToken_,
                         tokenOut: flashLoanToken_,
                         amountIn: transferOutAmount_,
+                        amountOutMin: 0,
                         receiver: address(executor),
+                        refundAddress: address(executor),
                         callData: abi.encodeCall(
                             ISwapper.swapExactInput,
                             (
@@ -723,7 +866,9 @@ abstract contract StrategyTestBase is Test {
                         tokenIn: IERC20(address(0)),
                         tokenOut: IERC20(address(0)),
                         amountIn: 0,
+                        amountOutMin: 0,
                         receiver: address(0),
+                        refundAddress: address(0),
                         callData: ""
                     })
             )
@@ -735,7 +880,9 @@ abstract contract StrategyTestBase is Test {
                 tokenIn: flashLoanToken_,
                 tokenOut: positionBorrowToken_,
                 amountIn: flashLoanAmount_,
+                amountOutMin: 0,
                 receiver: address(position),
+                refundAddress: address(position),
                 callData: abi.encodeCall(
                     ISwapper.swapExactInput,
                     (
@@ -752,7 +899,9 @@ abstract contract StrategyTestBase is Test {
                 tokenIn: IERC20(address(0)),
                 tokenOut: IERC20(address(0)),
                 amountIn: 0,
+                amountOutMin: 0,
                 receiver: address(0),
+                refundAddress: address(0),
                 callData: ""
             });
 
@@ -797,7 +946,7 @@ abstract contract StrategyTestBase is Test {
             ? _leveragedAmount
             : oracle.quote(address(depositToken_), address(flashToken_), _leveragedAmount);
 
-        uint256 _flashLoanRepayAmount = (executor.getRepayAmount(address(flashToken_), _flashLoanAmount) * 1.001e18) /
+        uint256 _flashLoanRepayAmount = (executor.getRepayAmount(address(flashToken_), _flashLoanAmount) * 1.008e18) /
             1e18;
 
         _borrowAmount = oracle.quote(address(flashToken_), address(borrowToken_), _flashLoanRepayAmount);

@@ -3,6 +3,7 @@ pragma solidity 0.8.29;
 
 import {Test} from "forge-std/Test.sol";
 import {IERC20} from "@openzeppelin/contracts/token/ERC20/IERC20.sol";
+import {SafeERC20} from "@openzeppelin/contracts/token/ERC20/utils/SafeERC20.sol";
 import {IERC20Metadata} from "@openzeppelin/contracts/token/ERC20/extensions/IERC20Metadata.sol";
 import {Address} from "@openzeppelin/contracts/utils/Address.sol";
 import {ERC1967Proxy} from "@openzeppelin/contracts/proxy/ERC1967/ERC1967Proxy.sol";
@@ -12,7 +13,7 @@ import {Execution} from "kernel/types/Structs.sol";
 import {Addresses} from "../helpers/Addresses.sol";
 import {KernelHelper} from "../helpers/KernelHelper.sol";
 import {SwapParams} from "src/components/SwapAggregator.sol";
-import {FlashLoanExecutor, FlashLoanERC7579Executor} from "src/executors/flash-loan/FlashLoanERC7579Executor.sol";
+import {SwapParamsV, IFlashLoanExecutorV, IBorrowStrategyV, DeployedAbi} from "./DeployedAbi.sol";
 import {IBorrowStrategy} from "src/interfaces/IBorrowStrategy.sol";
 import {IERC7579Account} from "kernel/interfaces/IERC7579Account.sol";
 import {SwapCalldataHelper, SwapAggregator} from "../helpers/SwapCalldata.sol";
@@ -20,6 +21,7 @@ import {console} from "forge-std/console.sol";
 
 abstract contract StrategyBaseFuzzTest is Test {
     using Address for address;
+    using SafeERC20 for IERC20;
 
     IERC20 DEPOSIT_TOKEN;
     IERC20 BORROW_TOKEN;
@@ -28,8 +30,7 @@ abstract contract StrategyBaseFuzzTest is Test {
     address smartAccount;
 
     // same addresses on all networks
-    FlashLoanERC7579Executor flashLoanExecutor =
-        FlashLoanERC7579Executor(payable(0x59a9f10497856765201E51d3f7E967Ab0769a6cd));
+    IFlashLoanExecutorV flashLoanExecutor = IFlashLoanExecutorV(DeployedAbi.FLASH_LOAN_EXECUTOR);
     PositionRegistry positionRegistry = PositionRegistry(0xeE156D8ea7b96a5524CcC3CF9283ab85E80E9534);
 
     uint256 STRATEGY_ID;
@@ -40,8 +41,13 @@ abstract contract StrategyBaseFuzzTest is Test {
     address alice;
     uint256 alicePk;
 
+    /// @dev How much more borrow token (vs. the oracle quote) the latest leveraged open needed to cover the
+    ///      flash loan at market price (1e18 = none). See `_coverAtMarketPrice`.
+    uint256 borrowMarketPremium = 1e18;
+
     function setUp() public virtual {
         _forkSetUp();
+        DeployedAbi.useMainnetEvmVersion(address(vm));
         // for debug purposes
         console.log("forked at block number", block.number);
         kernelHelper = new KernelHelper();
@@ -101,7 +107,7 @@ abstract contract StrategyBaseFuzzTest is Test {
         uint256 _borrowedAmount = position.borrowedAmount();
         deal(address(BORROW_TOKEN), address(position), _borrowedAmount * 2);
         vm.prank(smartAccount);
-        position.repayAndWithdraw(abi.encode(type(uint256).max, type(uint256).max));
+        IBorrowStrategyV(address(position)).repayAndWithdraw(abi.encode(type(uint256).max, type(uint256).max));
         assertEq(position.borrowedAmount(), 0);
         assertEq(position.depositedAmount(), 0);
     }
@@ -145,7 +151,7 @@ abstract contract StrategyBaseFuzzTest is Test {
     function _open_leveraged_and_assert(uint256 _amountIn, uint256 _leverageX) internal virtual {
         _open_leveraged(_amountIn, _leverageX);
 
-        uint256 _expectedLTV = ((_leverageX - 1e18) * 1e18) / _leverageX;
+        uint256 _expectedLTV = ((((_leverageX - 1e18) * 1e18) / _leverageX) * borrowMarketPremium) / 1e18;
 
         assertApproxEqAbs(position.ltv(), _expectedLTV, 0.005e18);
         assertEq(DEPOSIT_TOKEN.balanceOf(address(position)), 0);
@@ -167,8 +173,8 @@ abstract contract StrategyBaseFuzzTest is Test {
         bytes memory _pullParams = abi.encode(UINT256_MAX, _withdrawAmount);
 
         bytes memory _featureCalldata = abi.encodeWithSignature(
-            "close(bytes,bytes)",
-            abi.encode(new SwapParams[](0), ""),
+            DeployedAbi.CLOSE_SIGNATURE,
+            DeployedAbi.emptyClaimParams(),
             _pullParams
         );
 
@@ -198,7 +204,37 @@ abstract contract StrategyBaseFuzzTest is Test {
         uint256 _flashLoanRepayAmount = (flashLoanExecutor.getRepayAmount(address(flashToken_), _flashLoanAmount) *
             1.001e18) / 1e18;
 
-        _borrowAmount = _quoteCollateralInBorrow(_flashLoanRepayAmount);
+        _borrowAmount = _coverAtMarketPrice(_quoteCollateralInBorrow(_flashLoanRepayAmount), _flashLoanRepayAmount);
+    }
+
+    /// @dev The borrow token may trade below the market's oracle price (e.g., depegged synths), in which case
+    ///      swapping the oracle-quoted borrow amount can't repay the flash loan. Dry-run the real swap and scale
+    ///      the borrow amount up (+1% buffer) until its output covers `amountOut_`.
+    function _coverAtMarketPrice(uint256 borrowAmount_, uint256 amountOut_) internal returns (uint256) {
+        borrowMarketPremium = 1e18;
+        uint256 _amountOut = _dryRunSwap(BORROW_TOKEN, DEPOSIT_TOKEN, borrowAmount_);
+        if (_amountOut >= amountOut_) return borrowAmount_;
+
+        uint256 _adjusted = (borrowAmount_ * amountOut_ * 1.01e18) / (_amountOut * 1e18);
+        borrowMarketPremium = (_adjusted * 1e18) / borrowAmount_;
+        console.log("borrow market premium (1e18 = none)", borrowMarketPremium);
+        return _adjusted;
+    }
+
+    /// @dev Execute the swap the test would do (same aggregator) and revert the state, returning its output.
+    function _dryRunSwap(IERC20 tokenIn_, IERC20 tokenOut_, uint256 amountIn_) internal returns (uint256 _amountOut) {
+        uint256 _snapshot = vm.snapshotState();
+
+        SwapParamsV memory _params = _getSwapParams(tokenIn_, tokenOut_, address(this), amountIn_);
+        address _executor = DeployedAbi.executorOf(address(positionRegistry.swapAggregator()), _params.executorIndex);
+
+        deal(address(tokenIn_), address(this), amountIn_);
+        tokenIn_.forceApprove(_executor, amountIn_);
+        uint256 _before = tokenOut_.balanceOf(address(this));
+        _executor.functionCall(_params.callData);
+        _amountOut = tokenOut_.balanceOf(address(this)) - _before;
+
+        vm.revertToState(_snapshot);
     }
 
     function _callPushFeatureWithFlashLoan(
@@ -215,7 +251,7 @@ abstract contract StrategyBaseFuzzTest is Test {
             target: address(position),
             value: 0,
             callData: abi.encodeWithSignature(
-                "transferOut(address,address,uint256,(uint8,address,address,uint256,address,bytes))",
+                DeployedAbi.TRANSFER_OUT_SIGNATURE,
                 transferOutToken_,
                 address(flashLoanExecutor),
                 transferOutAmount_,
@@ -225,7 +261,7 @@ abstract contract StrategyBaseFuzzTest is Test {
             )
         });
 
-        SwapParams memory _zapInParams = (flashLoanToken_ != depositToken_)
+        SwapParamsV memory _zapInParams = (flashLoanToken_ != depositToken_)
             ? _getSwapParams(flashLoanToken_, depositToken_, address(position), flashLoanAmount_)
             : _getSwapParams(IERC20(address(0)), IERC20(address(0)), address(0), 0);
 
@@ -236,8 +272,8 @@ abstract contract StrategyBaseFuzzTest is Test {
                 address(flashLoanExecutor),
                 0,
                 abi.encodeCall(
-                    FlashLoanExecutor.start,
-                    (flashLoanToken_, flashLoanAmount_, address(position), _zapInParams, executions, alice)
+                    IFlashLoanExecutorV.start,
+                    (address(flashLoanToken_), flashLoanAmount_, address(position), _zapInParams, executions, alice)
                 )
             )
         );
@@ -256,7 +292,7 @@ abstract contract StrategyBaseFuzzTest is Test {
             target: address(position),
             value: 0,
             callData: abi.encodeWithSignature(
-                "transferOut(address,address,uint256,(uint8,address,address,uint256,address,bytes))",
+                DeployedAbi.TRANSFER_OUT_SIGNATURE,
                 transferOutToken_,
                 address(flashLoanExecutor),
                 transferOutAmount_,
@@ -266,7 +302,7 @@ abstract contract StrategyBaseFuzzTest is Test {
             )
         });
 
-        SwapParams memory _zapInParams = (flashLoanToken_ != BORROW_TOKEN)
+        SwapParamsV memory _zapInParams = (flashLoanToken_ != BORROW_TOKEN)
             ? _getSwapParams(flashLoanToken_, BORROW_TOKEN, address(position), flashLoanAmount_)
             : _getSwapParams(IERC20(address(0)), IERC20(address(0)), address(0), 0);
 
@@ -277,9 +313,9 @@ abstract contract StrategyBaseFuzzTest is Test {
                 address(flashLoanExecutor),
                 0,
                 abi.encodeCall(
-                    FlashLoanExecutor.start,
+                    IFlashLoanExecutorV.start,
                     (
-                        flashLoanToken_, // borrowToken
+                        address(flashLoanToken_), // borrowToken
                         flashLoanAmount_, // borrowAmount
                         address(position),
                         _zapInParams,
@@ -304,14 +340,30 @@ abstract contract StrategyBaseFuzzTest is Test {
         IERC20 tokenOut_,
         address receiver_,
         uint256 amountIn_
-    ) internal virtual returns (SwapParams memory) {
+    ) internal virtual returns (SwapParamsV memory) {
         SwapCalldataHelper swapCalldataHelper = new SwapCalldataHelper();
-        return swapCalldataHelper.prepareSwapParams(tokenIn_, tokenOut_, amountIn_, receiver_, swapAggregator);
+        SwapParams memory _params = swapCalldataHelper.prepareSwapParams(
+            tokenIn_,
+            tokenOut_,
+            amountIn_,
+            receiver_,
+            swapAggregator
+        );
+        // Drop the fields the deployed contracts don't have (`amountOutMin`, `refundAddress`)
+        return
+            SwapParamsV({
+                executorIndex: _params.executorIndex,
+                tokenIn: address(_params.tokenIn),
+                tokenOut: address(_params.tokenOut),
+                amountIn: _params.amountIn,
+                receiver: _params.receiver,
+                callData: _params.callData
+            });
     }
 
     function _repay(uint256 repayAmount_) internal virtual {
         deal(address(BORROW_TOKEN), address(position), repayAmount_);
         vm.prank(smartAccount);
-        position.repay(abi.encode(repayAmount_));
+        IBorrowStrategyV(address(position)).repay(abi.encode(repayAmount_));
     }
 }
